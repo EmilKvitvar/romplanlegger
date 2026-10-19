@@ -1,3 +1,4 @@
+import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { renderer } from './scene.js';
 import { clamp } from './util.js';
@@ -68,7 +69,7 @@ const M={
   leaf:new THREE.MeshStandardMaterial({color:0x4d7a4a,roughness:0.8}),
   pot:new THREE.MeshStandardMaterial({color:0x8a8178,roughness:0.9}),
   slab:new THREE.MeshStandardMaterial({color:0xb8b9b6,roughness:0.95}),
-  mark:new THREE.MeshBasicMaterial({color:0xd63a2c,depthTest:false}),
+  mark:new THREE.MeshBasicMaterial({color:C3D.mark,depthTest:false}),
   kitchen:new THREE.MeshStandardMaterial({color:0xf4f4f2,roughness:0.6}),
 };
 Object.assign(M,{
@@ -108,9 +109,9 @@ FLOORMATS.flis={name:'Fliser 30 × 30',ui:'#dcdad4',uv:[0.3,0.3],mat:new THREE.M
 FLOORMATS.betong={name:'Betong (ute)',ui:'#b8b9b6',uv:[1,1],mat:M.slab,outdoor:true};
 const wallMatCache={};
 function wallMatFor(hex){return wallMatCache[hex]||(wallMatCache[hex]=new THREE.MeshStandardMaterial({color:new THREE.Color(hex).convertSRGBToLinear(),roughness:0.92}));}
-const DOORARC=new THREE.MeshBasicMaterial({color:0x7d8c88,side:THREE.DoubleSide});
-const PREV=new THREE.MeshBasicMaterial({color:0x2fbfa5,transparent:true,opacity:0.55,depthWrite:false});
-const HANDLE=new THREE.MeshBasicMaterial({color:0x2fbfa5,depthTest:false});
+const DOORARC=new THREE.MeshBasicMaterial({color:C3D.doorArc,side:THREE.DoubleSide});
+const PREV=new THREE.MeshBasicMaterial({color:C3D.active,transparent:true,opacity:0.55,depthWrite:false});
+const HANDLE=new THREE.MeshBasicMaterial({color:C3D.active,depthTest:false});
 const mk=a=>Object.fromEntries(a.map(([k,n,ui])=>[k,{name:n,ui}]));
 const PAINT=mk([['#f2f0eb','Hvit','#f2f0eb'],['#ece3d4','Varm hvit','#ece3d4'],['#d8d9d5','Lys grå','#d8d9d5'],['#cbbfad','Greige','#cbbfad'],['#b8c1ad','Salvie','#b8c1ad'],['#a8b7c1','Dueblå','#a8b7c1'],['#c98c6d','Terrakotta','#c98c6d'],['#4f5f53','Mørk grønn','#4f5f53'],['#3d4a5c','Mørk blå','#3d4a5c']]);
 const FRONTS=mk([['#f4f4f2','Hvit','#f4f4f2'],['#cfd1cf','Lys grå','#cfd1cf'],['#9fab97','Salvie','#9fab97'],['#34405a','Mørk blå','#34405a'],['#262728','Sort','#262728'],['#c9a57a','Eik','#c9a57a']]);

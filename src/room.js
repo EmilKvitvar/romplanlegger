@@ -1,3 +1,4 @@
+import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { refreshBuildSel } from './editor.js';
 import { DOORARC, FLOORMATS, M, wallMatFor } from './materials.js';
@@ -7,9 +8,9 @@ import { changed } from './readout.js';
 import { camera, controls, scene, stageScene, sun } from './scene.js';
 import { H, clamp, same, wallLen } from './util.js';
 
-const ground=mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xcfd5cf,roughness:1}),stageScene,false,true);
+const ground=mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:C3D.ground,roughness:1}),stageScene,false,true);
 ground.rotation.x=-Math.PI/2;ground.position.y=-0.015;
-const grid1=new THREE.GridHelper(40,40,0x51625d,0x51625d),grid2=new THREE.GridHelper(40,400,0x7d8c88,0x7d8c88);
+const grid1=new THREE.GridHelper(40,40,C3D.grid,C3D.grid),grid2=new THREE.GridHelper(40,400,C3D.gridFine,C3D.gridFine);
 [grid1,grid2].forEach((g,i)=>{g.material.transparent=true;g.material.opacity=i?0.12:0.35;g.material.depthWrite=false;g.position.y=0.004;g.visible=false;stageScene.add(g);});
 /* ================= geometri: vegger, gulv, tak ================= */
 const roomGroup=new THREE.Group();scene.add(roomGroup);
@@ -73,7 +74,7 @@ function buildWall(w){
         const leaf=boxR(s0,s0+0.03,0,0.02,-t/2-rr,-t/2,M.white,stub);leaf.userData.openId=o.id;leaf.userData.wallId=w.id;pickOpens.push(leaf);}
       sx=s1;});
     if(L+e1-sx>0.005){const sm=boxR(sx,L+e1,0,0.2,-t/2,t/2,mat,stub);sm.userData.wallId=w.id;pickWalls.push(sm);}
-    const l=label(Math.round(L*100)+' cm','#2e5c55');l.position.set(ax+dx/2,hh+0.25,az+dz/2);l.userData.view=view;labelGroup.add(l);
+    const l=label(Math.round(L*100)+' cm',C3D.wallLabel);l.position.set(ax+dx/2,hh+0.25,az+dz/2);l.userData.view=view;labelGroup.add(l);
   }
   wallViews.push(view);
 }

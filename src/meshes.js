@@ -1,3 +1,4 @@
+import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { M } from './materials.js';
 import { scene } from './scene.js';
@@ -39,10 +40,10 @@ function cyl(rt,rb,h,x,y,z,mat,parent,seg=32){const m=mesh(new THREE.CylinderGeo
 function label(text,col){
   const c=document.createElement('canvas');c.width=320;c.height=110;const g=c.getContext('2d');
   g.fillStyle='rgba(255,255,255,0.94)';g.beginPath();g.roundRect?g.roundRect(8,14,304,82,18):g.rect(8,14,304,82);g.fill();
-  g.strokeStyle=col||'#d63a2c';g.lineWidth=5;g.stroke();
-  g.fillStyle=col||'#b12a1e';
-  let fs=52;g.font=`600 ${fs}px "Instrument Sans", system-ui, sans-serif`;
-  while(g.measureText(text).width>280&&fs>24){fs-=2;g.font=`600 ${fs}px "Instrument Sans", system-ui, sans-serif`;}
+  g.strokeStyle=col||C3D.markCss;g.lineWidth=5;g.stroke();
+  g.fillStyle=col||C3D.markText;
+  let fs=52;g.font=`600 ${fs}px "Figtree", system-ui, sans-serif`;
+  while(g.measureText(text).width>280&&fs>24){fs-=2;g.font=`600 ${fs}px "Figtree", system-ui, sans-serif`;}
   g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,57);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(0.42,0.145,1);s.renderOrder=10;return s;

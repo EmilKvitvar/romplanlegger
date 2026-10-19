@@ -1,3 +1,4 @@
+import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { dimHidden } from './camera.js';
 import { TYPES } from './catalog.js';
@@ -9,7 +10,7 @@ import { scene } from './scene.js';
 
 /* ================= TV-avstand og måltavle ================= */
 const tvDim=new THREE.Group();tvDim.userData.dim=true;scene.add(tvDim);
-const seatMat=new THREE.MeshBasicMaterial({color:0xd63a2c,transparent:true,opacity:0.55,depthTest:false});
+const seatMat=new THREE.MeshBasicMaterial({color:C3D.mark,transparent:true,opacity:0.55,depthTest:false});
 let lastDim='';
 function seatAndScreen(){
   const wp=new THREE.Vector3();let scr=null,best=null;

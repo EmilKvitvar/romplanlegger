@@ -1,3 +1,4 @@
+import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -10,7 +11,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1
 stage.appendChild(renderer.domElement);
 
 const stageScene=new THREE.Scene();
-stageScene.background=new THREE.Color(0xd9e3ea);
+stageScene.background=new THREE.Color(C3D.sky);
 // planen er tegnet med balkongen øverst; z speiles så modellen får samme retning som planen
 const scene=new THREE.Group();scene.scale.z=-1;stageScene.add(scene);
 const camera=new THREE.PerspectiveCamera(58,1,0.05,100);

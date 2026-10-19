@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stua med ny sofa</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<title>Settle</title>
+<meta name="theme-color" content="#EFE6D6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
 </head>
 <body>
 <!-- ===== forside ===== -->
 <div class="wrap" id="home">
   <header class="home-head">
-    <p class="eyebrow">Romplanlegger</p>
-    <h1>Stua med ny sofa</h1>
+    <div class="brand"><span data-brand="logo"></span><span data-brand="wordmark"></span></div>
+    <h1 data-brand="tagline"></h1>
     <p>Tegn rom som i The Sims, sett inn møbler med riktige mål og gå rundt i 3D. Prosjektene lagres i denne nettleseren.</p>
   </header>
   <div class="home-grid">
@@ -46,7 +49,7 @@
 <!-- ===== editor ===== -->
 <div class="wrap" id="editor" hidden>
   <div class="ed-head">
-    <div class="t"><p class="eyebrow">Stua med ny sofa</p><h1 id="projTitle">Prosjekt</h1></div>
+    <div class="t"><div class="brand"><span data-brand="logo"></span><span data-brand="wordmark"></span></div><h1 id="projTitle">Prosjekt</h1></div>
     <div class="acts">
       <button class="btn" id="undoBtn" type="button" disabled title="Ctrl+Z">Angre</button>
       <button class="btn" id="shareBtn" type="button">Del prosjekt</button>

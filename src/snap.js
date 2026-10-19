@@ -1,3 +1,4 @@
+import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { P } from './project.js';
 import { scene } from './scene.js';
@@ -30,14 +31,14 @@ function snapPoint(p,exclude){
   if(!fx)x=snapF(x);if(!fz)z=snapF(z);
   return {p:[x,z],snapped:fx||fz,corner:false,guides};
 }
-const SNAPMAT=new THREE.MeshBasicMaterial({color:0x2fbfa5,depthTest:false,transparent:true,opacity:0.95});
+const SNAPMAT=new THREE.MeshBasicMaterial({color:C3D.active,depthTest:false,transparent:true,opacity:0.95});
 const snapRing=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.024,8,32),SNAPMAT);snapRing.rotation.x=Math.PI/2;snapRing.renderOrder=13;snapRing.visible=false;scene.add(snapRing);
-const GUIDEMAT=new THREE.MeshBasicMaterial({color:0x2fbfa5,transparent:true,opacity:0.7,depthTest:false});
+const GUIDEMAT=new THREE.MeshBasicMaterial({color:C3D.active,transparent:true,opacity:0.7,depthTest:false});
 const guideX=new THREE.Mesh(new THREE.BoxGeometry(0.025,0.005,60),GUIDEMAT),guideZ=new THREE.Mesh(new THREE.BoxGeometry(60,0.005,0.025),GUIDEMAT);
 [guideX,guideZ].forEach(m=>{m.renderOrder=12;m.visible=false;scene.add(m);});
 function showSnap(sn,ring=true){
   if(!sn){snapRing.visible=guideX.visible=guideZ.visible=false;return;}
-  snapRing.visible=ring;snapRing.position.set(sn.p[0],0.03,sn.p[1]);SNAPMAT.color.setHex(sn.corner?0xf0b030:(sn.snapped?0x2fbfa5:0xffffff));
+  snapRing.visible=ring;snapRing.position.set(sn.p[0],0.03,sn.p[1]);SNAPMAT.color.setHex(sn.corner?C3D.locked:(sn.snapped?C3D.active:0xffffff));
   const gx=(sn.guides||[]).find(g=>g[0]==='x'),gz=(sn.guides||[]).find(g=>g[0]==='z');
   guideX.visible=!!gx;if(gx)guideX.position.set(gx[1],0.02,sn.p[1]);guideZ.visible=!!gz;if(gz)guideZ.position.set(sn.p[0],0.02,gz[1]);
 }

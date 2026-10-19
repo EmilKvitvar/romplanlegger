@@ -1,3 +1,4 @@
+import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { freeView, stopTween } from './camera.js';
 import { TYPES, itemColors } from './catalog.js';
@@ -21,7 +22,7 @@ import { addWall, findFloor, findOpen, findWall, floorEdgesNear, moveEndpoint, m
 const moveToggle=document.getElementById('moveToggle'),buildToggle=document.getElementById('buildToggle'),moveBar=document.getElementById('moveBar'),buildPanel=document.getElementById('buildPanel'),buildBar=document.getElementById('buildBar');
 const selName=document.getElementById('selName'),rotBtn=document.getElementById('rotBtn'),delBtn=document.getElementById('delBtn'),lockBtn=document.getElementById('lockBtn'),hintEl=document.getElementById('hint');
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
-const selBox=new THREE.Box3(),selHelper=new THREE.Box3Helper(selBox,0x2fbfa5);selHelper.material.depthTest=false;selHelper.renderOrder=11;selHelper.visible=false;stageScene.add(selHelper);
+const selBox=new THREE.Box3(),selHelper=new THREE.Box3Helper(selBox,C3D.active);selHelper.material.depthTest=false;selHelper.renderOrder=11;selHelper.visible=false;stageScene.add(selHelper);
 const handleGroup=new THREE.Group();scene.add(handleGroup);
 const prevGroup=new THREE.Group();scene.add(prevGroup);
 let moveMode=false,buildMode=false,tool='select',sel=null,bsel=null,drag=null,draw=null,hdrag=null,wdrag=null,rdrag=null;
@@ -70,7 +71,7 @@ rotL.onclick=()=>rotateSel(-1);
 angIn.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=parseFloat(angIn.value);if(isFinite(v))setAngle(v*Math.PI/180,true);angIn.blur();}});
 angIn.addEventListener('change',()=>{const v=parseFloat(angIn.value);if(isFinite(v))setAngle(v*Math.PI/180,true);});
 // roteringsring rundt valgt møbel: dra i den for å snu møbelet fritt
-const RINGMAT=new THREE.MeshBasicMaterial({color:0x2fbfa5,depthTest:false,transparent:true,opacity:0.9});
+const RINGMAT=new THREE.MeshBasicMaterial({color:C3D.active,depthTest:false,transparent:true,opacity:0.9});
 const rotRing=new THREE.Group();rotRing.visible=false;scene.add(rotRing);let ringR=1;
 function setupRing(){disposeGroup(rotRing);rotRing.visible=false;if(!sel||sel.userData.locked||!moveMode)return;
   const b=contentBox(sel,new THREE.Box3()),sz=b.getSize(new THREE.Vector3());ringR=Math.max(0.35,Math.hypot(sz.x,sz.z)/2+0.18);
@@ -94,8 +95,8 @@ function refreshBuildSel(){
 }
 function updateSelHelper(){
   selHelper.visible=false;
-  if(sel){selHelper.material.color.setHex(sel.userData.locked?0xf0b030:0x2fbfa5);selHelper.visible=true;return;}
-  if(!bsel)return;selHelper.material.color.setHex(0x2fbfa5);selHelper.visible=true;
+  if(sel){selHelper.material.color.setHex(sel.userData.locked?C3D.locked:C3D.active);selHelper.visible=true;return;}
+  if(!bsel)return;selHelper.material.color.setHex(C3D.active);selHelper.visible=true;
 }
 function computeBuildBox(){
   selBox.makeEmpty();
@@ -142,7 +143,7 @@ let prevLabel=null;
 function clearPreview(){disposeGroup(prevGroup);prevLabel=null;}
 function prevWall(a,b,t){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<0.01)return;const g=new THREE.Group();g.position.set(a[0],0,a[1]);g.rotation.y=Math.atan2(-dz,dx);prevGroup.add(g);
   const m=new THREE.Mesh(new THREE.BoxGeometry(L+t,H,t),PREV);m.position.set(L/2,H/2,0);g.add(m);}
-function prevText(txt,x,z){const l=label(txt,'#1f7a6b');l.scale.set(0.7,0.24,1);l.position.set(x,H+0.4,z);prevGroup.add(l);}
+function prevText(txt,x,z){const l=label(txt,C3D.wallLabel);l.scale.set(0.7,0.24,1);l.position.set(x,H+0.4,z);prevGroup.add(l);}
 function startDraw(p){const s=snapPoint(p);draw={tool,a:s.p,b:s.p};}
 function updateDraw(p){
   if(!draw)return;clearPreview();

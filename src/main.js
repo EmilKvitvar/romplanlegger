@@ -1,4 +1,5 @@
 import './style.css';
+import { applyBrand } from './brand.js';
 import './util.js';
 import './materials.js';
 import './furniture.js';
@@ -37,6 +38,7 @@ function loop(now){
   if(buildMode)labelGroup.children.forEach(l=>{const v=l.userData.view;l.visible=!v||v.full.visible;});
   renderer.render(stageScene,camera);
 }
+applyBrand();
 setProjects(readProjects());
 if(!projects){setProjects([migrateOld()]);writeProjects();}
 renderHome();
