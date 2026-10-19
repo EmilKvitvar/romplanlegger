@@ -1,0 +1,43 @@
+import './style.css';
+import './util.js';
+import './materials.js';
+import './furniture.js';
+import './catalog.js';
+import './items.js';
+import './readout.js';
+import './toast.js';
+import './snap.js';
+import './wallops.js';
+import './ui/swatches.js';
+import './ui/room-colors.js';
+import './ui/catalog-panel.js';
+import './history.js';
+import './ui/share.js';
+import { freeView, updateTween, walk } from './camera.js';
+import { bsel, buildMode, computeBuildBox, rotRing, sel, selBox, updateRing } from './editor.js';
+import { contentBox } from './meshes.js';
+import { P } from './project.js';
+import { applyCutaway, labelGroup } from './room.js';
+import { camera, controls, renderer, stageScene } from './scene.js';
+import { editorEl } from './session.js';
+import { migrateOld, projects, readProjects, setProjects, writeProjects } from './storage.js';
+import { renderHome } from './ui/home.js';
+
+let lastT=performance.now(),walking=false;
+function loop(now){
+  requestAnimationFrame(loop);
+  if(editorEl.hidden||!P)return;
+  const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const w=walk(dt);if(w&&!walking)freeView();walking=w;
+  updateTween(now);
+  controls.update();
+  applyCutaway();
+  if(sel)contentBox(sel,selBox);else if(bsel)computeBuildBox();
+  if(rotRing.visible)updateRing();
+  if(buildMode)labelGroup.children.forEach(l=>{const v=l.userData.view;l.visible=!v||v.full.visible;});
+  renderer.render(stageScene,camera);
+}
+setProjects(readProjects());
+if(!projects){setProjects([migrateOld()]);writeProjects();}
+renderHome();
+requestAnimationFrame(loop);

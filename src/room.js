@@ -1,0 +1,120 @@
+import * as THREE from 'three';
+import { refreshBuildSel } from './editor.js';
+import { DOORARC, FLOORMATS, M, wallMatFor } from './materials.js';
+import { boxR, cyl, disposeGroup, label, mesh } from './meshes.js';
+import { P, T_WALL } from './project.js';
+import { changed } from './readout.js';
+import { camera, controls, scene, stageScene, sun } from './scene.js';
+import { H, clamp, same, wallLen } from './util.js';
+
+const ground=mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xcfd5cf,roughness:1}),stageScene,false,true);
+ground.rotation.x=-Math.PI/2;ground.position.y=-0.015;
+const grid1=new THREE.GridHelper(40,40,0x51625d,0x51625d),grid2=new THREE.GridHelper(40,400,0x7d8c88,0x7d8c88);
+[grid1,grid2].forEach((g,i)=>{g.material.transparent=true;g.material.opacity=i?0.12:0.35;g.material.depthWrite=false;g.position.y=0.004;g.visible=false;stageScene.add(g);});
+/* ================= geometri: vegger, gulv, tak ================= */
+const roomGroup=new THREE.Group();scene.add(roomGroup);
+const labelGroup=new THREE.Group();labelGroup.visible=false;scene.add(labelGroup);
+let wallViews=[],pickWalls=[],pickFloors=[],pickOpens=[];
+function extendAt(w,p){
+  const ux=(w.b[0]-w.a[0])/(wallLen(w)||1),uz=(w.b[1]-w.a[1])/(wallLen(w)||1);
+  return P.walls.some(v=>{if(v===w||v.kind)return false;if(!same(v.a,p)&&!same(v.b,p))return false;
+    const L=wallLen(v)||1,vx=(v.b[0]-v.a[0])/L,vz=(v.b[1]-v.a[1])/L;return Math.abs(ux*vz-uz*vx)>0.05;});
+}
+function floorMesh(f,y,ceilingSide){
+  const w=f.x1-f.x0,d=f.z1-f.z0;if(w<0.02||d<0.02)return null;
+  const FM=FLOORMATS[f.mat]||FLOORMATS.lys,geo=new THREE.PlaneGeometry(w,d);
+  const pos=geo.attributes.position,uv=geo.attributes.uv,cx=(f.x0+f.x1)/2,cz=(f.z0+f.z1)/2;
+  for(let i=0;i<pos.count;i++)uv.setXY(i,(cx+pos.getX(i))/FM.uv[0],(cz-pos.getY(i))/FM.uv[1]);
+  const m=mesh(geo,ceilingSide?M.ceil:FM.mat,roomGroup,false,!ceilingSide);
+  m.rotation.x=ceilingSide?Math.PI/2:-Math.PI/2;m.position.set(cx,y,cz);return m;
+}
+function buildOpening(o,s,en,t,parent,w,wallH){
+  const tag=m=>{m.userData.openId=o.id;m.userData.wallId=w.id;pickOpens.push(m);return m;};
+  const y0=o.sill,y1=Math.min(wallH,o.sill+o.h),f=0.05,zd=Math.min(0.035,t/2);
+  if(o.type==='open'){
+    tag(boxR(s,s+0.02,0,y1,-t/2-0.005,t/2+0.005,M.frame,parent));tag(boxR(en-0.02,en,0,y1,-t/2-0.005,t/2+0.005,M.frame,parent));tag(boxR(s,en,y1-0.02,y1,-t/2-0.005,t/2+0.005,M.frame,parent));return;}
+  if(o.type==='door'){
+    tag(boxR(s,s+0.04,0,y1,-t/2-0.01,t/2+0.01,M.frame,parent));tag(boxR(en-0.04,en,0,y1,-t/2-0.01,t/2+0.01,M.frame,parent));tag(boxR(s,en,y1-0.04,y1,-t/2-0.01,t/2+0.01,M.frame,parent));
+    tag(boxR(s+0.04,en-0.04,0.01,y1-0.04,-0.02,0.02,M.white,parent));
+    tag(cyl(0.012,0.012,0.12,en-0.12,1.02,-0.06,M.steel,parent)).rotation.x=Math.PI/2;tag(cyl(0.012,0.012,0.12,en-0.12,1.02,0.06,M.steel,parent)).rotation.x=Math.PI/2;return;}
+  // vindu og balkongdør: karm og glass
+  tag(boxR(s,en,y0,y0+f,-zd,zd,M.frame,parent));tag(boxR(s,en,y1-f,y1,-zd,zd,M.frame,parent));
+  tag(boxR(s,s+f,y0,y1,-zd,zd,M.frame,parent));tag(boxR(en-f,en,y0,y1,-zd,zd,M.frame,parent));
+  const panes=(o.type==='bigwin'&&en-s>1.3)||(o.type==='window'&&en-s>1.4)?2:1,pw=(en-s)/panes;
+  if(panes>1)tag(boxR(s+pw-f/2,s+pw+f/2,y0,y1,-zd,zd,M.frame,parent));
+  const gl=mesh(new THREE.PlaneGeometry(en-s-2*f,y1-y0-2*f),M.glass,parent,false,false);gl.position.set((s+en)/2,(y0+y1)/2,0);tag(gl);
+  if(o.type==='glassdoor')tag(boxR(en-0.12,en-0.1,1.0,1.2,-0.05,0.05,M.steel,parent));
+}
+function buildWall(w){
+  const ax=w.a[0],az=w.a[1],dx=w.b[0]-ax,dz=w.b[1]-az,L=Math.hypot(dx,dz);if(L<0.05)return;
+  const t=w.t||T_WALL,hh=w.h||H,rail=w.kind==='rail';
+  const e0=!rail&&extendAt(w,w.a)?t/2:0,e1=!rail&&extendAt(w,w.b)?t/2:0;
+  const g=new THREE.Group();g.position.set(ax,0,az);g.rotation.y=Math.atan2(-dz,dx);roomGroup.add(g);
+  const full=new THREE.Group(),stub=new THREE.Group();g.add(full,stub);stub.visible=false;
+  const view={w,g,full,stub:rail?null:stub,a:[ax,az],b:[w.b[0],w.b[1]]};
+  if(rail){
+    const pm=mesh(new THREE.PlaneGeometry(L,0.85),M.glass,full,false,false);pm.position.set(L/2,0.5,0);pm.userData.wallId=w.id;pickWalls.push(pm);
+    const top=boxR(-0.02,L+0.02,0.95,1.0,-0.025,0.025,M.frame,full);top.userData.wallId=w.id;pickWalls.push(top);
+    for(let x=0;x<=L+0.001;x+=Math.max(0.3,L/Math.max(1,Math.round(L/1.2))))boxR(x-0.02,x+0.02,0,0.95,-0.02,0.02,M.frame,full);
+  }else{
+    const mat=wallMatFor(w.color||P.colors.wall),seg=(x0,x1,y0,y1)=>{if(x1-x0<0.005||y1-y0<0.005)return;const m=boxR(x0,x1,y0,y1,-t/2,t/2,mat,full);m.userData.wallId=w.id;pickWalls.push(m);};
+    let x=-e0;
+    (w.open||[]).slice().sort((p,q)=>p.pos-q.pos).forEach(o=>{
+      const s=clamp(o.pos,0,L),en=clamp(o.pos+o.w,0,L);if(en-s<0.05)return;
+      seg(x,s,0,hh);seg(s,en,0,o.sill);seg(s,en,Math.min(hh,o.sill+o.h),hh);buildOpening(o,s,en,t,full,w,hh);x=Math.max(x,en);});
+    seg(x,L+e1,0,hh);
+    // senket vegg: dører, åpninger og balkongdører lager hakk, med terskel og slagretning på gulvet
+    let sx=-e0;
+    (w.open||[]).filter(o=>o.sill<0.2).slice().sort((p,q)=>p.pos-q.pos).forEach(o=>{
+      const s0=clamp(o.pos,0,L),s1=clamp(o.pos+o.w,0,L);if(s1-s0<0.05)return;
+      if(s0-sx>0.005){const sm=boxR(sx,s0,0,0.2,-t/2,t/2,mat,stub);sm.userData.wallId=w.id;pickWalls.push(sm);}
+      const th=boxR(s0,s1,0,0.012,-t/2,t/2,o.type==='open'?mat:M.oak,stub);th.userData.openId=o.id;th.userData.wallId=w.id;pickOpens.push(th);
+      if(o.type==='door'||o.type==='glassdoor'){const rr=s1-s0,arc=new THREE.Mesh(new THREE.RingGeometry(rr-0.012,rr,40,1,0,Math.PI/2),DOORARC);arc.rotation.x=-Math.PI/2;arc.position.set(s0,0.006,-t/2);stub.add(arc);
+        const leaf=boxR(s0,s0+0.03,0,0.02,-t/2-rr,-t/2,M.white,stub);leaf.userData.openId=o.id;leaf.userData.wallId=w.id;pickOpens.push(leaf);}
+      sx=s1;});
+    if(L+e1-sx>0.005){const sm=boxR(sx,L+e1,0,0.2,-t/2,t/2,mat,stub);sm.userData.wallId=w.id;pickWalls.push(sm);}
+    const l=label(Math.round(L*100)+' cm','#2e5c55');l.position.set(ax+dx/2,hh+0.25,az+dz/2);l.userData.view=view;labelGroup.add(l);
+  }
+  wallViews.push(view);
+}
+function bounds(){
+  let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+  const add=(x,z)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);};
+  P.walls.forEach(w=>{add(...w.a);add(...w.b);});P.floors.forEach(f=>{add(f.x0,f.z0);add(f.x1,f.z1);});
+  if(!isFinite(x0)){x0=-3;x1=3;z0=-3;z1=3;}
+  return {x0,x1,z0,z1,cx:(x0+x1)/2,cz:(z0+z1)/2,s:Math.max(x1-x0,z1-z0,3)};
+}
+function buildGeometry(){
+  disposeGroup(roomGroup);disposeGroup(labelGroup);
+  wallViews=[];pickWalls=[];pickFloors=[];pickOpens=[];
+  P.floors.forEach(f=>{const m=floorMesh(f,0.001,false);if(m){m.userData.floorId=f.id;pickFloors.push(m);}
+    if(!(FLOORMATS[f.mat]||{}).outdoor)floorMesh(f,H,true);});
+  P.walls.forEach(buildWall);
+  M.kitchen.color.set(P.colors.front).convertSRGBToLinear();
+  const b=bounds(),k=Math.max(1,b.s/6);curBounds=b;
+  sun.target.position.set(b.cx,0,b.cz);sun.position.set(b.cx-1.6*k,5*k,b.cz+8.1*k);
+  const sc=sun.shadow.camera,r=b.s/2+3;sc.left=-r;sc.right=r;sc.top=r;sc.bottom=-r;sc.far=30*k;sc.updateProjectionMatrix();
+  grid1.position.set(Math.round(b.cx),0.004,-Math.round(b.cz));grid2.position.copy(grid1.position);
+  applyCutaway(true);refreshBuildSel();
+}
+// veggvisning som i The Sims: vegger mellom kameraet og det du ser på, blir senket
+let wallMode='kuttet',curBounds=null;
+function segX(ax,az,bx,bz,cx,cz,dx,dz){const d=(bx-ax)*(dz-cz)-(bz-az)*(dx-cx);if(Math.abs(d)<1e-9)return false;
+  const t=((cx-ax)*(dz-cz)-(cz-az)*(dx-cx))/d,u=((cx-ax)*(bz-az)-(cz-az)*(bx-ax))/d;return t>0&&t<1&&u>=0&&u<=1;}
+function applyCutaway(){
+  const cx=camera.position.x,cz=-camera.position.z,tx=controls.target.x,tz=-controls.target.z;
+  const dx=tx-cx,dz=tz-cz,len=Math.hypot(dx,dz)||1,px=-dz/len,pz=dx/len;
+  const B=curBounds,outside=B&&(cx<B.x0-0.2||cx>B.x1+0.2||cz<B.z0-0.2||cz>B.z1+0.2);
+  wallViews.forEach(v=>{if(!v.stub)return;let cut=wallMode==='nede';
+    // utenfra: vegger som vender mot kameraet (kameraet står på motsatt side av veggen fra midten av huset) senkes
+    if(wallMode==='kuttet'&&outside){const mx=(v.a[0]+v.b[0])/2,mz=(v.a[1]+v.b[1])/2,nx=-(v.b[1]-v.a[1]),nz=v.b[0]-v.a[0];
+      const sc=(cx-mx)*nx+(cz-mz)*nz,sm=(B.cx-mx)*nx+(B.cz-mz)*nz;if(sc*sm<0&&Math.abs(sm)>0.05*Math.hypot(nx,nz))cut=true;}
+    if(wallMode==='kuttet'&&len>0.3){for(const k of [-2.4,-1.2,0,1.2,2.4]){if(segX(cx,cz,tx+px*k,tz+pz*k,v.a[0],v.a[1],v.b[0],v.b[1])){cut=true;break;}}}
+    v.full.visible=!cut;v.stub.visible=cut;});
+}
+function largestFloor(){let best=null;P.floors.forEach(f=>{if((FLOORMATS[f.mat]||{}).outdoor)return;const a=(f.x1-f.x0)*(f.z1-f.z0);if(!best||a>best.a)best={f,a};});return best&&best.f;}
+document.querySelectorAll('#wallSeg button').forEach(b=>b.onclick=()=>{wallMode=b.dataset.m;document.querySelectorAll('#wallSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));applyCutaway();});
+function rebuild(){buildGeometry();changed();}
+function rebuildWallsOnly(){buildGeometry();}
+
+export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, largestFloor, rebuild, rebuildWallsOnly };

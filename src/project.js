@@ -1,0 +1,50 @@
+import { nid } from './util.js';
+
+/* ================= prosjektmodell ================= */
+const T_WALL=0.15;
+const OPEN_TYPES={door:{name:'Dør',w:0.9,h:2.1,sill:0},open:{name:'Åpning',w:0.9,h:2.1,sill:0},window:{name:'Vindu',w:1.2,h:1.2,sill:0.9},bigwin:{name:'Stort vindu',w:2.0,h:1.75,sill:0.45},glassdoor:{name:'Balkongdør',w:0.9,h:2.2,sill:0}};
+const WALLNAMES={tv:'TV-vegg',balkong:'Balkongvegg',sovV:'Soveromsvegg mot stua',sovH:'Soveromsvegg mot kjøkkenet',kjokken:'Kjøkkenvegg',nedre:'Nedre vegg mot entré'};
+const R0={D:5.10,WL:3.76,WT:6.16,DK:3.37};
+let P=null; // åpent prosjekt
+export function setP(p){P=p;}
+function kitchenItems(R){
+  const {WL,WT,DK}=R,out=[],xr=WT-0.3;
+  // langs kjøkkenveggen: benk, benk, koketopp, fyll, kjøleskap og høyskap mot soveromsveggen
+  const tallN=DK>=2.95?2:(DK>=2.36?1:0),tS=DK-0.585*tallN;
+  let z=0;[['kb60',0.6],['kb60',0.6],['kstove',0.6]].forEach(([t,w])=>{if(z+w<=tS+0.001){out.push({t,x:xr,z:z+w/2,r:0});z+=w;}});
+  while(tS-z>=0.38){const w=tS-z>=0.6?0.6:0.4;out.push({t:w===0.6?'kb60':'kb40',x:xr,z:z+w/2,r:0});z+=w;}
+  if(tallN>=1)out.push({t:'kfridge',x:xr,z:tS+0.2925,r:0});
+  if(tallN>=2)out.push({t:'ktall',x:xr,z:tS+0.8775,r:0});
+  out.push({t:'kupper',x:WT-0.175,z:0.3,r:0},{t:'kupper',x:WT-0.175,z:0.9,r:0});
+  if(tS>=1.8)out.push({t:'khood',x:WT-0.23,z:1.5,r:0});
+  // langs nedre vegg: benker og vask til høyre
+  const bs=WL-0.04,be=WT-0.6;let x=bs;
+  if(be-bs>=0.8){
+    const sinkX=be-0.4;let room=sinkX-0.4-x;
+    while(room>=0.38){const w=room>=0.6?0.6:0.4;out.push({t:w===0.6?'kb60':'kb40',x:x+w/2,z:0.3,r:Math.PI/2});x+=w;room-=w;}
+    out.push({t:'ksink',x:sinkX,z:0.3,r:Math.PI/2});
+    for(let ux=bs;ux+0.6<=be+0.001;ux+=0.6)out.push({t:'kupper',x:ux+0.3,z:0.175,r:Math.PI/2});
+  }
+  return out;
+}
+function templateProject(R,name){
+  const {D,WL,WT,DK}=R,h=T_WALL/2,d0=WL-0.91,d1=WL-0.07;
+  const W=(id,a,b,open=[],extra={})=>Object.assign({id,a,b,t:T_WALL,h:2.5,open},extra);
+  const op=(type,pos,w,hh,sill)=>({id:nid(),type,pos,w,h:hh,sill});
+  const walls=[
+    W('tv',[-h,-h],[-h,D+h]),
+    W('balkong',[-h,D+h],[WL+h,D+h],[op('bigwin',0.42+h,Math.max(0.6,WL-1.81),1.75,0.45),op('glassdoor',WL-1.24+h,0.82,2.15,0)]),
+    W('sovV',[WL+h,DK+h],[WL+h,D+h]),
+    W('sovH',[WL+h,DK+h],[WT+h,DK+h],WT-WL>=1.6?[op('door',0.455,0.81,2.08,0)]:[]),
+    W('kjokken',[WT+h,-h],[WT+h,DK+h]),
+    W('nedre',[-h,-h],[WT+h,-h],[op('open',d0+h,0.84,2.1,0)]),
+    W('entreV',[d0-h,-h],[d0-h,-1.675]),W('entreH',[d1+h,-h],[d1+h,-1.675]),W('entreB',[d0-h,-1.675],[d1+h,-1.675]),
+    W('rekkverk',[-h,D+2.05],[WL+h,D+2.05],[],{kind:'rail',t:0.04,h:1.0}),
+  ];
+  const floors=[{id:nid(),x0:0,z0:0,x1:WL,z1:D,mat:'lys'},{id:nid(),x0:WL,z0:0,x1:WT,z1:DK,mat:'lys'},{id:nid(),x0:d0,z0:-1.6,x1:d1,z1:0,mat:'lys'},{id:nid(),x0:-0.15,z0:D+0.15,x1:WL+0.15,z1:D+2.05,mat:'betong'}];
+  const items=['chaise','tv55','coffee','dining','plant','rug'].map(t=>({t})).concat(kitchenItems(R));
+  return {id:nid(),name:name||'Leiligheten',updated:Date.now(),walls,floors,items,colors:{wall:'#f2f0eb',front:'#f4f4f2'}};
+}
+function blankProject(name){return {id:nid(),name:name||'Nytt prosjekt',updated:Date.now(),walls:[],floors:[],items:[],colors:{wall:'#f2f0eb',front:'#f4f4f2'}};}
+
+export { T_WALL, OPEN_TYPES, WALLNAMES, R0, P, kitchenItems, templateProject, blankProject };

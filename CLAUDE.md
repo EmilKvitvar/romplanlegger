@@ -7,7 +7,10 @@ En 3D-romplanlegger i nettleseren: tegn rom som i The Sims, sett inn møbler med
 - Emil studerer Datateknologi ved UiS – teknisk nivå er greit, men hold svarene konkrete.
 
 ## Status nå
-- `legacy/romplan.html` – hele appen i én fil (~1650 linjer, vanlig JS + three.js r128 fra CDN, norsk tekst). Dette er «sannheten» for funksjonalitet.
+- **Steg 1 (ny struktur) er gjort**: Vite + vanlig JS, `three@0.128.0` fra npm. `index.html` + `src/` er den samme appen delt i moduler, linje for linje (samme oppførsel, fortsatt norsk tekst og gammel stil). `npm run dev` starter, `npm run lint` (ESLint med `no-undef` og `no-import-assign`) fanger manglende importer.
+- Moduler i `src/`: `util` (små hjelpere), `scene` (renderer, kamera, lys, resize), `materials`, `meshes` (boxR, label, dimLine …), `furniture` (møbelbyggere, CUSTOM), `catalog` (TYPES), `project` (malprosjekt, `P` + `setP`), `room` (vegger/gulv/tak, cutaway), `items`, `readout`, `camera` (vinkler, tween, gåing), `snap`, `wallops` (flytte/endre vegger og gulv), `editor` (valg, bygg, peker og taster), `history` (angre/lagre), `storage` (localStorage, migrering), `session` (åpne prosjekt, loadScene), `ui/*` (forside, katalogpanel, deling, farger, fargeknapper), `main` (løkke og oppstart).
+- Modulene importerer hverandre i ring. Det går fordi toppnivåkode bare bruker «løv»-moduler (util, scene, materials, meshes, furniture, catalog, project, storage, toast); variabler som flere moduler endrer, eies av én modul og endres via settere (`setP`, `setProjects`, `setNoMagnet`, `stopTween`, `resetHistory` …).
+- `legacy/romplan.html` – den opprinnelige enfilsversjonen, beholdt som fasit.
 - `legacy/electron/` – Windows-app (Electron 43) som pakker samme side offline. Bygges med `@electron/packager` for win32-x64; `seticon.js` setter ikon/versjonsinfo med `resedit` (ingen wine). Trolig ikke nødvendig når nettsiden er installerbar (PWA).
 - `design/` – skisser av merkevaren (Design-canvas-filer, `.dc.html`). `Settle.dc.html` er valgt retning.
 
@@ -28,7 +31,7 @@ En 3D-romplanlegger i nettleseren: tegn rom som i The Sims, sett inn møbler med
 - `commit()` lagrer et øyeblikksbilde for angre og persisterer prosjektet.
 
 ## Plan videre (avtalt)
-1. **Ny struktur**: Vite + vanlig JS (eller TS), three fra npm, moduler: `scene`, `build`, `furniture`, `catalog`, `ui`, `storage`, `i18n`, `brand`. Ikke React foreløpig.
+1. ✅ **Ny struktur**: Vite + vanlig JS (eller TS), three fra npm, moduler: `scene`, `build`, `furniture`, `catalog`, `ui`, `storage`, `i18n`, `brand`. Ikke React foreløpig.
 2. **Merkevare (retning 4, «varm og hjemmekoselig»)** – se `design/Settle.dc.html`:
    - Farger: Terracotta `#C2643F` (aksent; `#A9502F` på knapper for kontrast), Olive `#6B6F4A`, Sand `#EFE6D6` (bakgrunn), Linen `#FAF6EE` (kort), Walnut `#3B2F2A` (tekst), lys oliven `#E3E6D3`.
    - Skrift: Young Serif (overskrifter), Figtree (tekst, knapper, mål). Runde former, pilleknapper.
