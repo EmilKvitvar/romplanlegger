@@ -61,7 +61,7 @@ function sampleProject(name){
   const floors=[{id:nid(),x0:0,z0:0,x1:X,z1:Z,mat:'eik'}];
   const PI=Math.PI;
   const items=[
-    {t:'chaise',o:{c:'krem',l:'lyseik'},x:1.55,z:2.0,r:PI},
+    {t:'cornerm',o:{c:'krem',l:'lyseik',f:true},x:1.5,z:2.0,r:PI},
     {t:'tv55',x:X-0.03,z:2.1,r:PI},
     {t:'tvbench',x:X-0.22,z:2.1,r:PI},
     {t:'custom',o:{k:'rug',n:tr('custom.rug'),w:260,d:190,h:1},x:3.0,z:2.1,r:0},

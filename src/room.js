@@ -88,8 +88,9 @@ function bounds(){
 function buildGeometry(){
   disposeGroup(roomGroup);disposeGroup(labelGroup);
   wallViews=[];pickWalls=[];pickFloors=[];pickOpens=[];
+  const ceil=Math.max(0,...P.walls.filter(w=>!w.kind).map(w=>w.h||H))||H; // taket ligger på høyden til den høyeste veggen
   P.floors.forEach(f=>{const m=floorMesh(f,0.001,false);if(m){m.userData.floorId=f.id;pickFloors.push(m);}
-    if(!(FLOORMATS[f.mat]||{}).outdoor)floorMesh(f,H,true);});
+    if(!(FLOORMATS[f.mat]||{}).outdoor)floorMesh(f,ceil,true);});
   P.walls.forEach(buildWall);
   M.kitchen.color.set(P.colors.front).convertSRGBToLinear();
   const b=bounds(),k=Math.max(1,b.s/6);curBounds=b;

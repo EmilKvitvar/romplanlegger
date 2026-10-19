@@ -123,12 +123,17 @@ function renderBuildPanel(){
   if(bsel.wall){const w=findWall(bsel.wall);if(!w)return;const L=wallLen(w);
     if(w.kind==='rail'){buildPanel.innerHTML=`<b>${tr('bp.rail')}</b><span class="muted">${fmtCm(L)}</span><button id="bpDel" class="danger">${tr('bp.delete')}</button>`;
       document.getElementById('bpDel').onclick=()=>{P.walls=P.walls.filter(x=>x!==w);bsel=null;rebuild();commit();};return;}
-    buildPanel.innerHTML=`<b>${esc(WALLNAMES[w.id]||tr('bp.wall'))}</b><span class="muted">${tr('bp.dragToMove')}</span><input id="bpL" type="number" inputmode="numeric" value="${Math.round(L*100)}" aria-label="${tr('bp.lengthCm')}"><span class="muted">cm</span><button id="bpApply">${tr('bp.apply')}</button><button id="bpDel" class="danger">${tr('bp.deleteWall')}</button><span class="err" id="bpErr"></span><span class="row"><span class="muted">${tr('bp.colour')}</span><span class="swatches" id="bpCol"></span><button id="bpColReset">${tr('bp.likeRest')}</button></span>`;
+    buildPanel.innerHTML=`<b>${esc(WALLNAMES[w.id]||tr('bp.wall'))}</b><span class="muted">${tr('bp.dragToMove')}</span><input id="bpL" type="number" inputmode="numeric" value="${Math.round(L*100)}" aria-label="${tr('bp.lengthCm')}"><span class="muted">cm</span><button id="bpApply">${tr('bp.apply')}</button><button id="bpDel" class="danger">${tr('bp.deleteWall')}</button><span class="err" id="bpErr"></span><span class="row"><span class="muted">${tr('bp.height')}</span><input id="bpH" type="number" inputmode="numeric" value="${Math.round((w.h||H)*100)}" aria-label="${tr('bp.heightCm')}"><span class="muted">cm</span><button id="bpHAll">${tr('bp.allWalls')}</button></span><span class="row"><span class="muted">${tr('bp.colour')}</span><span class="swatches" id="bpCol"></span><button id="bpColReset">${tr('bp.likeRest')}</button></span>`;
+    // vegghøyde: 1–5 m; «Alle vegger» gir hele rommet samme høyde (taket følger den høyeste veggen)
+    const readH=()=>{const nh=parseFloat(document.getElementById('bpH').value)/100;if(!(nh>=1&&nh<=5)){document.getElementById('bpErr').textContent=tr('bp.heightRange');return null;}return nh;};
     const apply=()=>{const nl=parseFloat(document.getElementById('bpL').value)/100;
       if(!(nl>=0.2&&nl<=40)){document.getElementById('bpErr').textContent=tr('bp.lengthRange');return;}
-      const ux=(w.b[0]-w.a[0])/L,uz=(w.b[1]-w.a[1])/L,old=w.b.slice(),nb=[w.a[0]+ux*nl,w.a[1]+uz*nl];
-      resizeWall(w,old,nb);w.open=(w.open||[]).filter(o=>o.pos+o.w<=nl-0.02);rebuild();commit();};
-    document.getElementById('bpApply').onclick=apply;document.getElementById('bpL').addEventListener('keydown',e=>{if(e.key==='Enter'){apply();e.target.blur();}});
+      const nh=readH();if(nh==null)return;w.h=nh;
+      if(Math.abs(nl-L)>0.0005){const ux=(w.b[0]-w.a[0])/L,uz=(w.b[1]-w.a[1])/L,old=w.b.slice(),nb=[w.a[0]+ux*nl,w.a[1]+uz*nl];
+        resizeWall(w,old,nb);w.open=(w.open||[]).filter(o=>o.pos+o.w<=nl-0.02);}
+      rebuild();commit();};
+    document.getElementById('bpApply').onclick=apply;['bpL','bpH'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter'){apply();e.target.blur();}}));
+    document.getElementById('bpHAll').onclick=()=>{const nh=readH();if(nh==null)return;P.walls.forEach(x=>{if(!x.kind)x.h=nh;});rebuild();commit();toast(tr('toast.allWallsHeight',{h:Math.round(nh*100)}));};
     document.getElementById('bpDel').onclick=()=>{P.walls=P.walls.filter(x=>x!==w);bsel=null;rebuild();commit();};
     colorRow(document.getElementById('bpCol'),PAINT,w.color||P.colors.wall,(k,live)=>{w.color=k;rebuildWallsOnly();if(!live)commit();},true,'sq');
     document.getElementById('bpColReset').onclick=()=>{delete w.color;rebuildWallsOnly();commit();renderBuildPanel();};return;}

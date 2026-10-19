@@ -2,7 +2,7 @@ import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { dimHidden } from './camera.js';
 import { TYPES } from './catalog.js';
-import { applyDims, dimToggle, items } from './items.js';
+import { applyDims, dimToggle, items, settleStacked } from './items.js';
 import { FLOORMATS } from './materials.js';
 import { dimLine, disposeGroup } from './meshes.js';
 import { P } from './project.js';
@@ -38,7 +38,7 @@ function updateReadout(){
   const counts={};furn.forEach(g=>{counts[g.userData.name]=(counts[g.userData.name]||0)+1;});
   document.getElementById('rList').textContent=(Object.entries(counts).map(([n,c])=>c>1?`${n} ×${c}`:n).join(' · ')||tr('readout.empty'))+(kit?' · '+tn('count.kitchen',kit):'');
 }
-function changed(){updateReadout();}
+function changed(){settleStacked();updateReadout();} // først høyden på ting som står oppå andre møbler, så målene
 document.getElementById('dimToggle').onchange=()=>{items.forEach(applyDims);tvDim.visible=dimToggle.checked;};
 function resetDim(){lastDim='';}
 

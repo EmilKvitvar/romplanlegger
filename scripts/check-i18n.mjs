@@ -24,7 +24,7 @@ const dyn = {
   'col.': ['white', 'warmWhite', 'lightGrey', 'greige', 'sage', 'dove', 'terracotta', 'darkGreen', 'darkBlue', 'black', 'oak'],
   'wall.': ['tv', 'balkong', 'sovV', 'sovH', 'kjokken', 'nedre'],
   'view.': ['dukke', 'oven', 'inne', 'sofa', 'mot'],
-  'group.': ['hanami', 'sofa2', 'kitchen', 'andre'],
+  'group.': ['sofas', 'chairs', 'tables', 'storage', 'beds', 'media', 'decor', 'kitchen'],
   'tool.hint.': ['select', 'wall', 'room', 'floor'],
   'size.': ['pall', 'neck'],
   'hint.': ['buildSelect', 'buildDraw', 'move', 'view'],

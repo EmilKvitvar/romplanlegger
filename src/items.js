@@ -32,7 +32,18 @@ function addItem(t,o,place,atView){
   if(place&&place.k)g.userData.locked=true;
   items.push(g);applyDims(g);return g;
 }
+// ting som står oppå andre møbler (TV på fot, bordlampe, liten plante): høyden blir toppen av møbelet
+// som står under midtpunktet. Hengende ting (overskap, vegg-TV) og andre «oppå»-ting teller ikke.
+const _sb=new THREE.Box3();
+function settleStacked(){
+  items.forEach(g=>{const T=TYPES[g.userData.type];if(!T||!T.stack)return;
+    const x=g.position.x,wz=-g.position.z;let top=0;
+    items.forEach(o=>{if(o===g)return;const To=TYPES[o.userData.type];if(To&&To.stack)return;
+      contentBox(o,_sb);if(_sb.min.y>0.3)return;
+      if(x>=_sb.min.x&&x<=_sb.max.x&&wz>=_sb.min.z&&wz<=_sb.max.z)top=Math.max(top,_sb.max.y);});
+    if(Math.abs(g.position.y-top)>0.0005)g.position.y=top;});
+}
 function removeItem(g){scene.remove(g);items.splice(items.indexOf(g),1);g.traverse(o=>{if(o.isSprite){o.material.map.dispose();o.material.dispose();}else if(o.geometry)o.geometry.dispose();});}
 const serItems=()=>items.map(g=>({t:g.userData.type,o:g.userData.opts,x:+g.position.x.toFixed(3),z:+g.position.z.toFixed(3),r:+g.rotation.y.toFixed(4),k:g.userData.locked?1:0}));
 
-export { dimToggle, items, uid, applyDims, makeItem, addItem, removeItem, serItems };
+export { dimToggle, items, uid, applyDims, makeItem, addItem, removeItem, serItems, settleStacked };

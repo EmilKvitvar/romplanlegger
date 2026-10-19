@@ -1,5 +1,5 @@
 import { t as tr } from '../i18n.js';
-import { TYPES } from '../catalog.js';
+import { GROUPS, TYPES } from '../catalog.js';
 import { select, setMoveMode, showStage } from '../editor.js';
 import { CUSTOM } from '../furniture.js';
 import { commit } from '../history.js';
@@ -14,38 +14,35 @@ let newColor='mork',newLeg='roykt';try{const c=localStorage.getItem('stua-farge-
 const markNew=makeSwatches(document.getElementById('newSwatches'),COLORS,k=>{newColor=k;markNew(k);try{localStorage.setItem('stua-farge-v1',k);}catch(_){}});markNew(newColor);
 const markNewLeg=makeSwatches(document.getElementById('newLegs'),LEGS,k=>{newLeg=k;markNewLeg(k);try{localStorage.setItem('stua-ben-v1',k);}catch(_){}},'leg');markNewLeg(newLeg);
 
-const catList=document.getElementById('catList'),chipsEl=document.getElementById('catChips'),searchEl=document.getElementById('catSearch'),emptyEl=document.getElementById('catEmpty');
-const groups=[];
-Object.keys(TYPES).filter(t=>t!=='custom').forEach(t=>{const T=TYPES[t],key=T.group||'andre';
-  let g=groups.find(x=>x.key===key);
-  if(!g){const s=document.createElement('section');s.className='cat-grp';s.dataset.key=key;s.innerHTML='<h3></h3><div class="cat-items"></div>';
-    s.querySelector('h3').textContent=tr('group.'+key);catList.appendChild(s);g={key,section:s,grid:s.querySelector('.cat-items')};groups.push(g);}
+const catList=document.getElementById('catList'),searchEl=document.getElementById('catSearch'),emptyEl=document.getElementById('catEmpty');
+// én sammenleggbar kategori per gruppe; alle er lukket fra start, du åpner dem selv
+const groups=GROUPS.map(key=>{const d=document.createElement('details');d.className='cat-grp';d.dataset.key=key;
+  d.innerHTML='<summary><span class="nm"></span><span class="n"></span></summary><div class="cat-items"></div>';
+  d.querySelector('.nm').textContent=tr('group.'+key);catList.appendChild(d);return {key,el:d,grid:d.querySelector('.cat-items')};});
+Object.keys(TYPES).forEach(t=>{const T=TYPES[t],g=groups.find(x=>x.key===T.group);if(!g||T.legacy)return;
   const b=document.createElement('button');b.type='button';b.className='cat-item';b.id='cat-'+t;b.dataset.t=t;b.dataset.name=T.name.toLowerCase();
   b.innerHTML=`<span class="pic"></span><span class="txt"><b></b><small></small></span><span class="plus" aria-hidden="true">+</span>`;
   b.querySelector('b').textContent=T.name;b.querySelector('small').textContent=T.size;b.setAttribute('aria-label',tr('cat.add',{name:T.name}));
   b.onclick=()=>{const g=addItem(t,T.colors?{c:newColor,l:newLeg}:undefined,null,true);setMoveMode(true);select(g);changed();commit();showStage();};
   g.grid.appendChild(b);});
+groups.forEach(g=>{g.el.querySelector('.n').textContent=g.grid.children.length;});
 
-// kategoriknapper: Alle + én per gruppe (valget huskes)
-let filter='all';try{const f=localStorage.getItem('settle-catgroup-v1');if(f==='all'||groups.some(g=>g.key===f))filter=f;}catch(_){}
-const chipBtns=[['all',tr('cat.all')],...groups.map(g=>[g.key,tr('group.'+g.key)])].map(([k,name])=>{
-  const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.k=k;
-  b.onclick=()=>{filter=k;try{localStorage.setItem('settle-catgroup-v1',k);}catch(_){}applyFilter();};chipsEl.appendChild(b);return b;});
+// bildene av møblene tegnes først når en kategori åpnes
+function loadThumbs(g){if(g.loaded)return;g.loaded=true;
+  g.grid.querySelectorAll('.cat-item').forEach(b=>thumbFor(b.dataset.t).then(url=>{if(!url)return;const img=new Image();img.alt='';img.src=url;b.querySelector('.pic').appendChild(img);}));}
+// søk åpner kategoriene med treff; tømmes søket, lukkes de igjen (unntatt de du har åpnet selv)
+const userOpen=new Set();let searching=false;
+groups.forEach(g=>g.el.addEventListener('toggle',()=>{if(g.el.open)loadThumbs(g);if(!searching){if(g.el.open)userOpen.add(g.key);else userOpen.delete(g.key);}}));
 function applyFilter(){
-  const q=searchEl.value.trim().toLowerCase();let any=false;
-  chipBtns.forEach(b=>b.setAttribute('aria-pressed',!q&&b.dataset.k===filter?'true':'false'));
+  const q=searchEl.value.trim().toLowerCase();let any=false;searching=true;
   groups.forEach(g=>{let n=0;
     g.grid.querySelectorAll('.cat-item').forEach(b=>{const show=!q||b.dataset.name.includes(q);b.hidden=!show;if(show)n++;});
-    const vis=n>0&&(q||filter==='all'||filter===g.key);g.section.hidden=!vis;if(vis)any=true;});
-  emptyEl.hidden=any;
+    g.el.hidden=!!q&&!n;g.el.open=q?n>0:userOpen.has(g.key);if(n)any=true;});
+  emptyEl.hidden=any;setTimeout(()=>{searching=false;},0); // toggle-hendelsene kommer etterpå
 }
 searchEl.addEventListener('input',applyFilter);
 applyFilter();
-
-// bildene av møblene lages først når katalogen vises (se ui/chrome.js)
-let thumbsStarted=false;
-function ensureThumbs(){if(thumbsStarted)return;thumbsStarted=true;
-  catList.querySelectorAll('.cat-item').forEach(b=>thumbFor(b.dataset.t).then(url=>{if(!url)return;const img=new Image();img.alt='';img.src=url;b.querySelector('.pic').appendChild(img);}));}
+function ensureThumbs(){} // bildene lastes per kategori når den åpnes (se loadThumbs)
 
 /* ================= eget møbel ================= */
 const cKind=document.getElementById('cKind'),cName=document.getElementById('cName');let cNameTouched=false;

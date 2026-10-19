@@ -1,40 +1,100 @@
 import { CUSTOM, buildChaise, buildChaise250, buildCoffee, buildCorner32, buildCustom, buildDining, buildHood, buildKBase, buildKTall, buildKUpper, buildLamp, buildNeck, buildOpenEnd, buildPall, buildPlant, buildRug, buildShelf, buildStraight, buildTV, buildTvBench, ck } from './furniture.js';
+import { buildDiningRect, buildOttoman, buildPlantSized, buildPouf, buildRoundRug, buildSideTable, buildSofa, buildStandTV, buildTableLamp } from './furniture-generic.js';
 import { t as tr } from './i18n.js';
 
 const itemColors=(t,o)=>!!(TYPES[t]&&TYPES[t].colors)||(t==='custom'&&!!CUSTOM[ck(o)].colors);
+const S=(w,d,h)=>h?`${w} × ${d} × ${h} cm`:`${w} × ${d} cm`,O=d=>`Ø ${d} cm`;
+// mål i cm til buildCustom (bredde langs z, dybde langs x)
+const C=(k,w,d,h)=>g=>buildCustom(g,{k,w,d,h});
+const sofa=(style,w,d,seats,extra)=>g=>buildSofa(g,Object.assign({style,w:w/100,d:d/100,seats},extra));
+/* group: kategorien i katalogen (sofas, chairs, tables, storage, beds, media, decor, kitchen).
+   legacy: finnes bare så eldre prosjekter kan lastes (Hanami-modellene var eksempler), vises ikke i katalogen.
+   stack: står oppå det møbelet som er under (TV på fot, bordlampe, liten plante); høyden finnes automatisk. */
 const TYPES={
-  chaise:{group:'hanami',size:'308 × 157 cm',sofa:true,home:true,colors:true,vh:true,build:buildChaise},
-  corner:{group:'hanami',size:'295 × 215 cm',sofa:true,home:true,colors:true,vh:true,build:buildOpenEnd},
-  corner32:{group:'hanami',size:'295 × 275 cm',sofa:true,home:true,colors:true,vh:true,build:buildCorner32},
-  sofa3:{group:'hanami',size:'218 × 100 cm',sofa:true,home:true,colors:true,build:g=>buildStraight(g,2.18,2,true)},
-  sofa25:{group:'hanami',size:'198 × 100 cm',sofa:true,home:true,colors:true,build:g=>buildStraight(g,1.98,2,true)},
-  seat1:{group:'hanami',size:'108 × 100 cm',colors:true,build:g=>buildStraight(g,1.08,1,true)},
-  chairup:{group:'hanami',size:'80 × 100 cm',colors:true,build:g=>buildStraight(g,0.8,1,false)},
-  pall:{group:'hanami',colors:true,build:buildPall},
-  neck:{group:'hanami',colors:true,build:buildNeck},
-  chaise250:{group:'sofa2',size:'250 × 162 cm',sofa:true,home:true,colors:true,vh:true,build:buildChaise250},
-  tv55:{size:'123 × 71 cm',home:true,tv:true,build:g=>buildTV(g,1.21,0.68)},
-  tv65:{size:'146 × 84 cm',home:true,tv:true,build:g=>buildTV(g,1.43,0.81)},
-  coffee:{size:'Ø 66 cm',home:true,build:buildCoffee},
-  dining:{size:'Ø 100 cm',home:true,build:buildDining},
-  tvbench:{size:'160 × 40 cm',home:true,build:buildTvBench},
-  shelf:{size:'80 × 30 × 200 cm',build:buildShelf},
-  lamp:{size:'Ø 38 cm',build:buildLamp},
-  plant:{size:'Ø 35 cm',home:true,build:buildPlant},
-  rug:{size:'285 × 325 cm',home:true,build:buildRug},
-  kb40:{group:'kitchen',size:'40 × 60 cm',build:g=>buildKBase(g,0.4)},
-  kb60:{group:'kitchen',size:'60 × 60 cm',build:g=>buildKBase(g,0.6)},
-  ksink:{group:'kitchen',size:'80 × 60 cm',build:g=>buildKBase(g,0.8,'sink')},
-  kstove:{group:'kitchen',size:'60 × 60 cm',build:g=>buildKBase(g,0.6,'stove')},
-  kfridge:{group:'kitchen',size:'60 × 60 × 220 cm',build:g=>buildKTall(g,true)},
-  ktall:{group:'kitchen',size:'60 × 60 × 220 cm',build:g=>buildKTall(g,false)},
-  kupper:{group:'kitchen',size:'60 × 35 cm',build:g=>buildKUpper(g,0.6)},
-  khood:{group:'kitchen',size:'60 × 46 cm',build:buildHood},
+  // sofaer
+  sofa2c:{group:'sofas',size:S(170,90),sofa:true,colors:true,build:sofa('classic',170,90,2)},
+  sofa3c:{group:'sofas',size:S(215,92),sofa:true,home:true,colors:true,build:sofa('classic',215,92,3)},
+  sofa3m:{group:'sofas',size:S(220,95),sofa:true,home:true,colors:true,build:sofa('modern',220,95,3)},
+  sofa4m:{group:'sofas',size:S(270,95),sofa:true,colors:true,build:sofa('modern',270,95,4)},
+  sofa3r:{group:'sofas',size:S(230,100),sofa:true,home:true,colors:true,build:sofa('round',230,100)},
+  loveseat:{group:'sofas',size:S(150,88),sofa:true,colors:true,build:sofa('round',150,88)},
+  cornerm:{group:'sofas',size:S(270,160),sofa:true,home:true,colors:true,vh:true,build:sofa('modern',270,95,2,{chaise:{cl:1.6,cw:0.9}})},
+  cornerc:{group:'sofas',size:S(245,155),sofa:true,home:true,colors:true,vh:true,build:sofa('classic',245,92,2,{chaise:{cl:1.55,cw:0.85}})},
+  cornerr:{group:'sofas',size:S(290,170),sofa:true,colors:true,vh:true,build:sofa('round',290,100,undefined,{chaise:{cl:1.7,cw:1.0}})},
+  // stoler
+  armc:{group:'chairs',size:S(88,88),colors:true,build:sofa('classic',88,88,1,{sofa:false})},
+  armm:{group:'chairs',size:S(75,80),colors:true,build:sofa('modern',75,80,1,{sofa:false})},
+  armr:{group:'chairs',size:S(92,90),colors:true,build:sofa('round',92,90,1,{sofa:false})},
+  dchair:{group:'chairs',size:S(45,52,85),build:C('chair',45,52,85)},
+  pouf:{group:'chairs',size:O(55),colors:true,build:g=>buildPouf(g,{w:0.55,h:0.42})},
+  ottoman:{group:'chairs',size:S(90,60),colors:true,build:g=>buildOttoman(g,{w:0.9,d:0.6,h:0.42})},
+  // bord
+  coffee:{group:'tables',size:O(66),home:true,build:buildCoffee},
+  coffeer:{group:'tables',size:S(110,60),build:C('table',110,60,42)},
+  sidet:{group:'tables',size:O(45),build:g=>buildSideTable(g,{w:0.45,h:0.52})},
+  dining:{group:'tables',size:O(100),home:true,build:buildDining},
+  dining6:{group:'tables',size:S(180,90),build:g=>buildDiningRect(g,{w:1.8,d:0.9,n:6})},
+  dining4r:{group:'tables',size:S(140,80),build:g=>buildDiningRect(g,{w:1.4,d:0.8,n:4})},
+  tablet:{group:'tables',size:S(160,90,75),build:C('table',160,90,75)},
+  desk:{group:'tables',size:S(120,60,75),build:C('table',120,60,75)},
+  // oppbevaring
+  tvbench:{group:'storage',size:S(160,40),home:true,build:buildTvBench},
+  tvbenchl:{group:'storage',size:S(200,45,45),build:C('bench',200,45,45)},
+  shelf:{group:'storage',size:S(80,30,200),build:buildShelf},
+  shelflow:{group:'storage',size:S(120,35,90),build:C('shelf',120,35,90)},
+  sideboard:{group:'storage',size:S(160,45,75),build:C('dresser',160,45,75)},
+  dresser:{group:'storage',size:S(100,45,80),build:C('dresser',100,45,80)},
+  bedside:{group:'storage',size:S(45,40,50),build:C('dresser',45,40,50)},
+  wardrobe:{group:'storage',size:S(100,60,200),build:C('wardrobe',100,60,200)},
+  wardrobe2:{group:'storage',size:S(150,60,210),build:C('wardrobe',150,60,210)},
+  // senger (bredde × lengde)
+  bed90:{group:'beds',size:S(90,200),colors:true,build:C('bed',90,200,45)},
+  bed140:{group:'beds',size:S(140,200),colors:true,build:C('bed',140,200,45)},
+  bed160:{group:'beds',size:S(160,200),colors:true,build:C('bed',160,200,45)},
+  bed180:{group:'beds',size:S(180,200),colors:true,build:C('bed',180,200,45)},
+  // TV og medier
+  tvs43:{group:'media',size:S(97,57),tv:true,stack:true,build:g=>buildStandTV(g,{w:0.95,h:0.54})},
+  tvs55:{group:'media',size:S(123,71),tv:true,stack:true,build:g=>buildStandTV(g,{w:1.21,h:0.68})},
+  tvs65:{group:'media',size:S(146,84),tv:true,stack:true,build:g=>buildStandTV(g,{w:1.43,h:0.81})},
+  tvs75:{group:'media',size:S(168,97),tv:true,stack:true,build:g=>buildStandTV(g,{w:1.66,h:0.94})},
+  tv55:{group:'media',size:S(123,71),home:true,tv:true,build:g=>buildTV(g,1.21,0.68)},
+  tv65:{group:'media',size:S(146,84),home:true,tv:true,build:g=>buildTV(g,1.43,0.81)},
+  // pynt
+  rug:{group:'decor',size:S(285,325),home:true,build:buildRug},
+  rugm:{group:'decor',size:S(200,300),build:C('rug',200,300,1)},
+  rugr:{group:'decor',size:O(200),build:g=>buildRoundRug(g,{w:2.0})},
+  plant:{group:'decor',size:O(35),home:true,build:buildPlant},
+  plants:{group:'decor',size:O(20),stack:true,build:g=>buildPlantSized(g,{h:0.35})},
+  plantl:{group:'decor',size:O(50),build:g=>buildPlantSized(g,{h:1.5})},
+  lamp:{group:'decor',size:O(38),build:buildLamp},
+  tlamp:{group:'decor',size:O(24),stack:true,build:buildTableLamp},
+  // kjøkken
+  kb40:{group:'kitchen',size:S(40,60),build:g=>buildKBase(g,0.4)},
+  kb60:{group:'kitchen',size:S(60,60),build:g=>buildKBase(g,0.6)},
+  ksink:{group:'kitchen',size:S(80,60),build:g=>buildKBase(g,0.8,'sink')},
+  kstove:{group:'kitchen',size:S(60,60),build:g=>buildKBase(g,0.6,'stove')},
+  kfridge:{group:'kitchen',size:S(60,60,220),build:g=>buildKTall(g,true)},
+  ktall:{group:'kitchen',size:S(60,60,220),build:g=>buildKTall(g,false)},
+  kupper:{group:'kitchen',size:S(60,35),build:g=>buildKUpper(g,0.6)},
+  khood:{group:'kitchen',size:S(60,46),build:buildHood},
+  // eldre (vises ikke i katalogen)
+  chaise:{group:'hanami',legacy:true,size:S(308,157),sofa:true,home:true,colors:true,vh:true,build:buildChaise},
+  corner:{group:'hanami',legacy:true,size:S(295,215),sofa:true,home:true,colors:true,vh:true,build:buildOpenEnd},
+  corner32:{group:'hanami',legacy:true,size:S(295,275),sofa:true,home:true,colors:true,vh:true,build:buildCorner32},
+  sofa3:{group:'hanami',legacy:true,size:S(218,100),sofa:true,home:true,colors:true,build:g=>buildStraight(g,2.18,2,true)},
+  sofa25:{group:'hanami',legacy:true,size:S(198,100),sofa:true,home:true,colors:true,build:g=>buildStraight(g,1.98,2,true)},
+  seat1:{group:'hanami',legacy:true,size:S(108,100),colors:true,build:g=>buildStraight(g,1.08,1,true)},
+  chairup:{group:'hanami',legacy:true,size:S(80,100),colors:true,build:g=>buildStraight(g,0.8,1,false)},
+  pall:{group:'hanami',legacy:true,colors:true,build:buildPall},
+  neck:{group:'hanami',legacy:true,colors:true,build:buildNeck},
+  chaise250:{group:'sofa2',legacy:true,size:S(250,162),sofa:true,home:true,colors:true,vh:true,build:buildChaise250},
   custom:{build:buildCustom},
 };
 // navn (og mål med ord i) kommer fra språkfila: type.<nøkkel> og size.<nøkkel>
 Object.entries(TYPES).forEach(([k,T])=>{T.name=tr('type.'+k);if(k==='pall'||k==='neck')T.size=tr('size.'+k);});
+// rekkefølgen på kategoriene i katalogen
+const GROUPS=['sofas','chairs','tables','storage','beds','media','decor','kitchen'];
 // ting som henger på eller står inntil veggen: TV, kjøkken, overskap, bokhylle og TV-benk
-const isWallItem=(t,o)=>{const T=TYPES[t];return !!T&&(T.tv||T.group==='kitchen'||t==='shelf'||t==='tvbench'||(t==='custom'&&!!CUSTOM[ck(o)].wall));};
+const isWallItem=(t,o)=>{const T=TYPES[t];return !!T&&((T.tv&&!T.stack)||T.group==='kitchen'||t==='shelf'||t==='tvbench'||(t==='custom'&&!!CUSTOM[ck(o)].wall));};
 
-export { itemColors, TYPES, isWallItem };
+export { itemColors, TYPES, GROUPS, isWallItem };

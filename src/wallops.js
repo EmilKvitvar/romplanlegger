@@ -66,7 +66,8 @@ function addWall(a,b){
     if(off(a)<0.02&&off(b)<0.02){const ta=proj(a),tb=proj(b),lo=Math.min(ta,tb),hi=Math.max(ta,tb);
       if(Math.min(hi,wl)-Math.max(lo,0)>0.02){ // overlapper: slå sammen til én vegg
         const n0=Math.min(0,lo),n1=Math.max(wl,hi),a0=w.a.slice();w.a=[a0[0]+ux*n0,a0[1]+uz*n0];w.b=[a0[0]+ux*n1,a0[1]+uz*n1];(w.open||[]).forEach(o=>o.pos-=n0);return w;}}}
-  const w={id:nid(),a:[a[0],a[1]],b:[b[0],b[1]],t:T_WALL,h:H,open:[]};P.walls.push(w);return w;
+  const hh=(P.walls.find(v=>!v.kind)||{}).h||H; // nye vegger får samme høyde som rommet ellers
+  const w={id:nid(),a:[a[0],a[1]],b:[b[0],b[1]],t:T_WALL,h:hh,open:[]};P.walls.push(w);return w;
 }
 
 export { findWall, findFloor, findOpen, moveEndpoint, moveFloorEdges, resizeWall, uniqPts, movePoints, movePointsOnly, wallAxis, floorEdgesNear, shiftFloorEdges, wallItemsNear, resizeFloor, addWall };
