@@ -1,9 +1,12 @@
 import { nid } from './util.js';
+import { t as tr } from './i18n.js';
 
 /* ================= prosjektmodell ================= */
 const T_WALL=0.15;
-const OPEN_TYPES={door:{name:'Dør',w:0.9,h:2.1,sill:0},open:{name:'Åpning',w:0.9,h:2.1,sill:0},window:{name:'Vindu',w:1.2,h:1.2,sill:0.9},bigwin:{name:'Stort vindu',w:2.0,h:1.75,sill:0.45},glassdoor:{name:'Balkongdør',w:0.9,h:2.2,sill:0}};
-const WALLNAMES={tv:'TV-vegg',balkong:'Balkongvegg',sovV:'Soveromsvegg mot stua',sovH:'Soveromsvegg mot kjøkkenet',kjokken:'Kjøkkenvegg',nedre:'Nedre vegg mot entré'};
+const OPEN_TYPES={door:{w:0.9,h:2.1,sill:0},open:{w:0.9,h:2.1,sill:0},window:{w:1.2,h:1.2,sill:0.9},bigwin:{w:2.0,h:1.75,sill:0.45},glassdoor:{w:0.9,h:2.2,sill:0}};
+// name: «Dør», what: slik den skrives inne i en setning («dør» / «a door»)
+Object.entries(OPEN_TYPES).forEach(([k,o])=>{o.name=tr('open.'+k);o.what=tr('open.'+k+'.what');});
+const WALLNAMES=Object.fromEntries(['tv','balkong','sovV','sovH','kjokken','nedre'].map(k=>[k,tr('wall.'+k)]));
 const R0={D:5.10,WL:3.76,WT:6.16,DK:3.37};
 let P=null; // åpent prosjekt
 export function setP(p){P=p;}
@@ -43,8 +46,8 @@ function templateProject(R,name){
   ];
   const floors=[{id:nid(),x0:0,z0:0,x1:WL,z1:D,mat:'lys'},{id:nid(),x0:WL,z0:0,x1:WT,z1:DK,mat:'lys'},{id:nid(),x0:d0,z0:-1.6,x1:d1,z1:0,mat:'lys'},{id:nid(),x0:-0.15,z0:D+0.15,x1:WL+0.15,z1:D+2.05,mat:'betong'}];
   const items=['chaise','tv55','coffee','dining','plant','rug'].map(t=>({t})).concat(kitchenItems(R));
-  return {id:nid(),name:name||'Leiligheten',updated:Date.now(),walls,floors,items,colors:{wall:'#f2f0eb',front:'#f4f4f2'}};
+  return {id:nid(),name:name||tr('proj.template'),updated:Date.now(),walls,floors,items,colors:{wall:'#f2f0eb',front:'#f4f4f2'}};
 }
-function blankProject(name){return {id:nid(),name:name||'Nytt prosjekt',updated:Date.now(),walls:[],floors:[],items:[],colors:{wall:'#f2f0eb',front:'#f4f4f2'}};}
+function blankProject(name){return {id:nid(),name:name||tr('proj.blank'),updated:Date.now(),walls:[],floors:[],items:[],colors:{wall:'#f2f0eb',front:'#f4f4f2'}};}
 
 export { T_WALL, OPEN_TYPES, WALLNAMES, R0, P, kitchenItems, templateProject, blankProject };

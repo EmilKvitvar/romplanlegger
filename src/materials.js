@@ -1,4 +1,5 @@
 import { C3D } from './brand.js';
+import { t as tr } from './i18n.js';
 import * as THREE from 'three';
 import { renderer } from './scene.js';
 import { clamp } from './util.js';
@@ -83,12 +84,12 @@ const BOOKS=[0x7d4e3a,0x3e5a6e,0xc9b48a,0x5c6b4e,0x9a3f36,0xd9d2c3].map(c=>new T
 function fabMat(ui,f){const c=new THREE.Color(ui).convertSRGBToLinear().multiplyScalar(f/0.75);c.r=Math.min(1,c.r);c.g=Math.min(1,c.g);c.b=Math.min(1,c.b);
   return new THREE.MeshStandardMaterial({color:c,map:fabricTexLight,roughness:0.97});}
 const COLORS={};
-[['sand','Lys sand','#d9d4cb'],['brun','Mørk brun','#5f514d'],['rust','Rust','#a85c36'],['gra','Grå','#8f8f8d'],['krem','Krem','#f3f0e1'],
- ['mork','Mørk grå','#575c60'],['lysgra','Lys grå','#c3c4c4'],['plomme','Plommegrå','#6f6367'],['oliven','Oliven','#71735a'],['oker','Oker','#b28c50']]
- .forEach(([k,n,ui])=>COLORS[k]={name:n,ui,main:fabMat(ui,1),dark:fabMat(ui,0.82)});
+[['sand','#d9d4cb'],['brun','#5f514d'],['rust','#a85c36'],['gra','#8f8f8d'],['krem','#f3f0e1'],
+ ['mork','#575c60'],['lysgra','#c3c4c4'],['plomme','#6f6367'],['oliven','#71735a'],['oker','#b28c50']]
+ .forEach(([k,ui])=>COLORS[k]={name:tr('fabric.'+k),ui,main:fabMat(ui,1),dark:fabMat(ui,0.82)});
 const LEGS={};
-[['lyseik','Oak white (lys eik)','#d9c6a3'],['roykt','Smoked oak (røkt eik)','#6a4a34'],['sort','Painted black (sortmalt)','#1e1e1e']]
- .forEach(([k,n,ui])=>LEGS[k]={name:n,ui,mat:new THREE.MeshStandardMaterial({color:new THREE.Color(ui).convertSRGBToLinear(),roughness:k==='sort'?0.45:0.6})});
+[['lyseik','#d9c6a3'],['roykt','#6a4a34'],['sort','#1e1e1e']]
+ .forEach(([k,ui])=>LEGS[k]={name:tr('leg.'+k),ui,mat:new THREE.MeshStandardMaterial({color:new THREE.Color(ui).convertSRGBToLinear(),roughness:k==='sort'?0.45:0.6})});
 function paintItem(g,c,l){
   const C=COLORS[c]||COLORS.mork,L=LEGS[l]||LEGS.roykt;
   g.traverse(m=>{if(!m.isMesh)return;let role=m.userData.fab;
@@ -103,18 +104,18 @@ const tileTex=canvasTex(256,256,(g,w,h)=>{
   g.strokeStyle='rgba(110,110,104,.55)';g.lineWidth=4;g.strokeRect(0,0,w,h);
 },[1,1]);
 const FLOORMATS={};
-[['lys','Lys eik','#e9d7bd','#ffffff'],['hvit','Hvitpigmentert eik','#f1e9de','#fff6ee'],['eik','Eik','#c9a274','#e2cdb4'],['valnott','Valnøtt','#8a6448','#9c8778'],['gra','Grå eik','#bdb8ae','#d3d1cc']]
-  .forEach(([k,n,ui,tint])=>FLOORMATS[k]={name:n,ui,uv:[0.76,1.52],mat:new THREE.MeshStandardMaterial({map:floorTex,color:new THREE.Color(tint).convertSRGBToLinear(),roughness:0.55})});
-FLOORMATS.flis={name:'Fliser 30 × 30',ui:'#dcdad4',uv:[0.3,0.3],mat:new THREE.MeshStandardMaterial({map:tileTex,roughness:0.4})};
-FLOORMATS.betong={name:'Betong (ute)',ui:'#b8b9b6',uv:[1,1],mat:M.slab,outdoor:true};
+[['lys','#e9d7bd','#ffffff'],['hvit','#f1e9de','#fff6ee'],['eik','#c9a274','#e2cdb4'],['valnott','#8a6448','#9c8778'],['gra','#bdb8ae','#d3d1cc']]
+  .forEach(([k,ui,tint])=>FLOORMATS[k]={name:tr('floor.'+k),ui,uv:[0.76,1.52],mat:new THREE.MeshStandardMaterial({map:floorTex,color:new THREE.Color(tint).convertSRGBToLinear(),roughness:0.55})});
+FLOORMATS.flis={name:tr('floor.flis'),ui:'#dcdad4',uv:[0.3,0.3],mat:new THREE.MeshStandardMaterial({map:tileTex,roughness:0.4})};
+FLOORMATS.betong={name:tr('floor.betong'),ui:'#b8b9b6',uv:[1,1],mat:M.slab,outdoor:true};
 const wallMatCache={};
 function wallMatFor(hex){return wallMatCache[hex]||(wallMatCache[hex]=new THREE.MeshStandardMaterial({color:new THREE.Color(hex).convertSRGBToLinear(),roughness:0.92}));}
 const DOORARC=new THREE.MeshBasicMaterial({color:C3D.doorArc,side:THREE.DoubleSide});
 const PREV=new THREE.MeshBasicMaterial({color:C3D.active,transparent:true,opacity:0.55,depthWrite:false});
 const HANDLE=new THREE.MeshBasicMaterial({color:C3D.active,depthTest:false});
-const mk=a=>Object.fromEntries(a.map(([k,n,ui])=>[k,{name:n,ui}]));
-const PAINT=mk([['#f2f0eb','Hvit','#f2f0eb'],['#ece3d4','Varm hvit','#ece3d4'],['#d8d9d5','Lys grå','#d8d9d5'],['#cbbfad','Greige','#cbbfad'],['#b8c1ad','Salvie','#b8c1ad'],['#a8b7c1','Dueblå','#a8b7c1'],['#c98c6d','Terrakotta','#c98c6d'],['#4f5f53','Mørk grønn','#4f5f53'],['#3d4a5c','Mørk blå','#3d4a5c']]);
-const FRONTS=mk([['#f4f4f2','Hvit','#f4f4f2'],['#cfd1cf','Lys grå','#cfd1cf'],['#9fab97','Salvie','#9fab97'],['#34405a','Mørk blå','#34405a'],['#262728','Sort','#262728'],['#c9a57a','Eik','#c9a57a']]);
+const mk=a=>Object.fromEntries(a.map(([k,n,ui])=>[k,{name:tr('col.'+n),ui}]));
+const PAINT=mk([['#f2f0eb','white','#f2f0eb'],['#ece3d4','warmWhite','#ece3d4'],['#d8d9d5','lightGrey','#d8d9d5'],['#cbbfad','greige','#cbbfad'],['#b8c1ad','sage','#b8c1ad'],['#a8b7c1','dove','#a8b7c1'],['#c98c6d','terracotta','#c98c6d'],['#4f5f53','darkGreen','#4f5f53'],['#3d4a5c','darkBlue','#3d4a5c']]);
+const FRONTS=mk([['#f4f4f2','white','#f4f4f2'],['#cfd1cf','lightGrey','#cfd1cf'],['#9fab97','sage','#9fab97'],['#34405a','darkBlue','#34405a'],['#262728','black','#262728'],['#c9a57a','oak','#c9a57a']]);
 const FLOORSET=Object.fromEntries(Object.entries(FLOORMATS).map(([k,v])=>[k,{name:v.name,ui:v.ui}]));
 const INDOORSET=Object.fromEntries(Object.entries(FLOORSET).filter(([k])=>!FLOORMATS[k].outdoor));
 

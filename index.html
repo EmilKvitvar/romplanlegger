@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="no">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,34 +13,34 @@
 <!-- ===== forside ===== -->
 <div class="wrap" id="home">
   <header class="home-head">
-    <div class="brand"><span data-brand="logo"></span><span data-brand="wordmark"></span></div>
+    <div class="top"><div class="brand"><span data-brand="logo"></span><span data-brand="wordmark"></span></div><select class="lang" data-i18n-attr="aria-label:lang.label"></select></div>
     <h1 data-brand="tagline"></h1>
-    <p>Tegn rom som i The Sims, sett inn møbler med riktige mål og gå rundt i 3D. Prosjektene lagres i denne nettleseren.</p>
+    <p data-i18n="home.intro"></p>
   </header>
   <div class="home-grid">
     <div style="display:grid;gap:16px;min-width:0">
       <section id="contSec" hidden>
-        <button class="cont-card" id="contBtn"><b id="contName"></b><small id="contMeta"></small><span class="go">Fortsett →</span></button>
+        <button class="cont-card" id="contBtn"><b id="contName"></b><small id="contMeta"></small><span class="go" data-i18n="home.continue"></span></button>
       </section>
       <section class="card" aria-labelledby="newTitle">
-        <h2 id="newTitle">Nytt prosjekt</h2>
-        <label class="field">Navn<input id="newName" type="text" maxlength="40" placeholder="For eksempel «Stua, nytt oppsett»"></label>
+        <h2 id="newTitle" data-i18n="home.newTitle"></h2>
+        <label class="field"><span data-i18n="home.name"></span><input id="newName" type="text" maxlength="40" data-i18n-attr="placeholder:home.namePlaceholder"></label>
         <div class="new-opts">
-          <button class="opt" id="newTemplate" type="button"><b>Start fra leilighetsplanen</b><small>Stua, kjøkkenet og veggene fra tegningen din, med sjeselongsofaen på plass.</small></button>
-          <button class="opt" id="newBlank" type="button"><b>Tomt, tegn selv</b><small>Tom tomt med rutenett. Tegn vegger og rom selv, som i The Sims.</small></button>
+          <button class="opt" id="newTemplate" type="button"><b data-i18n="home.template"></b><small data-i18n="home.templateNote"></small></button>
+          <button class="opt" id="newBlank" type="button"><b data-i18n="home.blank"></b><small data-i18n="home.blankNote"></small></button>
         </div>
       </section>
     </div>
     <div style="display:grid;gap:16px;min-width:0">
       <section class="card" aria-labelledby="listTitle">
-        <h2 id="listTitle">Alle prosjekter</h2>
+        <h2 id="listTitle" data-i18n="home.allTitle"></h2>
         <div id="projList"></div>
       </section>
       <section class="card" aria-labelledby="impTitle">
-        <h2 id="impTitle">Åpne et prosjekt du har fått</h2>
-        <label class="field">Lim inn prosjektkoden<textarea id="importCode" rows="3" spellcheck="false"></textarea></label>
+        <h2 id="impTitle" data-i18n="home.importTitle"></h2>
+        <label class="field"><span data-i18n="home.pasteCode"></span><textarea id="importCode" rows="3" spellcheck="false"></textarea></label>
         <span class="err" id="importErr"></span>
-        <div><button class="btn primary" id="importBtn" type="button">Åpne prosjektet</button></div>
+        <div><button class="btn primary" id="importBtn" type="button" data-i18n="home.importBtn"></button></div>
       </section>
     </div>
   </div>
@@ -49,108 +49,108 @@
 <!-- ===== editor ===== -->
 <div class="wrap" id="editor" hidden>
   <div class="ed-head">
-    <div class="t"><div class="brand"><span data-brand="logo"></span><span data-brand="wordmark"></span></div><h1 id="projTitle">Prosjekt</h1></div>
+    <div class="t"><div class="brand"><span data-brand="logo"></span><span data-brand="wordmark"></span></div><h1 id="projTitle"></h1></div>
     <div class="acts">
-      <button class="btn" id="undoBtn" type="button" disabled title="Ctrl+Z">Angre</button>
-      <button class="btn" id="shareBtn" type="button">Del prosjekt</button>
-      <button class="btn" id="homeBtn" type="button">← Alle prosjekter</button>
+      <button class="btn" id="undoBtn" type="button" disabled title="Ctrl+Z" data-i18n="ed.undo"></button>
+      <button class="btn" id="shareBtn" type="button" data-i18n="ed.share"></button>
+      <button class="btn" id="homeBtn" type="button" data-i18n="ed.home"></button>
     </div>
   </div>
 
   <div class="controls">
-    <button type="button" class="fold" id="viewBtn" aria-expanded="true" aria-controls="viewOpts">Visning</button>
+    <button type="button" class="fold" id="viewBtn" aria-expanded="true" aria-controls="viewOpts" data-i18n="view.show"></button>
     <div class="viewopts" id="viewOpts">
     <div class="group">
-      <span class="label">Kameravinkel</span>
+      <span class="label" data-i18n="ed.camera"></span>
       <div class="chips" id="camChips"></div>
     </div>
     <div class="group">
-      <span class="label">Vegger</span>
-      <div class="seg" id="wallSeg"><button data-m="opp" aria-pressed="false">Oppe</button><button data-m="kuttet" aria-pressed="true">Kuttet</button><button data-m="nede" aria-pressed="false">Nede</button></div>
+      <span class="label" data-i18n="ed.walls"></span>
+      <div class="seg" id="wallSeg"><button data-m="opp" aria-pressed="false" data-i18n="ed.wallsUp"></button><button data-m="kuttet" aria-pressed="true" data-i18n="ed.wallsCut"></button><button data-m="nede" aria-pressed="false" data-i18n="ed.wallsDown"></button></div>
     </div>
     <div class="group">
-      <span class="label">Flytt i trinn</span>
-      <div class="seg" id="stepSeg" title="Hvor langt ting hopper når du drar. Hold inne Alt for å slå av magnetene."><button data-s="0" aria-pressed="false">Fritt</button><button data-s="0.01" aria-pressed="false">1 cm</button><button data-s="0.05" aria-pressed="true">5 cm</button><button data-s="0.1" aria-pressed="false">10 cm</button></div>
+      <span class="label" data-i18n="ed.step"></span>
+      <div class="seg" id="stepSeg" data-i18n-attr="title:ed.stepTitle"><button data-s="0" aria-pressed="false" data-i18n="ed.stepFree"></button><button data-s="0.01" aria-pressed="false">1 cm</button><button data-s="0.05" aria-pressed="true">5 cm</button><button data-s="0.1" aria-pressed="false">10 cm</button></div>
     </div>
     </div>
     <div class="toggles">
-      <label class="toggle"><input type="checkbox" id="dimToggle" checked><span>Vis mål</span></label>
-      <label class="toggle"><input type="checkbox" id="moveToggle"><span>Flytt møbler</span></label>
-      <label class="toggle"><input type="checkbox" id="buildToggle"><span>Bygg</span></label>
-      <label class="toggle"><input type="checkbox" id="catToggle" checked><span>Katalog</span></label>
+      <label class="toggle"><input type="checkbox" id="dimToggle" checked><span data-i18n="ed.showDims"></span></label>
+      <label class="toggle"><input type="checkbox" id="moveToggle"><span data-i18n="ed.move"></span></label>
+      <label class="toggle"><input type="checkbox" id="buildToggle"><span data-i18n="ed.build"></span></label>
+      <label class="toggle"><input type="checkbox" id="catToggle" checked><span data-i18n="ed.catalog"></span></label>
     </div>
   </div>
 
   <div class="work">
     <div id="stage">
-      <div class="tag" id="viewTag">Dukkehus</div>
+      <div class="tag" id="viewTag"></div>
       <div class="toast" id="toast" hidden></div>
-      <div class="buildbar" id="buildBar" role="toolbar" aria-label="Byggeverktøy" hidden>
-        <button data-tool="select" aria-pressed="true">Velg</button><span class="sep"></span>
-        <button data-tool="wall" aria-pressed="false">Vegg</button><button data-tool="room" aria-pressed="false">Rom</button><button data-tool="floor" aria-pressed="false">Gulv</button><span class="sep"></span>
-        <button data-tool="door" aria-pressed="false">Dør</button><button data-tool="open" aria-pressed="false">Åpning</button><button data-tool="window" aria-pressed="false">Vindu</button><button data-tool="bigwin" aria-pressed="false">Stort vindu</button><button data-tool="glassdoor" aria-pressed="false">Balkongdør</button>
+      <div class="buildbar" id="buildBar" role="toolbar" data-i18n-attr="aria-label:tool.bar" hidden>
+        <button data-tool="select" aria-pressed="true" data-i18n="tool.select"></button><span class="sep"></span>
+        <button data-tool="wall" aria-pressed="false" data-i18n="tool.wall"></button><button data-tool="room" aria-pressed="false" data-i18n="tool.room"></button><button data-tool="floor" aria-pressed="false" data-i18n="tool.floor"></button><span class="sep"></span>
+        <button data-tool="door" aria-pressed="false" data-i18n="open.door"></button><button data-tool="open" aria-pressed="false" data-i18n="open.open"></button><button data-tool="window" aria-pressed="false" data-i18n="open.window"></button><button data-tool="bigwin" aria-pressed="false" data-i18n="open.bigwin"></button><button data-tool="glassdoor" aria-pressed="false" data-i18n="open.glassdoor"></button>
       </div>
-      <div class="pad" role="group" aria-label="Gå rundt"><button type="button" data-dir="tl" aria-label="Snu til venstre" title="Snu til venstre (Q)" style="grid-area:1/1">↺</button><button type="button" data-dir="fwd" aria-label="Gå fram" title="Gå fram (W)" style="grid-area:1/2">↑</button><button type="button" data-dir="tr" aria-label="Snu til høyre" title="Snu til høyre (E)" style="grid-area:1/3">↻</button><button type="button" data-dir="sl" aria-label="Gå til venstre" title="Gå til venstre (A)" style="grid-area:2/1">←</button><button type="button" data-dir="back" aria-label="Gå bakover" title="Gå bakover (S)" style="grid-area:2/2">↓</button><button type="button" data-dir="sr" aria-label="Gå til høyre" title="Gå til høyre (D)" style="grid-area:2/3">→</button></div>
+      <div class="pad" role="group" data-i18n-attr="aria-label:pad.label"><button type="button" data-dir="tl" data-i18n-attr="aria-label:pad.tl;title:pad.tlKey" style="grid-area:1/1">↺</button><button type="button" data-dir="fwd" data-i18n-attr="aria-label:pad.fwd;title:pad.fwdKey" style="grid-area:1/2">↑</button><button type="button" data-dir="tr" data-i18n-attr="aria-label:pad.tr;title:pad.trKey" style="grid-area:1/3">↻</button><button type="button" data-dir="sl" data-i18n-attr="aria-label:pad.sl;title:pad.slKey" style="grid-area:2/1">←</button><button type="button" data-dir="back" data-i18n-attr="aria-label:pad.back;title:pad.backKey" style="grid-area:2/2">↓</button><button type="button" data-dir="sr" data-i18n-attr="aria-label:pad.sr;title:pad.srKey" style="grid-area:2/3">→</button></div>
       <div class="hint" id="hint"></div>
       <div class="bars">
         <div class="movebar" id="buildPanel" hidden></div>
-        <div class="movebar" id="moveBar" hidden><b id="selName">Klikk på et møbel</b><span class="swatches" id="selSwatches" hidden></span><span class="swatches" id="selLegs" hidden></span><button id="flipBtn" hidden>Speilvend V/H</button><button id="rotL" disabled title="Shift + mellomrom">↺ 90°</button><button id="rotBtn" disabled title="Mellomrom eller R">↻ 90°</button><span class="muted">Vinkel</span><input id="angIn" type="number" inputmode="numeric" step="1" disabled aria-label="Vinkel i grader">°<button id="delBtn" class="danger" disabled>Slett</button><button id="lockBtn" class="lock" disabled aria-pressed="false">Lås</button></div>
+        <div class="movebar" id="moveBar" hidden><b id="selName"></b><span class="swatches" id="selSwatches" hidden></span><span class="swatches" id="selLegs" hidden></span><button id="flipBtn" hidden data-i18n="sel.flip"></button><button id="rotL" disabled data-i18n-attr="title:sel.rotLKey">↺ 90°</button><button id="rotBtn" disabled data-i18n-attr="title:sel.rotRKey">↻ 90°</button><span class="muted" data-i18n="sel.angle"></span><input id="angIn" type="number" inputmode="numeric" step="1" disabled data-i18n-attr="aria-label:sel.angleDeg">°<button id="delBtn" class="danger" disabled data-i18n="sel.delete"></button><button id="lockBtn" class="lock" disabled aria-pressed="false" data-i18n="sel.lock"></button></div>
       </div>
     </div>
 
-    <aside class="catalog" aria-label="Farger og katalog">
+    <aside class="catalog" data-i18n-attr="aria-label:cat.aside">
       <details class="roomcol" id="roomCol">
-        <summary>Farger i rommet</summary>
-        <div class="rc-row"><span>Vegger</span><span class="swatches" id="rcWall"></span></div>
-        <div class="rc-row"><span>Gulv (alle innendørs)</span><span class="swatches" id="rcFloor"></span></div>
-        <div class="rc-row"><span>Kjøkkenfronter</span><span class="swatches" id="rcFront"></span></div>
-        <p>Én vegg eller ett gulv i en annen farge: huk av «Bygg», velg «Velg» og klikk på den.</p>
-        <button type="button" class="linkbtn" id="rcReset">Tilbakestill farger</button>
+        <summary data-i18n="rc.title"></summary>
+        <div class="rc-row"><span data-i18n="rc.walls"></span><span class="swatches" id="rcWall"></span></div>
+        <div class="rc-row"><span data-i18n="rc.floors"></span><span class="swatches" id="rcFloor"></span></div>
+        <div class="rc-row"><span data-i18n="rc.fronts"></span><span class="swatches" id="rcFront"></span></div>
+        <p data-i18n="rc.note"></p>
+        <button type="button" class="linkbtn" id="rcReset" data-i18n="rc.reset"></button>
       </details>
       <div>
-        <h2>Katalog</h2>
-        <p>Trykk på et møbel for å legge det inn midt i bildet.</p>
+        <h2 data-i18n="cat.title"></h2>
+        <p data-i18n="cat.note"></p>
       </div>
       <div class="cat-list" id="catList">
-        <details class="cat-grp" data-key="stoff" open><summary>Stoff og ben på nye møbler</summary>
+        <details class="cat-grp" data-key="stoff" open><summary data-i18n="cat.fabricTitle"></summary>
           <div class="cat-items">
-            <div class="newcolor"><span>Stoff</span><span class="swatches" id="newSwatches"></span></div>
-            <div class="newcolor"><span>Ben</span><span class="swatches" id="newLegs"></span></div>
+            <div class="newcolor"><span data-i18n="cat.fabric"></span><span class="swatches" id="newSwatches"></span></div>
+            <div class="newcolor"><span data-i18n="cat.legs"></span><span class="swatches" id="newLegs"></span></div>
           </div>
         </details>
       </div>
-      <details class="cat-grp" data-key="egen" open><summary>Lag eget møbel</summary>
+      <details class="cat-grp" data-key="egen" open><summary data-i18n="custom.title"></summary>
       <form class="custom" id="customForm">
-        <p>Velg type og skriv inn målene du har.</p>
-        <label>Type<select id="cKind"></select></label>
-        <label>Navn<input id="cName" type="text" maxlength="30"></label>
+        <p data-i18n="custom.note"></p>
+        <label><span data-i18n="custom.type"></span><select id="cKind"></select></label>
+        <label><span data-i18n="custom.name"></span><input id="cName" type="text" maxlength="30"></label>
         <div class="row">
-          <label><span id="cWL">Bredde</span><input id="cW" type="number" inputmode="numeric" min="5" max="600"></label>
-          <label id="cDBox"><span>Dybde</span><input id="cD" type="number" inputmode="numeric" min="5" max="600"></label>
-          <label id="cHBox"><span id="cHL">Høyde</span><input id="cH" type="number" inputmode="numeric" min="1" max="250"></label>
+          <label><span id="cWL"></span><input id="cW" type="number" inputmode="numeric" min="5" max="600"></label>
+          <label id="cDBox"><span data-i18n="custom.depth"></span><input id="cD" type="number" inputmode="numeric" min="5" max="600"></label>
+          <label id="cHBox"><span id="cHL"></span><input id="cH" type="number" inputmode="numeric" min="1" max="250"></label>
         </div>
         <span class="err" id="cErr"></span>
-        <button class="add" type="submit">Legg til (mål i cm)</button>
+        <button class="add" type="submit" data-i18n="custom.add"></button>
       </form>
       </details>
     </aside>
   </div>
 
   <div class="readout">
-    <div class="cell"><span>TV til sitteplass (ca.)</span><b id="rDist">–</b><span id="rSofa"></span></div>
-    <div class="cell"><span>Gulvareal innendørs</span><b id="rArea">–</b><span id="rAreaNote"></span></div>
-    <div class="cell"><span>Møbler i rommet</span><b id="rCount">0</b><span id="rList"></span></div>
+    <div class="cell"><span data-i18n="readout.tvTitle"></span><b id="rDist">–</b><span id="rSofa"></span></div>
+    <div class="cell"><span data-i18n="readout.areaTitle"></span><b id="rArea">–</b><span id="rAreaNote"></span></div>
+    <div class="cell"><span data-i18n="readout.itemsTitle"></span><b id="rCount">0</b><span id="rList"></span></div>
   </div>
-  <p class="note">Bygg: «Vegg» tegner én vegg, «Rom» drar opp fire vegger med gulv, «Gulv» legger bare gulv. Alt klikker seg fast i hjørner, rett på vegger og på linje med andre vegger (den grønne ringen og hjelpelinjene viser det); hold inne Alt for å slå av magnetene. «Flytt i trinn» bestemmer hvor langt ting hopper når du drar: fritt, 1, 5 eller 10 cm. Dører og vinduer klikker du inn på en vegg. Med «Velg» drar du en vegg for å flytte den, og rommet blir større eller mindre: gulvet, dører og vinduer i veggen og ting som henger på eller står inntil den (TV, kjøkken, overskap, bokhylle og TV-benk) følger med, men ikke låste møbler; klikk på et gulv for å skrive inn bredde og dybde, eller dra i de runde håndtakene for å flytte et hjørne. Vegglengder er målt midt i veggen, som på arkitekttegninger. Du går med W, A, S, D eller piltastene og snur deg med Q og E. Mellomrom snur valgt møbel 90° med klokka og Shift+mellomrom mot klokka; dra i den grønne ringen rundt møbelet for å snu det fritt (15°-trinn, eller fritt med Alt eller «Fritt»), eller skriv inn vinkelen. Ctrl+Z angrer og Ctrl+Y gjør om igjen. Hanami-møblene har målene fra produktarket; puter og stoffarger er forenklet. Sitteplassen er et anslag: hodet til en som sitter midt i hovedsetet.</p>
+  <p class="note" data-i18n="ed.help"></p>
 </div>
 
 <div class="codebox" id="codeBox" hidden role="dialog" aria-modal="true" aria-labelledby="codeTitle">
   <div class="card">
-    <h2 id="codeTitle">Del prosjektet</h2>
-    <p style="margin:0;color:var(--muted);font-size:14px">Send denne koden sammen med fila eller lenken. Mottakeren limer den inn under «Åpne et prosjekt du har fått» på forsiden.</p>
-    <label class="field">Prosjektkode<textarea id="codeText" rows="6" readonly spellcheck="false"></textarea></label>
+    <h2 id="codeTitle" data-i18n="share.title"></h2>
+    <p style="margin:0;color:var(--muted);font-size:14px" data-i18n="share.note"></p>
+    <label class="field"><span data-i18n="share.code"></span><textarea id="codeText" rows="6" readonly spellcheck="false"></textarea></label>
     <span class="err" id="codeMsg" style="color:var(--accent)"></span>
-    <div class="acts"><button class="btn" id="codeClose" type="button">Lukk</button><button class="btn primary" id="codeCopy" type="button">Kopier koden</button></div>
+    <div class="acts"><button class="btn" id="codeClose" type="button" data-i18n="share.close"></button><button class="btn primary" id="codeCopy" type="button" data-i18n="share.copy"></button></div>
   </div>
 </div>
 

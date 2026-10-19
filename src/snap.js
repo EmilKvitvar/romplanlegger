@@ -1,3 +1,4 @@
+import { t as tr } from './i18n.js';
 import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { P } from './project.js';
@@ -12,7 +13,7 @@ const snapF=v=>STEP?Math.round(v/STEP)*STEP:v;
 function setNoMagnet(v){noMagnet=v;}
 document.querySelectorAll('#stepSeg button').forEach(b=>{const v=parseFloat(b.dataset.s);b.setAttribute('aria-pressed',v===STEP?'true':'false');
   b.onclick=()=>{STEP=v;try{localStorage.setItem('stua-trinn-v1',String(v));}catch(_){}document.querySelectorAll('#stepSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
-    toast(v?`Flytter i trinn på ${Math.round(v*100)} cm`:'Fritt: flytter akkurat dit du drar');};});
+    toast(v?tr('toast.step',{cm:Math.round(v*100)}):tr('toast.stepFree'));};});
 /* --- snapping --- */
 // magnetisk snapping: hjørner først, så rett på en vegg, så på linje med andre hjørner, ellers 5 cm-rutenett
 function cornerPts(exclude){const pts=[];P.walls.forEach(w=>{if(w.kind)return;[w.a,w.b].forEach(q=>{if(!(exclude&&exclude.some(x=>same(x,q))))pts.push(q);});});return pts;}

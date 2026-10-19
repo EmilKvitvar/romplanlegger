@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BOOKS, M } from './materials.js';
 import { boxR, cyl, dimGroup, dimLine, label, mesh } from './meshes.js';
 import { H } from './util.js';
+import { t as tr } from './i18n.js';
 
 /* ---------- møbelbyggere ---------- */
 /* Hanami (produktark): høyde 87, sittehøyde 48, sittedybde 58, dybde 100, armlene 65 høyt og 14 bredt, ben W55 5 cm.
@@ -133,23 +134,24 @@ function buildLamp(g){
 }
 /* ---------- egne møbler: type + mål. Bredde langs z, dybde langs x; sofaer har fronten mot -x, ting mot veggen har fronten mot +x ---------- */
 const CUSTOM={
-  table:{name:'Bord, firkantet',w:140,d:80,h:75},
-  round:{name:'Bord, rundt',w:100,d:100,h:75,round:true},
-  ctable:{name:'Salongbord, firkantet',w:100,d:60,h:45,kind:'table'},
-  cround:{name:'Salongbord, rundt',w:70,d:70,h:45,round:true,kind:'round'},
-  desk:{name:'Skrivebord',w:120,d:60,h:75,kind:'table'},
-  chair:{name:'Stol',w:45,d:52,h:85},
-  armchair:{name:'Lenestol',w:85,d:85,h:85,colors:true},
-  sofa:{name:'Sofa',w:200,d:90,h:85,colors:true,sofa:true},
-  bench:{name:'TV-benk',w:160,d:40,h:45,wall:true},
-  shelf:{name:'Hylle',w:80,d:30,h:180,wall:true},
-  dresser:{name:'Kommode',w:100,d:45,h:80,wall:true},
-  wardrobe:{name:'Skap',w:100,d:60,h:200,wall:true},
-  bed:{name:'Seng',w:160,d:200,h:45,colors:true},
-  tv:{name:'TV',w:123,d:6,h:71,noD:true,tv:true,wall:true},
-  rug:{name:'Teppe',w:200,d:300,h:1,noH:true},
-  box:{name:'Boks',w:100,d:50,h:75},
+  table:{w:140,d:80,h:75},
+  round:{w:100,d:100,h:75,round:true},
+  ctable:{w:100,d:60,h:45,kind:'table'},
+  cround:{w:70,d:70,h:45,round:true,kind:'round'},
+  desk:{w:120,d:60,h:75,kind:'table'},
+  chair:{w:45,d:52,h:85},
+  armchair:{w:85,d:85,h:85,colors:true},
+  sofa:{w:200,d:90,h:85,colors:true,sofa:true},
+  bench:{w:160,d:40,h:45,wall:true},
+  shelf:{w:80,d:30,h:180,wall:true},
+  dresser:{w:100,d:45,h:80,wall:true},
+  wardrobe:{w:100,d:60,h:200,wall:true},
+  bed:{w:160,d:200,h:45,colors:true},
+  tv:{w:123,d:6,h:71,noD:true,tv:true,wall:true},
+  rug:{w:200,d:300,h:1,noH:true},
+  box:{w:100,d:50,h:75},
 };
+Object.entries(CUSTOM).forEach(([k,v])=>{v.name=tr('custom.'+k);}); // navnene kommer fra språkfila
 const ck=o=>CUSTOM[o&&o.k]?o.k:'box',ckind=o=>CUSTOM[ck(o)].kind||ck(o);
 function cLegs(g,w,d,h,mat,inset=0.05,sz=0.04){[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>boxR(a*(d/2-inset)-sz/2,a*(d/2-inset)+sz/2,0,h,b*(w/2-inset)-sz/2,b*(w/2-inset)+sz/2,mat,g));}
 function cBooks(g,x0,x1,y,z0,z1,maxH){let z=z0+0.01,i=0;while(z<z1-0.06){const bw=0.025+((i*37)%5)*0.008,bh=Math.min(maxH,0.2+((i*13)%4)*0.03);if(i%7===5){z+=0.08;i++;continue;}boxR(x0,x1,y,y+bh,z,z+bw,BOOKS[i%BOOKS.length],g);z+=bw+0.003;i++;}}
@@ -189,7 +191,7 @@ function buildCustom(g,o){
     const p=new THREE.Object3D();p.position.set(0.03,yc,0);p.userData.screen=true;g.add(p);return;}
   if(k==='rug'){boxR(-d/2,d/2,0,0.012,-w/2,w/2,M.rug,g);return;}
   boxR(-d/2,d/2,0,h,-w/2,w/2,M.custom,g,Math.min(0.025,w/4,d/4,h/4));
-  const dg=dimGroup(g);const l=label(o.n||'Boks');l.position.set(0,h+0.16,0);dg.add(l);
+  const dg=dimGroup(g);const l=label(o.n||CUSTOM.box.name);l.position.set(0,h+0.16,0);dg.add(l);
 }
 /* kjøkkenmoduler: bygd rundt origo, dybde langs x med fronten mot -x og bredden langs z */
 function buildKBase(g,w,kind){

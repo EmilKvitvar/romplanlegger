@@ -1,3 +1,4 @@
+import { t as tr } from './i18n.js';
 import { serItems } from './items.js';
 import { P } from './project.js';
 import { loadScene } from './session.js';
@@ -13,8 +14,8 @@ function persist(){if(!P)return;P.items=serItems();P.updated=Date.now();const i=
 function commit(){if(!P)return;redoStack=[];if(lastSnap){undoStack.push(lastSnap);if(undoStack.length>60)undoStack.shift();}lastSnap=snapshot();undoBtn.disabled=!undoStack.length;persist();}
 let redoStack=[];
 function restore(snap){const s=JSON.parse(snap);Object.assign(P,s);lastSnap=snap;loadScene(false);persist();undoBtn.disabled=!undoStack.length;}
-function undo(){if(!undoStack.length){toast('Ingenting å angre');return;}redoStack.push(lastSnap);restore(undoStack.pop());toast('Angret · Ctrl+Y gjør om igjen');}
-function redo(){if(!redoStack.length)return;undoStack.push(lastSnap);restore(redoStack.pop());toast('Gjort om igjen');}
+function undo(){if(!undoStack.length){toast(tr('toast.nothingToUndo'));return;}redoStack.push(lastSnap);restore(undoStack.pop());toast(tr('toast.undone'));}
+function redo(){if(!redoStack.length)return;undoStack.push(lastSnap);restore(redoStack.pop());toast(tr('toast.redone'));}
 undoBtn.onclick=undo;
 function resetHistory(){undoStack=[];redoStack=[];undoBtn.disabled=true;}
 function startHistory(){lastSnap=snapshot();persist();}

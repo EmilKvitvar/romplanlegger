@@ -1,3 +1,4 @@
+import { t as tr } from './i18n.js';
 import { goTo, views } from './camera.js';
 import { TYPES } from './catalog.js';
 import { clearPreview, refreshBuildSel, resetBuildState, select, setBuildMode, setMoveMode, setTool } from './editor.js';
@@ -24,7 +25,7 @@ function loadScene(resetCam){
 function openProject(p){
   setP(p);homeEl.hidden=true;editorEl.hidden=false;resetHistory();
   setMoveMode(false);setBuildMode(false);
-  requestAnimationFrame(()=>{resize();loadScene(true);if(!P.walls.length){setBuildMode(true);setTool('room');goTo(views[1],true);toast('Dra et rektangel for å lage det første rommet.');}
+  requestAnimationFrame(()=>{resize();loadScene(true);if(!P.walls.length){setBuildMode(true);setTool('room');goTo(views[1],true);toast(tr('toast.firstRoom'));}
     startHistory();window.scrollTo(0,0);});
 }
 document.getElementById('homeBtn').onclick=()=>{persist();writeProjects();editorEl.hidden=true;homeEl.hidden=false;renderHome();window.scrollTo(0,0);};

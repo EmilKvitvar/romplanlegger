@@ -6,29 +6,31 @@ import { camera, controls } from './scene.js';
 import { editorEl } from './session.js';
 import { toast } from './toast.js';
 import { isTyping, reduce } from './util.js';
+import { t as tr } from './i18n.js';
 
 /* ================= kameravinkler ================= */
 const views=[
-  {id:'dukke',name:'Dukkehus',f:()=>{const b=bounds();return {pos:[b.x0-b.s*0.22,b.s*0.62+2.2,b.z0-b.s*0.28],tgt:[b.cx,0.3,b.cz]};}},
-  {id:'oven',name:'Ovenfra',f:()=>{const b=bounds();return {pos:[b.cx,Math.max(7,b.s*1.45),b.cz-0.07],tgt:[b.cx,0,b.cz]};}},
-  {id:'inne',name:'Inne i rommet',f:()=>{const f=largestFloor();if(!f)return null;const cx=(f.x0+f.x1)/2,cz=(f.z0+f.z1)/2;
+  {id:'dukke',f:()=>{const b=bounds();return {pos:[b.x0-b.s*0.22,b.s*0.62+2.2,b.z0-b.s*0.28],tgt:[b.cx,0.3,b.cz]};}},
+  {id:'oven',f:()=>{const b=bounds();return {pos:[b.cx,Math.max(7,b.s*1.45),b.cz-0.07],tgt:[b.cx,0,b.cz]};}},
+  {id:'inne',f:()=>{const f=largestFloor();if(!f)return null;const cx=(f.x0+f.x1)/2,cz=(f.z0+f.z1)/2;
     return (f.x1-f.x0)>=(f.z1-f.z0)?{pos:[f.x1-0.4,1.55,cz],tgt:[f.x0,0.8,cz]}:{pos:[cx,1.55,f.z0+0.4],tgt:[cx,0.8,f.z1]};}},
-  {id:'sofa',name:'Fra sofaen',hideDims:true,f:()=>{const {scr,best}=seatAndScreen();if(!best||!scr)return null;return {pos:[best.x,1.15,best.z],tgt:[scr.x,1.0,scr.z]};}},
-  {id:'mot',name:'Mot sofaen',f:()=>{const {scr,best}=seatAndScreen();if(!best||!scr)return null;const dx=best.x-scr.x,dz=best.z-scr.z,l=Math.hypot(dx,dz)||1;
+  {id:'sofa',hideDims:true,f:()=>{const {scr,best}=seatAndScreen();if(!best||!scr)return null;return {pos:[best.x,1.15,best.z],tgt:[scr.x,1.0,scr.z]};}},
+  {id:'mot',f:()=>{const {scr,best}=seatAndScreen();if(!best||!scr)return null;const dx=best.x-scr.x,dz=best.z-scr.z,l=Math.hypot(dx,dz)||1;
     return {pos:[scr.x+dx/l*0.35,1.5,scr.z+dz/l*0.35],tgt:[best.x,0.55,best.z]};}},
 ];
+views.forEach(v=>{v.name=tr('view.'+v.id);});
 const chipsEl=document.getElementById('camChips'),tagEl=document.getElementById('viewTag');
 views.forEach(v=>{const b=document.createElement('button');b.type='button';b.id='cam-'+v.id;b.textContent=v.name;b.setAttribute('aria-pressed','false');b.onclick=()=>goTo(v);chipsEl.appendChild(b);v.btn=b;});
 let tween=null;
 function goTo(v,instant){
-  const r=v.f();if(!r){toast(v.id==='inne'?'Tegn et rom først.':'Legg inn både en sofa og en TV for å bruke denne vinkelen.');return;}
+  const r=v.f();if(!r){toast(v.id==='inne'?tr('toast.drawRoomFirst'):tr('toast.needSofaTv'));return;}
   views.forEach(o=>o.btn.setAttribute('aria-pressed',o===v?'true':'false'));tagEl.textContent=v.name;dimHidden=!!v.hideDims;tvDim.visible=dimToggle.checked&&!dimHidden;
   const p1=new THREE.Vector3(r.pos[0],r.pos[1],-r.pos[2]),t1=new THREE.Vector3(r.tgt[0],r.tgt[1],-r.tgt[2]);
   if(instant||reduce){camera.position.copy(p1);controls.target.copy(t1);controls.update();tween=null;return;}
   tween={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,start:performance.now(),dur:1000};
 }
 let dimHidden=false;
-function freeView(){tween=null;if(dimHidden){dimHidden=false;tvDim.visible=dimToggle.checked;}tagEl.textContent='Fri vinkel';views.forEach(o=>o.btn.setAttribute('aria-pressed','false'));}
+function freeView(){tween=null;if(dimHidden){dimHidden=false;tvDim.visible=dimToggle.checked;}tagEl.textContent=tr('view.free');views.forEach(o=>o.btn.setAttribute('aria-pressed','false'));}
 controls.addEventListener('start',freeView);
 /* ================= gå med tastene ================= */
 // W/↑ fram, S/↓ bak, A/← og D/→ sidelengs, Q/E snur deg

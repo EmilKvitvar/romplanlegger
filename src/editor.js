@@ -1,3 +1,4 @@
+import { num, t as tr } from './i18n.js';
 import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { freeView, stopTween } from './camera.js';
@@ -52,8 +53,8 @@ const markSel=makeSwatches(selSwatchesEl,COLORS,k=>{setOpt('c',k);markSel(k);});
 const markSelLeg=makeSwatches(selLegsEl,LEGS,k=>{setOpt('l',k);markSelLeg(k);},'leg');
 flipBtn.onclick=()=>{if(!sel||sel.userData.locked)return;const m=sel.userData.mir;m.scale.z*=-1;sel.userData.opts=Object.assign({},sel.userData.opts,{f:m.scale.z<0});changed();commit();};
 function select(o){sel=o;if(o)selectBuild(null,true);const lk=!!(o&&o.userData.locked);
-  selName.textContent=o?o.userData.name+(lk?' · låst':''):'Klikk på et møbel';rotBtn.disabled=rotL.disabled=angIn.disabled=delBtn.disabled=!o||lk;updateAngle();setupRing();
-  lockBtn.disabled=!o;lockBtn.textContent=lk?'Lås opp':'Lås';lockBtn.setAttribute('aria-pressed',lk?'true':'false');
+  selName.textContent=o?o.userData.name+(lk?' · '+tr('sel.locked'):''):tr('sel.none');rotBtn.disabled=rotL.disabled=angIn.disabled=delBtn.disabled=!o||lk;updateAngle();setupRing();
+  lockBtn.disabled=!o;lockBtn.textContent=lk?tr('sel.unlock'):tr('sel.lock');lockBtn.setAttribute('aria-pressed',lk?'true':'false');
   const T=o&&TYPES[o.userData.type],col=!!o&&itemColors(o.userData.type,o.userData.opts)&&!lk;selSwatchesEl.hidden=selLegsEl.hidden=!col;flipBtn.hidden=!(T&&T.vh)||lk;
   if(col){markSel(o.userData.opts.c);markSelLeg(o.userData.opts.l);}
   updateSelHelper();}
@@ -104,25 +105,25 @@ function computeBuildBox(){
   else if(bsel.wall){const v=wallViews.find(v=>v.w.id===bsel.wall);if(v)contentBox(v.g,selBox);}
   else if(bsel.floor){pickFloors.forEach(m=>{if(m.userData.floorId===bsel.floor){m.updateMatrixWorld(true);m.geometry.boundingBox||m.geometry.computeBoundingBox();_b.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);selBox.union(_b);selBox.max.y+=0.03;}});}
 }
-const TOOLHINT={select:'Dra en vegg for å flytte den, rommet følger med. Klikk på en dør, et vindu eller et gulv for å endre det.',wall:'Dra for å tegne en vegg. Den fester seg til hjørner og går i 45°-steg.',room:'Dra et rektangel for å lage et rom med fire vegger og gulv.',floor:'Dra et rektangel for å legge gulv.'};
+const TOOLHINT=Object.fromEntries(['select','wall','room','floor'].map(k=>[k,tr('tool.hint.'+k)]));
 function renderBuildPanel(){
   if(!buildMode){buildPanel.hidden=true;return;}
   buildPanel.hidden=false;
-  if(!bsel){const ot=OPEN_TYPES[tool];buildPanel.innerHTML=`<span class="muted">${ot?`Klikk på en vegg for å sette inn ${ot.name.toLowerCase()} (${fmtCm(ot.w)}).`:TOOLHINT[tool]}</span>`;return;}
+  if(!bsel){const ot=OPEN_TYPES[tool];buildPanel.innerHTML=`<span class="muted">${ot?tr('build.placeOpen',{what:ot.what,w:fmtCm(ot.w)}):TOOLHINT[tool]}</span>`;return;}
   if(bsel.open){const f=findOpen(bsel.open);if(!f)return;const {w,o}=f;
-    buildPanel.innerHTML=`<b>${OPEN_TYPES[o.type].name}</b><span class="muted">Bredde</span><input id="bpW" type="number" inputmode="numeric" value="${Math.round(o.w*100)}" aria-label="Bredde i cm"><span class="muted">Fra veggens start</span><input id="bpP" type="number" inputmode="numeric" value="${Math.round(o.pos*100)}" aria-label="Avstand fra veggens start i cm"><span class="muted">cm</span><button id="bpApply">Bruk</button><button id="bpDel" class="danger">Slett</button><span class="err" id="bpErr"></span>`;
+    buildPanel.innerHTML=`<b>${OPEN_TYPES[o.type].name}</b><span class="muted">${tr('bp.width')}</span><input id="bpW" type="number" inputmode="numeric" value="${Math.round(o.w*100)}" aria-label="${tr('bp.widthCm')}"><span class="muted">${tr('bp.fromStart')}</span><input id="bpP" type="number" inputmode="numeric" value="${Math.round(o.pos*100)}" aria-label="${tr('bp.fromStartCm')}"><span class="muted">cm</span><button id="bpApply">${tr('bp.apply')}</button><button id="bpDel" class="danger">${tr('bp.delete')}</button><span class="err" id="bpErr"></span>`;
     const apply=()=>{const nw=parseFloat(document.getElementById('bpW').value)/100,np=parseFloat(document.getElementById('bpP').value)/100,L=wallLen(w);
-      if(!(nw>=0.3)||!(np>=0)||np+nw>L+1e-6){document.getElementById('bpErr').textContent=`Må få plass på veggen (${fmtCm(L)}).`;return;}
-      if((w.open||[]).some(q=>q!==o&&np<q.pos+q.w+0.02&&np+nw>q.pos-0.02)){document.getElementById('bpErr').textContent='Den overlapper en annen dør eller et annet vindu.';return;}
+      if(!(nw>=0.3)||!(np>=0)||np+nw>L+1e-6){document.getElementById('bpErr').textContent=tr('bp.mustFit',{len:fmtCm(L)});return;}
+      if((w.open||[]).some(q=>q!==o&&np<q.pos+q.w+0.02&&np+nw>q.pos-0.02)){document.getElementById('bpErr').textContent=tr('bp.overlap');return;}
       o.w=nw;o.pos=np;rebuild();commit();};
     document.getElementById('bpApply').onclick=apply;['bpW','bpP'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter'){apply();e.target.blur();}}));
     document.getElementById('bpDel').onclick=()=>{w.open=w.open.filter(q=>q!==o);bsel=null;rebuild();commit();};return;}
   if(bsel.wall){const w=findWall(bsel.wall);if(!w)return;const L=wallLen(w);
-    if(w.kind==='rail'){buildPanel.innerHTML=`<b>Rekkverk</b><span class="muted">${fmtCm(L)}</span><button id="bpDel" class="danger">Slett</button>`;
+    if(w.kind==='rail'){buildPanel.innerHTML=`<b>${tr('bp.rail')}</b><span class="muted">${fmtCm(L)}</span><button id="bpDel" class="danger">${tr('bp.delete')}</button>`;
       document.getElementById('bpDel').onclick=()=>{P.walls=P.walls.filter(x=>x!==w);bsel=null;rebuild();commit();};return;}
-    buildPanel.innerHTML=`<b>${esc(WALLNAMES[w.id]||'Vegg')}</b><span class="muted">Dra den for å flytte</span><input id="bpL" type="number" inputmode="numeric" value="${Math.round(L*100)}" aria-label="Lengde i cm"><span class="muted">cm</span><button id="bpApply">Bruk</button><button id="bpDel" class="danger">Slett vegg</button><span class="err" id="bpErr"></span><span class="row"><span class="muted">Farge</span><span class="swatches" id="bpCol"></span><button id="bpColReset">Som resten</button></span>`;
+    buildPanel.innerHTML=`<b>${esc(WALLNAMES[w.id]||tr('bp.wall'))}</b><span class="muted">${tr('bp.dragToMove')}</span><input id="bpL" type="number" inputmode="numeric" value="${Math.round(L*100)}" aria-label="${tr('bp.lengthCm')}"><span class="muted">cm</span><button id="bpApply">${tr('bp.apply')}</button><button id="bpDel" class="danger">${tr('bp.deleteWall')}</button><span class="err" id="bpErr"></span><span class="row"><span class="muted">${tr('bp.colour')}</span><span class="swatches" id="bpCol"></span><button id="bpColReset">${tr('bp.likeRest')}</button></span>`;
     const apply=()=>{const nl=parseFloat(document.getElementById('bpL').value)/100;
-      if(!(nl>=0.2&&nl<=40)){document.getElementById('bpErr').textContent='Lengden må være mellom 20 og 4000 cm.';return;}
+      if(!(nl>=0.2&&nl<=40)){document.getElementById('bpErr').textContent=tr('bp.lengthRange');return;}
       const ux=(w.b[0]-w.a[0])/L,uz=(w.b[1]-w.a[1])/L,old=w.b.slice(),nb=[w.a[0]+ux*nl,w.a[1]+uz*nl];
       resizeWall(w,old,nb);w.open=(w.open||[]).filter(o=>o.pos+o.w<=nl-0.02);rebuild();commit();};
     document.getElementById('bpApply').onclick=apply;document.getElementById('bpL').addEventListener('keydown',e=>{if(e.key==='Enter'){apply();e.target.blur();}});
@@ -130,9 +131,9 @@ function renderBuildPanel(){
     colorRow(document.getElementById('bpCol'),PAINT,w.color||P.colors.wall,(k,live)=>{w.color=k;rebuildWallsOnly();if(!live)commit();},true,'sq');
     document.getElementById('bpColReset').onclick=()=>{delete w.color;rebuildWallsOnly();commit();renderBuildPanel();};return;}
   if(bsel.floor){const f=findFloor(bsel.floor);if(!f)return;const w=f.x1-f.x0,d=f.z1-f.z0;
-    buildPanel.innerHTML=`<b>Rom/gulv</b><span class="muted">Bredde</span><input id="bpFW" type="number" inputmode="numeric" value="${Math.round(w*100)}" aria-label="Bredde i cm"><span class="muted">Dybde</span><input id="bpFD" type="number" inputmode="numeric" value="${Math.round(d*100)}" aria-label="Dybde i cm"><span class="muted">cm</span><button id="bpApply">Bruk</button><button id="bpDel" class="danger">Slett gulv</button><span class="muted">${(w*d).toFixed(1).replace('.',',')} m²</span><span class="err" id="bpErr"></span><span class="row muted">Bredde flytter høyre kant og dybde øvre kant (sett ovenfra). Veggene på kanten følger med.</span><span class="row"><span class="swatches" id="bpFloor"></span></span>`;
+    buildPanel.innerHTML=`<b>${tr('bp.floor')}</b><span class="muted">${tr('bp.width')}</span><input id="bpFW" type="number" inputmode="numeric" value="${Math.round(w*100)}" aria-label="${tr('bp.widthCm')}"><span class="muted">${tr('bp.depth')}</span><input id="bpFD" type="number" inputmode="numeric" value="${Math.round(d*100)}" aria-label="${tr('bp.depthCm')}"><span class="muted">cm</span><button id="bpApply">${tr('bp.apply')}</button><button id="bpDel" class="danger">${tr('bp.deleteFloor')}</button><span class="muted">${num(w*d)} m²</span><span class="err" id="bpErr"></span><span class="row muted">${tr('bp.floorNote')}</span><span class="row"><span class="swatches" id="bpFloor"></span></span>`;
     const applyF=()=>{const nw=parseFloat(document.getElementById('bpFW').value)/100,nd=parseFloat(document.getElementById('bpFD').value)/100;
-      if(!(nw>=0.4&&nd>=0.4&&nw<=40&&nd<=40)){document.getElementById('bpErr').textContent='Bredde og dybde må være mellom 40 og 4000 cm.';return;}
+      if(!(nw>=0.4&&nd>=0.4&&nw<=40&&nd<=40)){document.getElementById('bpErr').textContent=tr('bp.floorRange');return;}
       resizeFloor(f,'x',nw-w);resizeFloor(f,'z',nd-d);rebuild();commit();};
     document.getElementById('bpApply').onclick=applyF;['bpFW','bpFD'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter'){applyF();e.target.blur();}}));
     const mark=makeSwatches(document.getElementById('bpFloor'),FLOORSET,k=>{f.mat=k;mark(k);rebuild();commit();},'sq');mark(f.mat);
@@ -162,25 +163,25 @@ function updateDraw(p){
 }
 function finishDraw(){
   if(!draw)return;const d=draw;draw=null;clearPreview();showSnap(null);
-  if(d.tool==='wall'){const w=addWall(d.a,d.b);if(!w){toast('Veggen ble for kort. Dra litt lenger.');return;}rebuild();commit();selectBuild({wall:w.id});return;}
+  if(d.tool==='wall'){const w=addWall(d.a,d.b);if(!w){toast(tr('toast.wallTooShort'));return;}rebuild();commit();selectBuild({wall:w.id});return;}
   const x0=Math.min(d.a[0],d.b[0]),x1=Math.max(d.a[0],d.b[0]),z0=Math.min(d.a[1],d.b[1]),z1=Math.max(d.a[1],d.b[1]);
-  if(x1-x0<0.4||z1-z0<0.4){toast('Dra et større rektangel (minst 40 × 40 cm).');return;}
+  if(x1-x0<0.4||z1-z0<0.4){toast(tr('toast.rectTooSmall'));return;}
   if(d.tool==='room'){addWall([x0,z0],[x1,z0]);addWall([x1,z0],[x1,z1]);addWall([x1,z1],[x0,z1]);addWall([x0,z1],[x0,z0]);}
   const def=(largestFloor()||{}).mat||'lys';const f={id:nid(),x0,z0,x1,z1,mat:def};P.floors.push(f);
   rebuild();commit();if(d.tool==='floor')selectBuild({floor:f.id});
 }
 function placeOpening(hit){
   const w=findWall(hit.wall);if(!w||w.kind)return;const ot=OPEN_TYPES[tool],L=wallLen(w);
-  if(L<ot.w+0.1){toast(`Veggen er for kort for ${ot.name.toLowerCase()} (${fmtCm(ot.w)}).`);return;}
+  if(L<ot.w+0.1){toast(tr('toast.wallTooShortFor',{what:ot.what,w:fmtCm(ot.w)}));return;}
   const px=hit.point.x,pz=-hit.point.z,ux=(w.b[0]-w.a[0])/L,uz=(w.b[1]-w.a[1])/L,s=(px-w.a[0])*ux+(pz-w.a[1])*uz;
   const pos=clamp(snapF(s-ot.w/2),0.05,L-ot.w-0.05);
-  if((w.open||[]).some(q=>pos<q.pos+q.w+0.02&&pos+ot.w>q.pos-0.02)){toast('Det er allerede en dør eller et vindu der.');return;}
+  if((w.open||[]).some(q=>pos<q.pos+q.w+0.02&&pos+ot.w>q.pos-0.02)){toast(tr('toast.openingTaken'));return;}
   const o={id:nid(),type:tool,pos,w:ot.w,h:ot.h,sill:ot.sill};(w.open=w.open||[]).push(o);rebuild();commit();selectBuild({open:o.id,wall:w.id});
 }
 /* --- modus og verktøy --- */
 function refreshModeUI(){
   stage.classList.toggle('busy',moveMode||buildMode);stage.classList.toggle('drawing',buildMode&&tool!=='select');
-  hintEl.textContent=buildMode?(tool==='select'?'Klikk for å velge · høyreklikk og dra for å snu kameraet':'Dra for å tegne · høyreklikk og dra for å snu kameraet'):moveMode?'Dra et møbel for å flytte · dra i ringen for å snu det · mellomrom 90° (Shift = andre veien)':'Dra for å rotere · WASD eller piler for å gå · Q/E for å snu';
+  hintEl.textContent=tr(buildMode?(tool==='select'?'hint.buildSelect':'hint.buildDraw'):moveMode?'hint.move':'hint.view');
   controls.mouseButtons.RIGHT=buildMode?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
   if(!moveMode&&!buildMode)renderer.domElement.style.cursor='';
 }
@@ -253,7 +254,7 @@ window.addEventListener('pointermove',e=>{
   if(rdrag&&e.pointerId===rdrag.id&&sel){const p=floorPoint(e);if(!p)return;
     let a=rdrag.r0-(Math.atan2(p[1]-sel.position.z,p[0]-sel.position.x)-rdrag.a0);
     const free=!STEP||e.altKey,st=Math.PI/12;if(!free)a=Math.round(a/st)*st;
-    rdrag.moved=true;setAngle(a,false);updateRing();toastEl.textContent=String(degOf(sel)).replace('.',',')+'°'+(free?'':' · 15°-trinn (Alt = fritt)');toastEl.hidden=false;return;}
+    rdrag.moved=true;setAngle(a,false);updateRing();toastEl.textContent=num(degOf(sel),1).replace(/[.,]0$/,'')+'°'+(free?'':' · '+tr('toast.angleSteps'));toastEl.hidden=false;return;}
   if(wdrag&&e.pointerId===wdrag.pid){const p=floorPoint(e);if(!p)return;
     const d=(p[0]-wdrag.start[0])*wdrag.n[0]+(p[1]-wdrag.start[1])*wdrag.n[1];if(!wdrag.moved&&Math.abs(d)<0.06)return;
     let s=snapF(d),guide=null;const ax=Math.abs(wdrag.n[0])>0.999?0:Math.abs(wdrag.n[1])>0.999?1:-1;
@@ -266,7 +267,7 @@ window.addEventListener('pointermove',e=>{
     else movePoints([wdrag.a0,wdrag.b0],D);
     wdrag.items.forEach(([g,x,z])=>{g.position.x=x+D[0];g.position.z=z+D[1];});rebuild();
     const mid=[(wdrag.a0[0]+wdrag.b0[0])/2+wdrag.n[0]*s,(wdrag.a0[1]+wdrag.b0[1])/2+wdrag.n[1]*s];showSnap({p:mid,snapped:!!guide,guides:guide?[guide]:[]},false);
-    toastEl.textContent=(s>=0?'+':'')+(STEP&&STEP<0.05||!STEP?(s*100).toFixed(STEP?0:1).replace('.',','):Math.round(s*100))+' cm';toastEl.hidden=false;return;}
+    toastEl.textContent=(s>=0?'+':'')+(STEP&&STEP<0.05||!STEP?num(s*100,STEP?0:1):Math.round(s*100))+' cm';toastEl.hidden=false;return;}
   if(buildMode&&!draw&&(tool==='wall'||tool==='room'||tool==='floor')&&e.target===renderer.domElement&&!e.buttons){const p=floorPoint(e);showSnap(p?snapPoint(p):null);}
   if(hdrag&&e.pointerId===hdrag.id){const p=floorPoint(e);if(!p)return;const s=snapPoint(p,hdrag.cur);showSnap(s);if(same(s.p,hdrag.cur,0.001))return;
     moveEndpoint(hdrag.cur,s.p);hdrag.cur=s.p.slice();hdrag.moved=true;rebuild();return;}
@@ -291,7 +292,7 @@ window.addEventListener('keydown',e=>{
   const textField=e.target.tagName==='TEXTAREA'||(e.target.tagName==='INPUT'&&e.target.type==='text');
   if((e.ctrlKey||e.metaKey)&&!textField&&(e.code==='KeyZ'||e.code==='KeyY')){e.preventDefault();if(e.code==='KeyY'||e.shiftKey)redo();else undo();if(isTyping(e.target))e.target.blur();return;}
   if(isTyping(e.target))return;
-  if(e.code==='Space'&&(sel||moveMode)){e.preventDefault();const a=document.activeElement;if(a&&a!==document.body)a.blur();if(sel)rotateSel(e.shiftKey?-1:1);else toast('Velg et møbel først, så snur mellomrom det 90°.');return;}
+  if(e.code==='Space'&&(sel||moveMode)){e.preventDefault();const a=document.activeElement;if(a&&a!==document.body)a.blur();if(sel)rotateSel(e.shiftKey?-1:1);else toast(tr('toast.selectFirst'));return;}
   if(e.key==='Escape'){if(draw){draw=null;clearPreview();}else if(bsel)selectBuild(null);else select(null);return;}
   if(e.key==='Delete'||e.key==='Backspace'){
     if(sel&&moveMode){e.preventDefault();deleteSel();return;}
