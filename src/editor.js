@@ -18,7 +18,7 @@ import { codeBox } from './ui/share.js';
 import { colorRow, makeSwatches } from './ui/swatches.js';
 import { H, clamp, esc, fmtCm, isTyping, nid, same, wallLen } from './util.js';
 import { centreSnap, centreTargets, moveAgainstWalls, startWallDrag } from './collide.js';
-import { alignPreview, clearAlignPreview } from './align.js';
+import { alignPreview, clearAlignPreview, touchingWall } from './align.js';
 import { addWall, findFloor, findOpen, findWall, floorEdgesNear, moveEndpoint, movePoints, movePointsOnly, resizeFloor, resizeWall, shiftFloorEdges, wallItemsNear } from './wallops.js';
 
 /* ================= valg, flytting og bygging ================= */
@@ -61,7 +61,8 @@ let align=null; // {obj, x0, z0, moved}
 function showAlignBar(text,canApply){alignText.textContent=text;alignApply.hidden=!canApply;alignBar.hidden=false;}
 function endAlign(apply){if(!align)return;const a=align;align=null;clearAlignPreview();alignBar.hidden=true;stage.classList.remove('aligning');
   if(a.moved){if(apply)commit();else{a.obj.position.x=a.x0;a.obj.position.z=a.z0;changed();}}updateRing();}
-function startAlign(){if(!sel||sel.userData.locked)return;endAlign(false);align={obj:sel,x0:sel.position.x,z0:sel.position.z,moved:false};stage.classList.add('aligning');showAlignBar(tr('align.pick'),false);}
+function startAlign(){if(!sel||sel.userData.locked)return;endAlign(false);align={obj:sel,x0:sel.position.x,z0:sel.position.z,moved:false};stage.classList.add('aligning');showAlignBar(tr('align.pick'),false);
+  const w=touchingWall(sel,P.walls);if(w)alignTo({wall:w});} // står det inntil en vegg, sentreres det på den med en gang (trykk et annet sted for å velge noe annet)
 // et nytt mål regnes alltid fra der møbelet stod da du trykket «Align»
 function alignTo(target){const g=align.obj;g.position.x=align.x0;g.position.z=align.z0;
   const r=alignPreview(g,target),[x,z]=moveAgainstWalls(startWallDrag(g),g.position.x,g.position.z,r.x,r.z,false);

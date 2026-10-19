@@ -109,6 +109,15 @@ function moveAgainstWalls(st, cx, cz, tx, tz, magnet) {
   return [nx, nz];
 }
 
+// stykkene av en vegg mellom hjørnene og dører/vinduer/åpninger, målt langs veggen fra a (innsiden av hjørnene)
+function wallSegments(w) {
+  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), inset = (w.t || T_WALL) / 2, out = [];
+  let s = inset;
+  (w.open || []).slice().sort((p, q) => p.pos - q.pos).forEach(o => { if (o.pos - s > 0.05) out.push([s, o.pos]); s = Math.max(s, o.pos + o.w); });
+  if (L - inset - s > 0.05) out.push([s, L - inset]);
+  return out;
+}
+
 /* ---------- midtmagnet: midten av møbelet smetter til midten av en vegg, et rom eller et annet møbel ---------- */
 const CENTRE = 0.06; // nærmere enn 6 cm
 // others: midtpunktene [x, z] til de andre møblene
@@ -118,8 +127,11 @@ function centreTargets(others) {
     if (w.kind) return;
     const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1];
     // midten av en vegg teller bare når møbelet er i nærheten av den (innen 2,2 m)
-    if (Math.abs(dz) < 1e-6 && Math.abs(dx) > 0.3) xs.push({ v: (w.a[0] + w.b[0]) / 2, near: (x, z) => Math.abs(z - w.a[1]) < 2.2 });
-    else if (Math.abs(dx) < 1e-6 && Math.abs(dz) > 0.3) zs.push({ v: (w.a[1] + w.b[1]) / 2, near: x => Math.abs(x - w.a[0]) < 2.2 });
+    // både midten av hele veggen og midten av hvert stykke mellom hjørner og dører/vinduer
+    const L = Math.hypot(dx, dz), mids = [L / 2];
+    const segs = wallSegments(w); if (segs.length > 1 || (w.open || []).length) segs.forEach(([s0, s1]) => mids.push((s0 + s1) / 2));
+    if (Math.abs(dz) < 1e-6 && Math.abs(dx) > 0.3) mids.forEach(m => xs.push({ v: w.a[0] + Math.sign(dx) * m, near: (x, z) => Math.abs(z - w.a[1]) < 2.2 }));
+    else if (Math.abs(dx) < 1e-6 && Math.abs(dz) > 0.3) mids.forEach(m => zs.push({ v: w.a[1] + Math.sign(dz) * m, near: x => Math.abs(x - w.a[0]) < 2.2 }));
   });
   P.floors.forEach(f => { xs.push({ v: (f.x0 + f.x1) / 2 }); zs.push({ v: (f.z0 + f.z1) / 2 }); });
   others.forEach(([x, z]) => { xs.push({ v: x }); zs.push({ v: z }); });
@@ -132,4 +144,4 @@ function centreSnap(ct, x, z) {
   return { x: sx ?? x, z: sz ?? z, gx: sx, gz: sz };
 }
 
-export { startWallDrag, moveAgainstWalls, centreTargets, centreSnap };
+export { startWallDrag, moveAgainstWalls, centreTargets, centreSnap, wallSegments };
