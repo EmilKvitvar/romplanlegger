@@ -139,6 +139,7 @@
   "sel.rotL": "Turn 90° anticlockwise",
   "sel.rotR": "Turn 90° clockwise",
 
+  "toast.centred": "Centred on the wall",
   "toast.drawRoomFirst": "Draw a room first.",
   "toast.needSofaTv": "Add both a sofa and a TV to use this view.",
   "toast.step": "Moving in {cm} cm steps",

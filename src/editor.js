@@ -93,16 +93,21 @@ rotL.onclick=()=>rotateSel(-1);
 angIn.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=parseFloat(angIn.value);if(isFinite(v))setAngle(v*Math.PI/180,true);angIn.blur();}});
 angIn.addEventListener('change',()=>{const v=parseFloat(angIn.value);if(isFinite(v))setAngle(v*Math.PI/180,true);});
 // roteringsring rundt valgt møbel: dra i den for å snu møbelet fritt
+// Ringen er håndtaket (ingen egen kule). Størrelsen regnes fra møbelet når det står rett, så den ikke endrer seg når du snur det.
+// Trykkflaten er en bred, usynlig flat ring, mest på utsiden, så du ikke griper ringen når du vil flytte møbelet.
 const RINGMAT=new THREE.MeshBasicMaterial({color:C3D.active,depthTest:false,transparent:true,opacity:0.9});
+const RING_HOT=new THREE.Color(0xc2643f).convertSRGBToLinear(),RING_COL=new THREE.Color(C3D.active);
+function ringHot(on){RINGMAT.color.copy(on?RING_HOT:RING_COL);}
 const rotRing=new THREE.Group();rotRing.visible=false;scene.add(rotRing);let ringR=1;
 function setupRing(){disposeGroup(rotRing);rotRing.visible=false;if(!sel||sel.userData.locked||!moveMode)return;
-  const b=contentBox(sel,new THREE.Box3()),sz=b.getSize(new THREE.Vector3());ringR=Math.max(0.35,Math.hypot(sz.x,sz.z)/2+0.18);
-  const t=new THREE.Mesh(new THREE.TorusGeometry(ringR,0.03,8,72),RINGMAT);t.rotation.x=Math.PI/2;t.renderOrder=12;t.userData.rotRing=true;rotRing.add(t);
-  const hit=new THREE.Mesh(new THREE.TorusGeometry(ringR,0.12,6,48),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,depthTest:false}));hit.rotation.x=Math.PI/2;hit.userData.rotRing=true;rotRing.add(hit);
-  const k=new THREE.Mesh(new THREE.SphereGeometry(0.1,20,14),RINGMAT);k.renderOrder=13;k.userData.rotRing=true;k.userData.knob=true;rotRing.add(k);
-  updateRing();rotRing.visible=true;}
+  const r0=sel.rotation.y;sel.rotation.y=0;const sz=contentBox(sel,new THREE.Box3()).getSize(new THREE.Vector3());sel.rotation.y=r0;sel.updateMatrixWorld(true);
+  ringR=Math.max(0.4,Math.hypot(sz.x,sz.z)/2+0.2);
+  const t=new THREE.Mesh(new THREE.TorusGeometry(ringR,0.045,10,96),RINGMAT);t.rotation.x=Math.PI/2;t.renderOrder=12;t.userData.rotRing=true;rotRing.add(t);
+  const hit=new THREE.Mesh(new THREE.RingGeometry(ringR-0.1,ringR+0.3,72),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,depthTest:false,side:THREE.DoubleSide}));
+  hit.rotation.x=-Math.PI/2;hit.userData.rotRing=true;rotRing.add(hit);
+  ringHot(false);updateRing();rotRing.visible=true;}
 function updateRing(){if(!rotRing.visible&&!rotRing.children.length)return;if(!sel){rotRing.visible=false;return;}
-  rotRing.position.set(sel.position.x,0.04,sel.position.z);const a=sel.rotation.y,k=rotRing.children.find(c=>c.userData.knob);if(k)k.position.set(Math.cos(a)*ringR,0,-Math.sin(a)*ringR);}
+  rotRing.position.set(sel.position.x,sel.position.y+0.04,sel.position.z);} // følger møbelet, også oppå andre møbler
 function deleteSel(){if(!sel||sel.userData.locked)return;const g=sel;select(null);removeItem(g);changed();commit();}
 rotBtn.onclick=()=>rotateSel(1);delBtn.onclick=deleteSel;
 
@@ -228,7 +233,7 @@ function cancelOneFinger(){
   tapSel=null;
   if(draw){draw=null;clearPreview();showSnap(null);}
   if(drag){drag.obj.position.copy(drag.pos0);drag=null;changed();}
-  if(rdrag&&sel){sel.rotation.y=rdrag.r0;rdrag=null;updateAngle();changed();toastEl.hidden=true;}
+  if(rdrag&&sel){sel.rotation.y=rdrag.r0;rdrag=null;ringHot(false);updateAngle();changed();toastEl.hidden=true;}
   if(hdrag){const m=hdrag.moved;hdrag=null;showSnap(null);if(m)commit();}
   if(wdrag){const m=wdrag.moved;wdrag=null;showSnap(null);toastEl.hidden=true;if(m){commit();refreshBuildSel();}}
 }
@@ -265,7 +270,7 @@ stage.addEventListener('pointerdown',e=>{
   if(!moveMode&&!(buildMode&&tool==='select'))return;
   const hit=pick(e);if(!hit){if(buildMode&&bsel){selectBuild(null);}return;}
   if(hit.rot){e.stopPropagation();e.preventDefault();stopTween();const p=floorPoint(e);if(!p||!sel)return;
-    rdrag={id:e.pointerId,r0:sel.rotation.y,a0:Math.atan2(p[1]-sel.position.z,p[0]-sel.position.x),moved:false};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}renderer.domElement.style.cursor='grabbing';return;}
+    rdrag={id:e.pointerId,r0:sel.rotation.y,a0:Math.atan2(p[1]-sel.position.z,p[0]-sel.position.x),moved:false};ringHot(true);try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}renderer.domElement.style.cursor='grabbing';return;}
   if(hit.handle){e.stopPropagation();e.preventDefault();const w=findWall(bsel.wall);hdrag={from:w[hit.handle].slice(),cur:w[hit.handle].slice(),id:e.pointerId,moved:false};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}return;}
   if(hit.open){e.stopPropagation();e.preventDefault();selectBuild({open:hit.open,wall:hit.wall});return;}
   if(hit.wall){e.stopPropagation();e.preventDefault();selectBuild({wall:hit.wall});const w=findWall(hit.wall),p=floorPoint(e);
@@ -279,7 +284,7 @@ stage.addEventListener('pointerdown',e=>{
   if(hit.obj.userData.locked){select(hit.obj);return;}
   e.stopPropagation();e.preventDefault();stopTween();select(hit.obj);
   dragPlane.constant=-hit.point.y;const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
-  drag={obj:hit.obj,start:p,pos0:hit.obj.position.clone(),id:e.pointerId,moved:false,walls:startWallDrag(hit.obj),centres:centreTargets(items.filter(i=>i!==hit.obj).map(i=>[i.position.x,i.position.z]))};
+  drag={obj:hit.obj,start:p,pos0:hit.obj.position.clone(),id:e.pointerId,moved:false,walls:startWallDrag(hit.obj)};drag.centres=centreTargets(drag.walls.fp);
   try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
   renderer.domElement.style.cursor='grabbing';
 },true);
@@ -309,23 +314,25 @@ window.addEventListener('pointermove',e=>{
     moveEndpoint(hdrag.cur,s.p);hdrag.cur=s.p.slice();hdrag.moved=true;rebuild();return;}
   if(drag&&e.pointerId===drag.id){setNdc(e);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
     // vegger stopper møbelet, og nær en vegg legger det seg inntil (Alt slår av magneten)
-    // midten smetter til midten av en vegg, et rom eller et annet møbel (hjelpelinje viser det)
+    // midten smetter bare til midten av veggstykket møbelet står ved; da står det «Midt på veggen» øverst
     const o=drag.obj;let tx=snapF(drag.pos0.x+(p.x-drag.start.x)),tz=snapF(drag.pos0.z-(p.z-drag.start.z)),cs=null;
     if(!noMagnet){cs=centreSnap(drag.centres,tx,tz);tx=cs.x;tz=cs.z;}
     const [x,z]=moveAgainstWalls(drag.walls,o.position.x,o.position.z,tx,tz,!noMagnet);
     o.position.x=x;o.position.z=z;drag.moved=true;changed();
-    const gs=[];if(cs&&cs.gx!=null&&Math.abs(x-cs.gx)<1e-4)gs.push(['x',x]);if(cs&&cs.gz!=null&&Math.abs(z-cs.gz)<1e-4)gs.push(['z',z]);
-    showSnap(gs.length?{p:[x,z],snapped:true,guides:gs}:null,false);return;}
+    const centred=!!(cs&&cs.hit&&(cs.ax?Math.abs(z-cs.z):Math.abs(x-cs.x))<1e-4); // bare langs veggen; inntil-magneten kan flytte på tvers
+    if(centred){toastEl.textContent=tr('toast.centred');toastEl.hidden=false;}else if(drag.centred)toastEl.hidden=true;
+    drag.centred=centred;return;}
   if((moveMode||buildMode&&tool==='select')&&e.target===renderer.domElement&&e.pointerType==='mouse'&&!e.buttons){const h=pick(e);
+    ringHot(!!(h&&h.rot)); // ringen skifter farge når du peker på den
     renderer.domElement.style.cursor=h?(h.rot||h.handle?'grab':h.obj?(h.obj.userData.locked||(sel&&h.obj!==sel)?'pointer':'move'):(h.wall&&!h.open)?'move':'pointer'):'';}
 });
 const endPointer=e=>{
   if(tapSel&&e.pointerId===tapSel.id){const t=tapSel;tapSel=null;if(e.type==='pointerup')select(t.obj);return;}
-  if(rdrag&&e.pointerId===rdrag.id){const m=rdrag.moved;rdrag=null;toastEl.hidden=true;renderer.domElement.style.cursor='';if(m){commit();setupRing();}return;}
+  if(rdrag&&e.pointerId===rdrag.id){const m=rdrag.moved;rdrag=null;ringHot(false);toastEl.hidden=true;renderer.domElement.style.cursor='';if(m){commit();setupRing();}return;}
   if(draw&&e.pointerId===draw.id){finishDraw();return;}
   if(wdrag&&e.pointerId===wdrag.pid){const m=wdrag.moved;wdrag=null;showSnap(null);toastEl.hidden=true;if(m){commit();refreshBuildSel();}return;}
   if(hdrag&&e.pointerId===hdrag.id){const m=hdrag.moved;hdrag=null;showSnap(null);if(m)commit();return;}
-  if(drag&&e.pointerId===drag.id){if(drag.moved)commit();drag=null;showSnap(null);renderer.domElement.style.cursor='move';}
+  if(drag&&e.pointerId===drag.id){if(drag.moved)commit();if(drag.centred)toastEl.hidden=true;drag=null;renderer.domElement.style.cursor='move';}
 };
 window.addEventListener('pointerup',endPointer);window.addEventListener('pointercancel',endPointer);
 

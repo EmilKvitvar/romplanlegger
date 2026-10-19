@@ -139,6 +139,7 @@
   "sel.rotL": "Snu 90° mot klokka",
   "sel.rotR": "Snu 90° med klokka",
 
+  "toast.centred": "Midt på veggen",
   "toast.drawRoomFirst": "Tegn et rom først.",
   "toast.needSofaTv": "Legg inn både en sofa og en TV for å bruke denne vinkelen.",
   "toast.step": "Flytter i trinn på {cm} cm",
