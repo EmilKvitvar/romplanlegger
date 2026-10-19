@@ -130,6 +130,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .dd-btn{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--chrome-ink);font:500 14px var(--f-body);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .dd-btn:hover,.dd-btn[aria-expanded="true"]{background:var(--chrome-2)}
 .dd-btn b{font-weight:600}
+.tool-toggle[hidden]{display:none}
+.tool-toggle[aria-pressed="true"]{background:#C2643F;color:#FFFFFF}
+.tool-toggle[aria-pressed="true"]:hover{background:#C2643F}
+.readout .cell[hidden]{display:none}
 .dd-menu{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);display:grid!important;gap:2px;min-width:150px;padding:6px;background:var(--chrome);border-radius:16px;box-shadow:var(--shadow)}
 .dd-menu[hidden]{display:none!important}
 .dd-menu button{border:0;background:transparent;color:var(--chrome-ink);font:500 14px var(--f-body);text-align:left;padding:9px 12px;border-radius:10px;cursor:pointer}
@@ -221,7 +225,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
   .ed-help{bottom:166px}
   .ed-views button{min-width:0;padding-inline:8px}
 }
-.readout{display:grid;gap:6px;justify-items:end}
+.readout{display:none!important} /* målebrikkene er tatt bort; TV-avstanden står på linjen i 3D. Elementene finnes fortsatt, så readout.js kan skrive til dem */
 .cell{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 10px;background:var(--chrome);border-radius:14px;padding:8px 14px;box-shadow:var(--shadow);width:230px;box-sizing:border-box}
 .cell>span{min-width:0}
 .cell>span:first-child{color:var(--chrome-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -379,6 +383,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
   .ed-corner,.ed-help{top:112px}
   .editor:has(#buildBar:not([hidden])) .ed-corner{display:none}
   .ed-tools .dd:first-child .dd-btn>span{display:none}
+  .tool-toggle>span{display:none} /* TV-avstand og sitteplass: bare ikon på telefon */
   .ed-tools .dd:first-child .dd-btn>svg:first-child{display:block}
   .home-ico{display:block}
   .home-label{display:none}

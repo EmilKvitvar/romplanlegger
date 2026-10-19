@@ -3,7 +3,7 @@ import { camera, renderer, stageScene } from './scene.js';
 import { goTo, views } from './camera.js';
 import { select, setBuildMode, setMoveMode } from './editor.js';
 import { applyDims, dimToggle, items } from './items.js';
-import { tvDim } from './readout.js';
+import { tvDim, tvVisible } from './readout.js';
 import { applyCutaway } from './room.js';
 
 // tegner scenen og klipper den til w × h (som CSS «cover»)
@@ -25,7 +25,7 @@ function roomThumb() {
   goTo(views[0], true); applyCutaway();
   let url = null;
   try { url = snapshot(480, 300); } catch (_) {}
-  dimToggle.checked = dims; items.forEach(applyDims); tvDim.visible = dims;
+  dimToggle.checked = dims; items.forEach(applyDims); tvDim.visible = tvVisible();
   return url;
 }
 

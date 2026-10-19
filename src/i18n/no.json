@@ -165,6 +165,7 @@
   "readout.noTv": "Legg inn en TV fra katalogen",
   "readout.drawRoom": "Tegn et rom med «Bygg» → «Rom»",
   "readout.empty": "Tomt rom",
+  "readout.yourSeat": "Din plass",
 
   "count.floors.one": "{n} gulvflate",
   "count.floors.other": "{n} gulvflater",
@@ -377,5 +378,15 @@
   "align.wall": "Midt på veggen · {gap} på hver side",
   "align.item": "Midt på {name}",
   "align.apply": "Bruk",
-  "align.cancel": "Avbryt"
+  "align.cancel": "Avbryt",
+
+  "tv.toggle": "TV-avstand",
+  "tv.title": "Vis avstanden fra TV-en til der du sitter",
+
+  "seat.change": "Bytt plass",
+  "seat.title": "Velg hvor du sitter",
+  "seat.pick": "Trykk der du sitter",
+  "seat.auto": "Auto",
+  "seat.set": "Plassen er satt – TV-avstanden måles herfra",
+  "seat.autoSet": "Tilbake til nærmeste sofaplass"
 }

@@ -63,6 +63,7 @@
     <div class="hint" id="hint"></div>
     <div class="bars">
       <div class="movebar" id="buildPanel" hidden></div>
+      <div class="alignbar" id="seatBar" hidden role="status"><span id="seatText" data-i18n="seat.pick"></span><button type="button" class="x" id="seatCancel" data-i18n-attr="aria-label:align.cancel;title:align.cancel">×</button><button type="button" class="go" id="seatAuto" data-i18n="seat.auto"></button></div>
       <div class="alignbar" id="alignBar" hidden role="status"><span id="alignText"></span><button type="button" class="x" id="alignCancel" data-i18n-attr="aria-label:align.cancel;title:align.cancel">×</button><button type="button" class="go" id="alignApply" data-i18n="align.apply"></button></div>
       <div class="movebar selcard" id="moveBar" hidden>
         <div class="row head"><b id="selName"></b><button id="flipBtn" class="ghost" hidden data-i18n="sel.flip"></button></div>
@@ -99,6 +100,9 @@
       <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-i18n-attr="title:ed.stepTitle"><span data-i18n="ed.snap"></span> <b class="dd-val"></b><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <div class="dd-menu seg" id="stepSeg" hidden><button data-s="0" aria-pressed="false" data-i18n="ed.stepFree"></button><button data-s="0.01" aria-pressed="false">1 cm</button><button data-s="0.05" aria-pressed="true">5 cm</button><button data-s="0.1" aria-pressed="false">10 cm</button></div>
     </div>
+    <span class="vsep"></span>
+    <button type="button" class="dd-btn tool-toggle" id="tvBtn" aria-pressed="false" data-i18n-attr="title:tv.title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg><span data-i18n="tv.toggle"></span></button>
+    <button type="button" class="dd-btn tool-toggle" id="seatBtn" aria-pressed="false" hidden data-i18n-attr="title:seat.title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/></svg><span data-i18n="seat.change"></span></button>
   </div>
 
   <nav class="ed-rail" data-i18n-attr="aria-label:ed.tools">

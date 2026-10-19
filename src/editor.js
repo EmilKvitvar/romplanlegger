@@ -8,7 +8,7 @@ import { items, removeItem } from './items.js';
 import { COLORS, FLOORSET, HANDLE, LEGS, PAINT, PREV, paintItem } from './materials.js';
 import { _b, contentBox, disposeGroup, label } from './meshes.js';
 import { OPEN_TYPES, P, T_WALL, WALLNAMES } from './project.js';
-import { changed, onChanged } from './readout.js';
+import { changed, onChanged, setTvOn, tvOn } from './readout.js';
 import { grid1, grid2, labelGroup, largestFloor, pickFloors, pickOpens, pickWalls, rebuild, rebuildWallsOnly, wallViews } from './room.js';
 import { camera, controls, renderer, scene, stage, stageScene } from './scene.js';
 import { editorEl } from './session.js';
@@ -69,6 +69,21 @@ function alignTo(target){const g=align.obj;g.position.x=align.x0;g.position.z=al
   g.position.x=x;g.position.z=z;align.moved=true;changed();updateRing();
   showAlignBar(target.wall?tr('align.wall',{gap:r.gap>0.02?Math.round(r.gap*100)+' cm':'–'}):tr('align.item',{name:target.item.userData.name}),true);}
 alignBtn.onclick=startAlign;alignApply.onclick=()=>endAlign(true);document.getElementById('alignCancel').onclick=()=>endAlign(false);
+
+/* --- TV-avstand (slås på selv) og sitteplassen den måles fra --- */
+const tvBtn=document.getElementById('tvBtn'),seatBtn=document.getElementById('seatBtn'),seatBar=document.getElementById('seatBar'),seatAuto=document.getElementById('seatAuto');
+let seatPick=false; // venter på at du trykker der du sitter
+function syncTvBtns(){tvBtn.setAttribute('aria-pressed',tvOn?'true':'false');seatBtn.hidden=!tvOn;seatBtn.setAttribute('aria-pressed',seatPick?'true':'false');}
+function startSeatPick(){endAlign(false);seatPick=true;seatAuto.hidden=!(P&&P.seat);seatBar.hidden=false;stage.classList.add('aligning');syncTvBtns();}
+function endSeatPick(){if(!seatPick)return;seatPick=false;seatBar.hidden=true;stage.classList.remove('aligning');syncTvBtns();}
+tvBtn.onclick=()=>{setTvOn(!tvOn);if(!tvOn)endSeatPick();syncTvBtns();};
+seatBtn.onclick=()=>{if(seatPick)endSeatPick();else startSeatPick();};
+document.getElementById('seatCancel').onclick=endSeatPick;
+seatAuto.onclick=()=>{if(P)P.seat=null;endSeatPick();changed();commit();toast(tr('seat.autoSet'));};
+// sitteplassen: et trykk på et sete gir hodehøyde over setet; på gulv, rygg eller armlene brukes vanlig hodehøyde (110 cm)
+function placeSeat(h){const hy=h.point.y,y=hy<0.2||hy>0.65?1.1:hy+0.65;
+  P.seat={x:+h.point.x.toFixed(3),z:+(-h.point.z).toFixed(3),y:+y.toFixed(3)};endSeatPick();changed();commit();toast(tr('seat.set'));}
+setTimeout(syncTvBtns,0); // etter at alle modulene er lastet
 // med «Measure» på: avstand til venstre/høyre langs nærmeste vegg (og ut til den) for valgt møbel
 function refreshMeasure(){itemMeasure(sel&&moveMode&&document.getElementById('dimToggle').checked?sel:null,P.walls);}
 onChanged(refreshMeasure);
@@ -259,6 +274,9 @@ stage.addEventListener('pointerdown',e=>{
   setNoMagnet(e.altKey);
   if(e.pointerType==='touch'&&touches.size>1)return; // andre finger: la kamerastyringen ta den
   if(e.button>0||e.target!==renderer.domElement)return;
+  if(seatPick){setNdc(e); // trykk der du sitter (et møbel eller gulvet); trykk utenfor snur bare kameraet
+    const hit=ray.intersectObjects([...items,...pickFloors],true).find(h=>!h.object.isSprite&&visibleChain(h.object));
+    if(hit){e.stopPropagation();e.preventDefault();placeSeat(hit);}return;}
   if(align){setNdc(e); // velg vegg eller møbel å sentrere mot; trykk utenfor snur bare kameraet
     const hit=ray.intersectObjects([...pickWalls,...items],true).find(h=>!h.object.isSprite&&visibleChain(h.object));
     if(hit){let o=hit.object;while(o&&!o.userData.movable&&!o.userData.wallId)o=o.parent;
@@ -344,7 +362,7 @@ window.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!textField&&(e.code==='KeyZ'||e.code==='KeyY')){e.preventDefault();if(e.code==='KeyY'||e.shiftKey)redo();else undo();if(isTyping(e.target))e.target.blur();return;}
   if(isTyping(e.target))return;
   if(e.code==='Space'&&(sel||moveMode)){e.preventDefault();const a=document.activeElement;if(a&&a!==document.body)a.blur();if(sel)rotateSel(e.shiftKey?-1:1);else toast(tr('toast.selectFirst'));return;}
-  if(e.key==='Escape'){if(align)endAlign(false);else if(draw){draw=null;clearPreview();}else if(bsel)selectBuild(null);else select(null);return;}
+  if(e.key==='Escape'){if(seatPick)endSeatPick();else if(align)endAlign(false);else if(draw){draw=null;clearPreview();}else if(bsel)selectBuild(null);else select(null);return;}
   if(e.key==='Delete'||e.key==='Backspace'){
     if(sel&&moveMode){e.preventDefault();deleteSel();return;}
     if(bsel&&buildMode){e.preventDefault();const b=document.getElementById('bpDel');if(b)b.click();return;}}

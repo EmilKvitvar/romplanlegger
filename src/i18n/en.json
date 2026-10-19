@@ -165,6 +165,7 @@
   "readout.noTv": "Add a TV from the catalogue",
   "readout.drawRoom": "Draw a room with “Build” → “Room”",
   "readout.empty": "Empty room",
+  "readout.yourSeat": "Your seat",
 
   "count.floors.one": "{n} floor area",
   "count.floors.other": "{n} floor areas",
@@ -377,5 +378,15 @@
   "align.wall": "Centred on the wall · {gap} on each side",
   "align.item": "Centred on {name}",
   "align.apply": "Apply",
-  "align.cancel": "Cancel"
+  "align.cancel": "Cancel",
+
+  "tv.toggle": "TV distance",
+  "tv.title": "Show the distance from the TV to where you sit",
+
+  "seat.change": "Change seat",
+  "seat.title": "Choose where you sit",
+  "seat.pick": "Tap where you sit",
+  "seat.auto": "Auto",
+  "seat.set": "Seat set – the TV distance is measured from here",
+  "seat.autoSet": "Back to the nearest sofa seat"
 }
