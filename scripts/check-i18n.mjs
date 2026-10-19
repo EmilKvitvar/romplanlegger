@@ -20,7 +20,7 @@ for (const f of files) {
 const dyn = {
   'fabric.': ['sand', 'brun', 'rust', 'gra', 'krem', 'mork', 'lysgra', 'plomme', 'oliven', 'oker'],
   'leg.': ['lyseik', 'roykt', 'sort'],
-  'floor.': ['lys', 'hvit', 'eik', 'valnott', 'gra', 'flis', 'betong'],
+  'floor.': ['lys', 'hvit', 'eik', 'valnott', 'gra', 'parkett', 'flis', 'betong'],
   'col.': ['white', 'warmWhite', 'lightGrey', 'greige', 'sage', 'dove', 'terracotta', 'darkGreen', 'darkBlue', 'black', 'oak'],
   'wall.': ['tv', 'balkong', 'sovV', 'sovH', 'kjokken', 'nedre'],
   'view.': ['dukke', 'oven', 'inne'],

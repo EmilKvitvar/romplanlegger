@@ -29,9 +29,15 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,json}'],
+        globIgnores: ['models/**', 'textures/**'], // lastes når de trengs, og lagres da (under)
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Google-fontene lagres første gang, så skriften er der også uten nett
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.origin === self.location.origin && /^\/(models|textures)\//.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'settle-assets', expiration: { maxEntries: 300 } },
+          },
           {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',
             handler: 'StaleWhileRevalidate',

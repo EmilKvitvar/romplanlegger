@@ -98,6 +98,25 @@ function paintItem(g,c,l){
 }
 /* ================= materialer for bygg ================= */
 floorTex.repeat.set(1,1);
+/* ---------- fototeksturer (CC0 fra Poly Haven, i public/textures) ---------- */
+const TEX=(import.meta.env.BASE_URL||'/')+'textures/',texLoader=new THREE.TextureLoader();
+function photo(name,srgb){const t=texLoader.load(TEX+name+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
+// tregulvet: et foto av laminat (1,7 × 1,7 m) erstatter det tegnede bildet i floorTex. Fargen jevnes til snittet av det tegnede,
+// så fargevalgene (lys eik, valnøtt …) blir som før. Plankene i fotoet går på tvers, så teksturen roteres (gjelder alle kartene).
+const FLOOR_UV=[1.7,1.7];
+floorTex.center.set(0.5,0.5);floorTex.rotation=Math.PI/2;
+{const img=new Image();img.onload=()=>{
+  const c0=floorTex.image,g0=c0.getContext('2d'),a=g0.getImageData(0,0,c0.width,c0.height).data,m0=[0,0,0];
+  for(let i=0;i<a.length;i+=4){m0[0]+=a[i];m0[1]+=a[i+1];m0[2]+=a[i+2];}
+  const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.drawImage(img,0,0,1024,1024);
+  const d=g.getImageData(0,0,1024,1024),b=d.data,m1=[0,0,0];for(let i=0;i<b.length;i+=4){m1[0]+=b[i];m1[1]+=b[i+1];m1[2]+=b[i+2];}
+  const k=m0.map((v,j)=>(v/(a.length/4))/(m1[j]/(b.length/4)));
+  for(let i=0;i<b.length;i+=4){b[i]=Math.min(255,b[i]*k[0]);b[i+1]=Math.min(255,b[i+1]*k[1]);b[i+2]=Math.min(255,b[i+2]*k[2]);}
+  g.putImageData(d,0,0);floorTex.image=c;floorTex.needsUpdate=true;};img.src=TEX+'laminate_floor_02_diff.jpg';}
+// relieff (normalkart) og ruhet brukes bare med grafikk «Pen» (graphics.js); de følger fargekartets uv-oppsett
+const floorNor=photo('laminate_floor_02_nor'),floorRough=photo('laminate_floor_02_rough');
+const parquetTex=photo('herringbone_parquet_diff',true),parquetNor=photo('herringbone_parquet_nor'),parquetRough=photo('herringbone_parquet_rough');
+const linenNor=photo('rough_linen_nor'),woolNor=photo('poly_wool_herringbone_nor');
 const tileTex=canvasTex(256,256,(g,w,h)=>{
   g.fillStyle='#e7e5e0';g.fillRect(0,0,w,h);
   const d=g.getImageData(0,0,w,h);for(let i=0;i<w*h;i++){const n=(Math.random()-.5)*14;d.data[i*4]+=n;d.data[i*4+1]+=n;d.data[i*4+2]+=n;}g.putImageData(d,0,0);
@@ -105,7 +124,8 @@ const tileTex=canvasTex(256,256,(g,w,h)=>{
 },[1,1]);
 const FLOORMATS={};
 [['lys','#e9d7bd','#ffffff'],['hvit','#f1e9de','#fff6ee'],['eik','#c9a274','#e2cdb4'],['valnott','#8a6448','#9c8778'],['gra','#bdb8ae','#d3d1cc']]
-  .forEach(([k,ui,tint])=>FLOORMATS[k]={name:tr('floor.'+k),ui,uv:[0.76,1.52],mat:new THREE.MeshStandardMaterial({map:floorTex,color:new THREE.Color(tint).convertSRGBToLinear(),roughness:0.55})});
+  .forEach(([k,ui,tint])=>FLOORMATS[k]={name:tr('floor.'+k),ui,uv:FLOOR_UV,mat:new THREE.MeshStandardMaterial({map:floorTex,color:new THREE.Color(tint).convertSRGBToLinear(),roughness:0.55})});
+FLOORMATS.parkett={name:tr('floor.parkett'),ui:'#b88a5e',uv:[3.4,3.4],mat:new THREE.MeshStandardMaterial({map:parquetTex,roughness:0.5})};
 FLOORMATS.flis={name:tr('floor.flis'),ui:'#dcdad4',uv:[0.3,0.3],mat:new THREE.MeshStandardMaterial({map:tileTex,roughness:0.4})};
 FLOORMATS.betong={name:tr('floor.betong'),ui:'#b8b9b6',uv:[1,1],mat:M.slab,outdoor:true};
 const wallMatCache={};
@@ -119,4 +139,4 @@ const FRONTS=mk([['#f4f4f2','white','#f4f4f2'],['#cfd1cf','lightGrey','#cfd1cf']
 const FLOORSET=Object.fromEntries(Object.entries(FLOORMATS).map(([k,v])=>[k,{name:v.name,ui:v.ui}]));
 const INDOORSET=Object.fromEntries(Object.entries(FLOORSET).filter(([k])=>!FLOORMATS[k].outdoor));
 
-export { canvasTex, floorTex, fabricTexLight, fabricTex, rugTex, M, BOOKS, fabMat, COLORS, LEGS, paintItem, tileTex, FLOORMATS, wallMatCache, wallMatFor, DOORARC, PREV, HANDLE, mk, PAINT, FRONTS, FLOORSET, INDOORSET };
+export { canvasTex, floorTex, floorNor, floorRough, parquetTex, parquetNor, parquetRough, linenNor, woolNor, fabricTexLight, fabricTex, rugTex, M, BOOKS, fabMat, COLORS, LEGS, paintItem, tileTex, FLOORMATS, wallMatCache, wallMatFor, DOORARC, PREV, HANDLE, mk, PAINT, FRONTS, FLOORSET, INDOORSET };

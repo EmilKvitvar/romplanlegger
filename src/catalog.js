@@ -1,15 +1,19 @@
 import { CUSTOM, buildChaise, buildChaise250, buildCoffee, buildCorner32, buildCustom, buildDining, buildHood, buildKBase, buildKTall, buildKUpper, buildLamp, buildNeck, buildOpenEnd, buildPall, buildPlant, buildRug, buildShelf, buildStraight, buildTV, buildTvBench, ck } from './furniture.js';
 import { buildDiningRect, buildOttoman, buildPlantSized, buildPouf, buildRoundRug, buildSideTable, buildSofa, buildStandTV, buildTableLamp } from './furniture-generic.js';
 import { t as tr } from './i18n.js';
+import { buildModel } from './models.js';
 
 const itemColors=(t,o)=>!!(TYPES[t]&&TYPES[t].colors)||(t==='custom'&&!!CUSTOM[ck(o)].colors);
 const S=(w,d,h)=>h?`${w} × ${d} × ${h} cm`:`${w} × ${d} cm`,O=d=>`Ø ${d} cm`;
 // mål i cm til buildCustom (bredde langs z, dybde langs x)
 const C=(k,w,d,h)=>g=>buildCustom(g,{k,w,d,h});
+// ekte 3D-modell (models.js): mål i meter som modellen har; rot snur fronten mot −x
+const MD=(id,w,d,h,rot=-Math.PI/2,extra)=>({model:id,build:g=>buildModel(g,Object.assign({id,w,d,h,rot},extra))});
 const sofa=(style,w,d,seats,extra)=>g=>buildSofa(g,Object.assign({style,w:w/100,d:d/100,seats},extra));
 /* group: kategorien i katalogen (sofas, chairs, tables, storage, beds, media, decor, kitchen).
    legacy: finnes bare så eldre prosjekter kan lastes (Hanami-modellene var eksempler), vises ikke i katalogen.
-   stack: står oppå det møbelet som er under (TV på fot, bordlampe, liten plante); høyden finnes automatisk. */
+   stack: står oppå det møbelet som er under (TV på fot, bordlampe, liten plante); høyden finnes automatisk.
+   model: bygges av en ekte 3D-modell (models.js) i stedet for av bokser. */
 const TYPES={
   // sofaer
   sofa2c:{group:'sofas',size:S(170,90),sofa:true,colors:true,build:sofa('classic',170,90,2)},
@@ -22,6 +26,9 @@ const TYPES={
   cornerc:{group:'sofas',size:S(245,155),sofa:true,home:true,colors:true,vh:true,build:sofa('classic',245,92,2,{chaise:{cl:1.55,cw:0.85}})},
   cornerr:{group:'sofas',size:S(290,170),sofa:true,colors:true,vh:true,build:sofa('round',290,100,undefined,{chaise:{cl:1.7,cw:1.0}})},
   // stoler
+  lounge:{group:'chairs',size:S(101,119),...MD('mid_century_lounge_chair',1.01,1.19,1.17)},
+  ottomanl:{group:'chairs',size:S(88,62),...MD('Ottoman_01',0.88,0.62,0.62)},
+  dchair2:{group:'chairs',size:S(43,58,97),...MD('dining_chair_02',0.43,0.58,0.97)},
   armc:{group:'chairs',size:S(88,88),colors:true,build:sofa('classic',88,88,1,{sofa:false})},
   armm:{group:'chairs',size:S(75,80),colors:true,build:sofa('modern',75,80,1,{sofa:false})},
   armr:{group:'chairs',size:S(92,90),colors:true,build:sofa('round',92,90,1,{sofa:false})},
@@ -29,6 +36,9 @@ const TYPES={
   pouf:{group:'chairs',size:O(55),colors:true,build:g=>buildPouf(g,{w:0.55,h:0.42})},
   ottoman:{group:'chairs',size:S(90,60),colors:true,build:g=>buildOttoman(g,{w:0.9,d:0.6,h:0.42})},
   // bord
+  coffeew:{group:'tables',size:S(120,60),...MD('modern_coffee_table_01',1.2,0.6,0.39,0)},
+  coffeem:{group:'tables',size:O(130),...MD('coffee_table_round_01',1.3,1.3,0.49)},
+  sidew:{group:'tables',size:S(55,45),...MD('side_table_01',0.55,0.45,0.55)},
   coffee:{group:'tables',size:O(66),home:true,build:buildCoffee},
   coffeer:{group:'tables',size:S(110,60),build:C('table',110,60,42)},
   sidet:{group:'tables',size:O(45),build:g=>buildSideTable(g,{w:0.45,h:0.52})},
@@ -38,6 +48,8 @@ const TYPES={
   tablet:{group:'tables',size:S(160,90,75),build:C('table',160,90,75)},
   desk:{group:'tables',size:S(120,60,75),build:C('table',120,60,75)},
   // oppbevaring
+  shelfw:{group:'storage',size:S(108,37,156),...MD('wooden_display_shelves_01',1.08,0.37,1.56,0)},
+  drawerw:{group:'storage',size:S(114,49,188),...MD('drawer_cabinet',1.14,0.49,1.88)},
   tvbench:{group:'storage',size:S(160,40),home:true,build:buildTvBench},
   tvbenchl:{group:'storage',size:S(200,45,45),build:C('bench',200,45,45)},
   shelf:{group:'storage',size:S(80,30,200),build:buildShelf},
@@ -60,6 +72,9 @@ const TYPES={
   tv55:{group:'media',size:S(123,71),home:true,tv:true,build:g=>buildTV(g,1.21,0.68)},
   tv65:{group:'media',size:S(146,84),home:true,tv:true,build:g=>buildTV(g,1.43,0.81)},
   // pynt
+  plantp:{group:'decor',size:O(70),...MD('potted_plant_02',0.7,0.66,0.84)},
+  plantsm:{group:'decor',size:O(18),stack:true,...MD('potted_plant_04',0.17,0.18,0.27)},
+  vase:{group:'decor',size:O(20),stack:true,...MD('ceramic_vase_01',0.2,0.2,0.4)},
   rug:{group:'decor',size:S(285,325),home:true,build:buildRug},
   rugm:{group:'decor',size:S(200,300),build:C('rug',200,300,1)},
   rugr:{group:'decor',size:O(200),build:g=>buildRoundRug(g,{w:2.0})},

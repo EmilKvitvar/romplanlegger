@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { TYPES } from '../catalog.js';
 import { makeItem } from '../items.js';
 import { contentBox } from '../meshes.js';
+import { loadModel } from '../models.js';
 
 const W = 320, H = 224, FOV = 24;
 // hvilken vei fronten peker (plan-koordinater); de fleste møbler vender mot −x
@@ -49,10 +50,10 @@ function pump() {
   if (busy || !queue.length) return;
   busy = true;
   const idle = window.requestIdleCallback || (f => setTimeout(f, 16));
-  idle(() => {
+  idle(async () => {
     const { t, resolve } = queue.shift();
     let url = null;
-    try { url = render(t); } catch (_) {}
+    try { if (TYPES[t].model) await loadModel(TYPES[t].model); url = render(t); } catch (_) {} // ekte modeller: vent til de er lastet
     cache.set(t, url); resolve(url);
     busy = false; pump();
   });

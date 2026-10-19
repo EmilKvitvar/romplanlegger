@@ -1,10 +1,10 @@
 // Grafikk: «Pen» (standard) eller «Rask», og en egen bryter for skygger (av som standard, husket i settle-shadows-v1).
-// Grafikk: «Pen» (standard) eller «Rask». Pen gir miljølys med myke refleksjoner, mørkere skygge under møblene og
-// langs veggene (falsk «ambient occlusion»), struktur i gulv og stoff, skarpere skygger og full oppløsning.
+// Pen gir miljølys med myke refleksjoner og relieff i gulv, stoff og tepper
+// (normalkart fra fototeksturene), skarpere skygger og full oppløsning.
 // Rask slår alt dette av og tegner med vanlig oppløsning, for eldre telefoner. Valget huskes i settle-gfx-v1.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { fabricTex, fabricTexLight, floorTex } from './materials.js';
+import { fabricTex, fabricTexLight, floorNor, floorRough, floorTex, linenNor, parquetNor, parquetRough, parquetTex, rugTex, woolNor } from './materials.js';
 import { items } from './items.js';
 import { contentBox } from './meshes.js';
 import { P, T_WALL } from './project.js';
@@ -100,18 +100,24 @@ function syncEdges() {
   });
 }
 
-/* ---------- struktur i gulv og stoff (bumpMap fra fargeteksturen) ---------- */
+/* ---------- relieff og ruhet fra fototeksturene: gulv, stoff og tepper ---------- */
 const ENV = 0.5; // hvor mye miljølyset bidrar (1 gjør alt for lyst)
-const BUMP = new Map([[floorTex, 0.012], [fabricTex, 0.006], [fabricTexLight, 0.006]]);
+const PBR = new Map([
+  [floorTex, { n: floorNor, r: floorRough, s: 0.6 }], [parquetTex, { n: parquetNor, r: parquetRough, s: 0.6 }],
+  [fabricTex, { n: linenNor, s: 0.9 }], [fabricTexLight, { n: linenNor, s: 0.9 }], [rugTex, { n: woolNor, s: 0.8 }],
+]);
 function dressMaterials() {
   stageScene.traverse(o => {
     if (!o.isMesh) return;
     (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
       if (!m || !m.isMeshStandardMaterial || m.userData.gfx === mode) return;
       m.userData.gfx = mode; m.envMapIntensity = m.map === floorTex ? ENV * 0.4 : ENV; // blankt gulv blir fort hvitt på skrå
-      const bs = m.map && BUMP.get(m.map);
-      if (!bs) return;
-      m.bumpMap = pretty() ? m.map : null; m.bumpScale = bs; m.needsUpdate = true;
+      const pb = m.map && PBR.get(m.map);
+      if (!pb) return;
+      const p = pretty();
+      m.normalMap = p ? pb.n : null; m.normalScale.set(pb.s, pb.s);
+      if (pb.r) { m.roughnessMap = p ? pb.r : null; m.roughness = p ? 1 : 0.55; }
+      m.needsUpdate = true;
     });
   });
 }

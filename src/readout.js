@@ -44,6 +44,8 @@ function updateReadout(){
   document.getElementById('rList').textContent=(Object.entries(counts).map(([n,c])=>c>1?`${n} ×${c}`:n).join(' · ')||tr('readout.empty'))+(kit?' · '+tn('count.kitchen',kit):'');
 }
 // afterChange: editor.js henger på målene for valgt møbel (avstand til veggene) her
+// en ekte 3D-modell er ferdig lastet (models.js): størrelsen kan ha endret seg litt
+document.addEventListener('settle:model',()=>changed());
 let afterChange=null;function onChanged(f){afterChange=f;}
 function changed(){settleStacked();updateReadout();if(afterChange)afterChange();} // først høyden på ting som står oppå andre møbler, så målene
 document.getElementById('dimToggle').onchange=()=>{items.forEach(applyDims);if(afterChange)afterChange();};
