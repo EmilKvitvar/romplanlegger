@@ -109,12 +109,24 @@ function moveAgainstWalls(st, cx, cz, tx, tz, magnet) {
   return [nx, nz];
 }
 
-// stykkene av en vegg mellom hjørnene og dører/vinduer/åpninger, målt langs veggen fra a (innsiden av hjørnene)
+// stykkene av en vegg mellom hjørnene og dører/vinduer/åpninger, målt langs veggen fra a.
+// Der en annen vegg møter enden (et hjørne), starter stykket på innsiden av den; en fri ende (f.eks. ved en døråpning mellom to vegger) teller helt ut.
+function cornerAt(w, p) {
+  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, ux = (w.b[0] - w.a[0]) / L, uz = (w.b[1] - w.a[1]) / L;
+  return P.walls.some(v => {
+    if (v === w || v.kind) return false;
+    const hit = q => Math.abs(q[0] - p[0]) < 0.01 && Math.abs(q[1] - p[1]) < 0.01;
+    if (!hit(v.a) && !hit(v.b)) return false;
+    const vl = Math.hypot(v.b[0] - v.a[0], v.b[1] - v.a[1]) || 1;
+    return Math.abs(ux * (v.b[1] - v.a[1]) / vl - uz * (v.b[0] - v.a[0]) / vl) > 0.05; // ikke en vegg som bare fortsetter rett fram
+  });
+}
 function wallSegments(w) {
-  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), inset = (w.t || T_WALL) / 2, out = [];
-  let s = inset;
+  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), h = (w.t || T_WALL) / 2, out = [];
+  const i0 = cornerAt(w, w.a) ? h : 0, i1 = cornerAt(w, w.b) ? h : 0;
+  let s = i0;
   (w.open || []).slice().sort((p, q) => p.pos - q.pos).forEach(o => { if (o.pos - s > 0.05) out.push([s, o.pos]); s = Math.max(s, o.pos + o.w); });
-  if (L - inset - s > 0.05) out.push([s, L - inset]);
+  if (L - i1 - s > 0.05) out.push([s, L - i1]);
   return out;
 }
 

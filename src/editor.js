@@ -8,7 +8,7 @@ import { items, removeItem } from './items.js';
 import { COLORS, FLOORSET, HANDLE, LEGS, PAINT, PREV, paintItem } from './materials.js';
 import { _b, contentBox, disposeGroup, label } from './meshes.js';
 import { OPEN_TYPES, P, T_WALL, WALLNAMES } from './project.js';
-import { changed } from './readout.js';
+import { changed, onChanged } from './readout.js';
 import { grid1, grid2, labelGroup, largestFloor, pickFloors, pickOpens, pickWalls, rebuild, rebuildWallsOnly, wallViews } from './room.js';
 import { camera, controls, renderer, scene, stage, stageScene } from './scene.js';
 import { editorEl } from './session.js';
@@ -18,7 +18,7 @@ import { codeBox } from './ui/share.js';
 import { colorRow, makeSwatches } from './ui/swatches.js';
 import { H, clamp, esc, fmtCm, isTyping, nid, same, wallLen } from './util.js';
 import { centreSnap, centreTargets, moveAgainstWalls, startWallDrag } from './collide.js';
-import { alignPreview, clearAlignPreview, touchingWall } from './align.js';
+import { alignPreview, clearAlignPreview, itemMeasure, touchingWall } from './align.js';
 import { addWall, findFloor, findOpen, findWall, floorEdgesNear, moveEndpoint, movePoints, movePointsOnly, resizeFloor, resizeWall, shiftFloorEdges, wallItemsNear } from './wallops.js';
 
 /* ================= valg, flytting og bygging ================= */
@@ -69,8 +69,11 @@ function alignTo(target){const g=align.obj;g.position.x=align.x0;g.position.z=al
   g.position.x=x;g.position.z=z;align.moved=true;changed();updateRing();
   showAlignBar(target.wall?tr('align.wall',{gap:r.gap>0.02?Math.round(r.gap*100)+' cm':'–'}):tr('align.item',{name:target.item.userData.name}),true);}
 alignBtn.onclick=startAlign;alignApply.onclick=()=>endAlign(true);document.getElementById('alignCancel').onclick=()=>endAlign(false);
+// med «Measure» på: avstand til venstre/høyre langs nærmeste vegg (og ut til den) for valgt møbel
+function refreshMeasure(){itemMeasure(sel&&moveMode&&document.getElementById('dimToggle').checked?sel:null,P.walls);}
+onChanged(refreshMeasure);
 function select(o){if(align&&o!==align.obj)endAlign(false);sel=o;if(o)selectBuild(null,true);const lk=!!(o&&o.userData.locked);
-  alignBtn.disabled=!o||lk;
+  alignBtn.disabled=!o||lk;refreshMeasure();
   selName.textContent=o?o.userData.name+(lk?' · '+tr('sel.locked'):''):tr('sel.none');rotBtn.disabled=rotL.disabled=angIn.disabled=delBtn.disabled=!o||lk;updateAngle();setupRing();
   lockBtn.disabled=!o;lockBtn.textContent=lk?tr('sel.unlock'):tr('sel.lock');lockBtn.setAttribute('aria-pressed',lk?'true':'false');
   const T=o&&TYPES[o.userData.type],col=!!o&&itemColors(o.userData.type,o.userData.opts)&&!lk;selSwatchesEl.hidden=selLegsEl.hidden=!col;flipBtn.hidden=!(T&&T.vh)||lk;

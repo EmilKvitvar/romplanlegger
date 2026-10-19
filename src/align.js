@@ -35,7 +35,7 @@ function toWall(g, w) {
     const dist = t < s0 ? s0 - t : t > s1 ? t - s1 : 0;
     if (dist < best) { best = dist; seg = [s0, s1]; }
   });
-  if (!seg) seg = [inset, L - inset];
+  if (!seg) seg = [0, L];
   const mid = (seg[0] + seg[1]) / 2, d = mid - t, gap = (seg[1] - seg[0]) / 2 - half;
   const nx = -uz, nz = ux, s = Math.sign((cx - ax) * nx + (cz - az) * nz) || 1, off = inset + 0.12;
   const at = tt => [ax + ux * tt + nx * s * off, az + uz * tt + nz * s * off];
@@ -47,11 +47,12 @@ function toWall(g, w) {
   return { x: cx + ux * d, z: cz + uz * d, gap };
 }
 
-// veggen møbelet står inntil (innen 8 cm, og ved siden av den), nærmeste først; ellers null
-function touchingWall(g, walls) {
+// veggen møbelet står inntil (innen maxGap, og ved siden av den), nærmeste først; ellers null
+function touchingWall(g, walls, maxGap = 0.08) { return nearestWall(g, walls, maxGap)?.w || null; }
+function nearestWall(g, walls, maxGap) {
   contentBox(g, _bx);
   const hx = (_bx.max.x - _bx.min.x) / 2, hz = (_bx.max.z - _bx.min.z) / 2, cx = g.position.x, cz = g.position.z;
-  let best = null, bg = 0.08;
+  let best = null, bg = maxGap;
   walls.forEach(w => {
     if (w.kind) return;
     const ax = w.a[0], az = w.a[1], dx = w.b[0] - ax, dz = w.b[1] - az, L = Math.hypot(dx, dz);
@@ -59,9 +60,33 @@ function touchingWall(g, walls) {
     const ux = dx / L, uz = dz / L, nx = -uz, nz = ux, t = (cx - ax) * ux + (cz - az) * uz;
     if (t < 0 || t > L) return;
     const hn = Math.abs(nx) * hx + Math.abs(nz) * hz, gap = Math.abs((cx - ax) * nx + (cz - az) * nz) - hn - (w.t || T_WALL) / 2;
-    if (gap > -0.05 && gap < bg) { bg = gap; best = w; }
+    if (gap > -0.05 && gap < bg) { bg = gap; best = { w, gap: Math.max(0, gap) }; }
   });
   return best;
+}
+
+/* ---------- mål for valgt møbel (når «Measure» er på): avstand til venstre og høyre langs nærmeste vegg, og ut til veggen ---------- */
+const meas = new THREE.Group(); meas.userData.dim = true; scene.add(meas);
+let measKey = '';
+function itemMeasure(g, walls) {
+  const nw = g ? nearestWall(g, walls, 1.2) : null;
+  if (!nw) { if (measKey) { disposeGroup(meas); measKey = ''; } return; }
+  const w = nw.w, ax = w.a[0], az = w.a[1], dx = w.b[0] - ax, dz = w.b[1] - az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+  const cx = g.position.x, cz = g.position.z, t = (cx - ax) * ux + (cz - az) * uz, half = halfAlong(g, ux, uz);
+  // stykket av veggen møbelet står ved (mellom hjørner, dører og vinduer)
+  const segs = wallSegments(w);
+  let seg = segs.find(([s0, s1]) => t >= s0 && t <= s1) || segs.reduce((b, s) => (!b || Math.min(Math.abs(t - s[0]), Math.abs(t - s[1])) < Math.min(Math.abs(t - b[0]), Math.abs(t - b[1])) ? s : b), null);
+  if (!seg) seg = [0, L];
+  const left = t - half - seg[0], right = seg[1] - (t + half);
+  const key = [w.id, Math.round(left * 100), Math.round(right * 100), Math.round(nw.gap * 100), Math.round(cx * 100), Math.round(cz * 100)].join('|');
+  if (key === measKey) return;
+  measKey = key; disposeGroup(meas);
+  const inset = (w.t || T_WALL) / 2, nx = -uz, nz = ux, s = Math.sign((cx - ax) * nx + (cz - az) * nz) || 1, off = inset + Math.min(0.12, nw.gap / 2 + 0.03);
+  const at = (tt, o) => [ax + ux * tt + nx * s * o, az + uz * tt + nz * s * o];
+  const cm = v => Math.round(v * 100) + ' cm';
+  if (left > 0.015) dimLine(meas, at(seg[0], off), at(t - half, off), 0.06, cm(left));
+  if (right > 0.015) dimLine(meas, at(t + half, off), at(seg[1], off), 0.06, cm(right));
+  if (nw.gap > 0.02) dimLine(meas, at(t, inset), at(t, inset + nw.gap), 0.06, cm(nw.gap)); // ut fra veggen
 }
 
 // midt på et annet møbel: flytt langs bredden til det andre møbelet (dets lokale z-akse), f.eks. bordet midt foran sofaen
@@ -79,4 +104,4 @@ function alignPreview(g, target) {
 }
 function clearAlignPreview() { disposeGroup(prev); }
 
-export { alignPreview, clearAlignPreview, touchingWall };
+export { alignPreview, clearAlignPreview, touchingWall, itemMeasure };
