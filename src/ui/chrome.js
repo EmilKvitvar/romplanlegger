@@ -107,8 +107,6 @@ const ICON = {
   dukke: '<path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 20v-6h6v6"/>',
   oven: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/>',
   inne: '<circle cx="12" cy="5" r="2"/><path d="M12 8v6l-3 6M12 14l3 6M8 11h8"/>',
-  sofa: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/>',
-  mot: '<rect x="3" y="5" width="18" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/>',
 };
 views.forEach(v => {
   if (!v.btn || !ICON[v.id]) return;
@@ -124,7 +122,7 @@ document.querySelectorAll('.rail-btn').forEach(b => { b.title = b.querySelector(
 
 /* --- gå-pilene vises bare i vinklene der du står inne i rommet --- */
 // (dukkehus og ovenfra: skjult; fri vinkel etter at du har dratt: som før)
-const WALK = new Set(['inne', 'sofa', 'mot']);
+const WALK = new Set(['inne']);
 new MutationObserver(() => {
   const on = document.querySelector('#camChips button[aria-pressed="true"]');
   if (on) $('editor').classList.toggle('walking', WALK.has(on.id.replace('cam-', '')));

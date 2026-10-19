@@ -60,8 +60,6 @@
   "view.dukke": "Dukkehus",
   "view.oven": "Ovenfra",
   "view.inne": "Gå rundt",
-  "view.sofa": "Fra sofaen",
-  "view.mot": "Mot sofaen",
   "view.free": "Fri vinkel",
 
   "tool.bar": "Byggeverktøy",
@@ -141,7 +139,6 @@
 
   "toast.centred": "Midt på veggen",
   "toast.drawRoomFirst": "Tegn et rom først.",
-  "toast.needSofaTv": "Legg inn både en sofa og en TV for å bruke denne vinkelen.",
   "toast.step": "Flytter i trinn på {cm} cm",
   "toast.stepFree": "Fritt: flytter akkurat dit du drar",
   "toast.nothingToUndo": "Ingenting å angre",
@@ -392,5 +389,8 @@
 
   "walk.click": "Klikk for å se rundt med musa · WASD for å gå · Shift for å løpe",
   "walk.locked": "Flytt musa for å se · WASD for å gå · Shift for å løpe · Esc slipper musa",
-  "walk.touch": "Dra for å se rundt · bruk pilene for å gå"
+  "walk.touch": "Dra for å se rundt · bruk pilene for å gå · trykk på en stol eller sofa for å sette deg",
+  "walk.sit": "Mellomrom for å sette deg i {name}",
+  "walk.stand": "Mellomrom eller gå for å reise deg",
+  "walk.standTouch": "Trykk eller gå for å reise deg"
 }

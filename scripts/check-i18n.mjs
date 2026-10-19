@@ -23,7 +23,7 @@ const dyn = {
   'floor.': ['lys', 'hvit', 'eik', 'valnott', 'gra', 'flis', 'betong'],
   'col.': ['white', 'warmWhite', 'lightGrey', 'greige', 'sage', 'dove', 'terracotta', 'darkGreen', 'darkBlue', 'black', 'oak'],
   'wall.': ['tv', 'balkong', 'sovV', 'sovH', 'kjokken', 'nedre'],
-  'view.': ['dukke', 'oven', 'inne', 'sofa', 'mot'],
+  'view.': ['dukke', 'oven', 'inne'],
   'group.': ['sofas', 'chairs', 'tables', 'storage', 'beds', 'media', 'decor', 'kitchen'],
   'tool.hint.': ['select', 'wall', 'room', 'floor'],
   'size.': ['pall', 'neck'],
@@ -33,7 +33,7 @@ const dyn = {
   'theme.': ['toLight', 'toDark'],
   'rc.': ['title'],
   'cat.': ['furniture'],
-  'walk.': ['click', 'locked', 'touch'],
+  'walk.': ['click', 'locked', 'touch', 'stand', 'standTouch'],
 };
 for (const [p, ks] of Object.entries(dyn)) ks.forEach(k => used.add(p + k));
 // TYPES i catalog.js og CUSTOM i furniture.js: navnene hentes som type.<nøkkel> og custom.<nøkkel>

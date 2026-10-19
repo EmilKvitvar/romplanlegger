@@ -23,11 +23,12 @@ function loadScene(resetCam){
   document.getElementById('projTitle').textContent=P.name;initRoomColors();changed();refreshBuildSel();
   if(resetCam)goTo(views[0],true);
 }
-// viewId: åpne rett i en kameravinkel, f.eks. 'sofa' («View from the sofa» på forsiden)
+// viewId: åpne rett i en kameravinkel, eller 'sofa': sitt i sofaen i gåmodus («View from the sofa» på forsiden)
 function openProject(p,viewId){
   setP(p);homeEl.hidden=true;editorEl.hidden=false;resetHistory();
   setMoveMode(false);setBuildMode(false);
   requestAnimationFrame(()=>{resize();loadScene(true);if(!P.walls.length){setBuildMode(true);setTool('room');goTo(views[1],true);toast(tr('toast.firstRoom'));}
+    else if(viewId==='sofa')document.dispatchEvent(new Event('settle:sofa')); // walkmode.js
     else if(viewId){const v=views.find(v=>v.id===viewId);if(v)goTo(v,true);}
     startHistory();window.scrollTo(0,0);});
 }

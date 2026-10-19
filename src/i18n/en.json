@@ -60,8 +60,6 @@
   "view.dukke": "Dollhouse",
   "view.oven": "Top view",
   "view.inne": "Walk",
-  "view.sofa": "From the sofa",
-  "view.mot": "Facing the sofa",
   "view.free": "Free view",
 
   "tool.bar": "Build tools",
@@ -141,7 +139,6 @@
 
   "toast.centred": "Centred on the wall",
   "toast.drawRoomFirst": "Draw a room first.",
-  "toast.needSofaTv": "Add both a sofa and a TV to use this view.",
   "toast.step": "Moving in {cm} cm steps",
   "toast.stepFree": "Free: moves exactly where you drag",
   "toast.nothingToUndo": "Nothing to undo",
@@ -392,5 +389,8 @@
 
   "walk.click": "Click to look around with the mouse · WASD to walk · Shift to run",
   "walk.locked": "Move the mouse to look · WASD to walk · Shift to run · Esc frees the mouse",
-  "walk.touch": "Drag to look around · use the arrows to walk"
+  "walk.touch": "Drag to look around · use the arrows to walk · tap a chair or sofa to sit",
+  "walk.sit": "Space to sit on {name}",
+  "walk.stand": "Space or walk to stand up",
+  "walk.standTouch": "Tap or walk to stand up"
 }

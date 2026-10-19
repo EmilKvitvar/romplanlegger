@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { seatAndScreen, tvDim, tvVisible } from './readout.js';
 import { bounds, largestFloor } from './room.js';
 import { camera, controls } from './scene.js';
 import { editorEl } from './session.js';
@@ -13,9 +12,6 @@ const views=[
   {id:'oven',f:()=>{const b=bounds();return {pos:[b.cx,Math.max(7,b.s*1.45),b.cz-0.07],tgt:[b.cx,0,b.cz]};}},
   {id:'inne',f:()=>{const f=largestFloor();if(!f)return null;const cx=(f.x0+f.x1)/2,cz=(f.z0+f.z1)/2;
     return (f.x1-f.x0)>=(f.z1-f.z0)?{pos:[f.x1-0.4,1.55,cz],tgt:[f.x0,0.8,cz]}:{pos:[cx,1.55,f.z0+0.4],tgt:[cx,0.8,f.z1]};}},
-  {id:'sofa',hideDims:true,f:()=>{const {scr,best}=seatAndScreen();if(!best||!scr)return null;return {pos:[best.x,(best.y||1.1)+0.05,best.z],tgt:[scr.x,1.0,scr.z]};}},
-  {id:'mot',f:()=>{const {scr,best}=seatAndScreen();if(!best||!scr)return null;const dx=best.x-scr.x,dz=best.z-scr.z,l=Math.hypot(dx,dz)||1;
-    return {pos:[scr.x+dx/l*0.35,1.5,scr.z+dz/l*0.35],tgt:[best.x,0.55,best.z]};}},
 ];
 views.forEach(v=>{v.name=tr('view.'+v.id);});
 const chipsEl=document.getElementById('camChips'),tagEl=document.getElementById('viewTag');
@@ -25,14 +21,13 @@ let tween=null;
 let goHook=null;function onGoTo(f){goHook=f;}
 function goTo(v,instant){
   if(goHook&&goHook(v))return;
-  const r=v.f();if(!r){toast(v.id==='inne'?tr('toast.drawRoomFirst'):tr('toast.needSofaTv'));return;}
-  views.forEach(o=>o.btn.setAttribute('aria-pressed',o===v?'true':'false'));tagEl.textContent=v.name;dimHidden=!!v.hideDims;tvDim.visible=tvVisible();
+  const r=v.f();if(!r){toast(tr('toast.drawRoomFirst'));return;}
+  views.forEach(o=>o.btn.setAttribute('aria-pressed',o===v?'true':'false'));tagEl.textContent=v.name;
   const p1=new THREE.Vector3(r.pos[0],r.pos[1],-r.pos[2]),t1=new THREE.Vector3(r.tgt[0],r.tgt[1],-r.tgt[2]);
   if(instant||reduce){camera.position.copy(p1);controls.target.copy(t1);controls.update();tween=null;return;}
   tween={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,start:performance.now(),dur:1000};
 }
-let dimHidden=false;
-function freeView(){tween=null;if(dimHidden){dimHidden=false;tvDim.visible=tvVisible();}tagEl.textContent=tr('view.free');views.forEach(o=>o.btn.setAttribute('aria-pressed','false'));}
+function freeView(){tween=null;tagEl.textContent=tr('view.free');views.forEach(o=>o.btn.setAttribute('aria-pressed','false'));}
 controls.addEventListener('start',freeView);
 /* ================= gå med tastene ================= */
 // W/↑ fram, S/↓ bak, A/← og D/→ sidelengs, Q/E snur deg
@@ -71,4 +66,4 @@ function syncTopDrag(){
   controls.touches.ONE=top?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;
 }
 
-export { onGoTo, views, chipsEl, tagEl, tween, goTo, dimHidden, freeView, held, KEYMAP, UPV, _fw, _st, walk, ease, stopTween, updateTween };
+export { onGoTo, views, chipsEl, tagEl, tween, goTo, freeView, held, KEYMAP, UPV, _fw, _st, walk, ease, stopTween, updateTween };

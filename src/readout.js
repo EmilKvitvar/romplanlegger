@@ -1,6 +1,5 @@
 import { C3D } from './brand.js';
 import * as THREE from 'three';
-import { dimHidden } from './camera.js';
 import { TYPES } from './catalog.js';
 import { applyDims, items, settleStacked } from './items.js';
 import { FLOORMATS } from './materials.js';
@@ -15,7 +14,7 @@ const tvDim=new THREE.Group();tvDim.userData.dim=true;scene.add(tvDim);
 const seatMat=new THREE.MeshBasicMaterial({color:C3D.mark,transparent:true,opacity:0.55,depthTest:false});
 let lastDim='',tvOn=false;try{tvOn=localStorage.getItem('settle-tv-v1')==='1';}catch(_){}
 function setTvOn(on){tvOn=on;try{localStorage.setItem('settle-tv-v1',on?'1':'0');}catch(_){}updateReadout();}
-const tvVisible=()=>tvOn&&!dimHidden;
+const tvVisible=()=>tvOn;
 // sitteplassen: den du har valgt selv (P.seat = {x, z, y} i planen), ellers hodet på nærmeste sofaplass
 function seatAndScreen(){
   const wp=new THREE.Vector3();let scr=null,best=null;

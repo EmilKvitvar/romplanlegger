@@ -62,10 +62,11 @@ function startWallDrag(g) {
   return { fp, obs };
 }
 
-// en «kropp» med radius r som går rundt i rommet (gåmodus): samme vegger og dører som for møbler
-function startBody(x, z, r) {
+// en «kropp» med radius r som går rundt i rommet (gåmodus): samme vegger og dører som for møbler,
+// pluss eventuelle ekstra hindringer (møblene). Det du står inne i ved start, hindrer deg ikke (så du kommer ut).
+function startBody(x, z, r, extra = []) {
   const fp = { x0: -r, x1: r, z0: -r, z1: r }, rr = rectAt(fp, x, z);
-  return { fp, obs: obstacles().filter(o => !overlaps(rr, o)) };
+  return { fp, obs: obstacles().concat(extra).filter(o => !overlaps(rr, o)) };
 }
 
 // ny posisjon for et møbel som dras fra (cx, cz) mot (tx, tz): først langs x, så langs z, så det glir langs veggene
