@@ -1,0 +1,9 @@
+// Cloudflare Workers: serverer det ferdige bygget i dist/ som statiske filer.
+// «name» må være likt prosjektnavnet i Cloudflare-dashbordet.
+{
+  "name": "roomplanner",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
