@@ -392,5 +392,9 @@
   "walk.touch": "Drag to look around · use the arrows to walk · tap a chair or sofa to sit",
   "walk.sit": "Space to sit on {name}",
   "walk.stand": "Space or walk to stand up",
-  "walk.standTouch": "Tap or walk to stand up"
+  "walk.standTouch": "Tap or walk to stand up",
+  "gfx.label": "Graphics",
+  "gfx.title": "Pretty adds soft reflections, shading and texture; Fast is lighter for older phones",
+  "gfx.fast": "Fast",
+  "gfx.pretty": "Pretty"
 }

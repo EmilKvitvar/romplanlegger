@@ -1,0 +1,141 @@
+// Grafikk: «Pen» (standard) eller «Rask». Pen gir miljølys med myke refleksjoner, mørkere skygge under møblene og
+// langs veggene (falsk «ambient occlusion»), struktur i gulv og stoff, skarpere skygger og full oppløsning.
+// Rask slår alt dette av og tegner med vanlig oppløsning, for eldre telefoner. Valget huskes i settle-gfx-v1.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { fabricTex, fabricTexLight, floorTex } from './materials.js';
+import { items } from './items.js';
+import { contentBox } from './meshes.js';
+import { P, T_WALL } from './project.js';
+import { renderer, resize, scene, stageScene, sun } from './scene.js';
+
+const KEY = 'settle-gfx-v1';
+let mode = 'pretty';
+try { if (localStorage.getItem(KEY) === 'fast') mode = 'fast'; } catch (_) {}
+const pretty = () => mode === 'pretty';
+
+const hemi = stageScene.children.find(o => o.isHemisphereLight), HEMI = hemi ? hemi.intensity : 0.6, SUN = sun.intensity, EXPO = renderer.toneMappingExposure;
+let env = null;
+function envMap() {
+  if (!env) { const pm = new THREE.PMREMGenerator(renderer); env = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
+  return env;
+}
+
+/* ---------- mørke flekker: under møblene og langs veggene ---------- */
+function shadowTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  return new THREE.CanvasTexture(c);
+}
+// alphaMap leser fargen (hvit = synlig), ikke gjennomsiktigheten
+// et uskarpt avrundet rektangel: kanten av teksturen tilsvarer 15 cm utenfor møbelet
+const blobTex = shadowTex(128, 128, (g, w, h) => {
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.filter = 'blur(10px)'; g.fillStyle = '#fff'; g.beginPath();
+  if (g.roundRect) g.roundRect(22, 22, w - 44, h - 44, 10); else g.rect(22, 22, w - 44, h - 44);
+  g.fill();
+});
+// fra mørkt inntil veggen til ingenting 30 cm ut
+const edgeTex = shadowTex(4, 64, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#595959'); gr.addColorStop(1, '#000');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+const blobMat = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: blobTex, transparent: true, opacity: 0.38, depthWrite: false });
+const edgeMat = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: edgeTex, transparent: true, opacity: 0.16, depthWrite: false });
+const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+const aoGroup = new THREE.Group(); aoGroup.name = 'ao'; scene.add(aoGroup);
+const blobs = new Map();
+const _bx = new THREE.Box3();
+
+// størrelsen på skyggen under hvert møbel (målt uten rotasjon); tepper, ting på andre møbler og ting på veggen får ingen
+function measure(g, b) {
+  const r0 = g.rotation.y; g.rotation.y = 0; contentBox(g, _bx); g.rotation.y = r0; g.updateMatrixWorld(true);
+  const on = !_bx.isEmpty() && _bx.min.y < 0.05 && _bx.max.y > 0.06;
+  b.visible = on; if (!on) return;
+  const w = _bx.max.x - _bx.min.x, d = _bx.max.z - _bx.min.z, m = b.children[0];
+  m.scale.set((w + 0.3) / (1 - 44 / 128), 1, (d + 0.3) / (1 - 44 / 128));
+  m.position.set((_bx.min.x + _bx.max.x) / 2 - g.position.x, 0.004, -(_bx.min.z + _bx.max.z) / 2 - g.position.z);
+}
+function syncBlobs(remeasure) {
+  blobs.forEach((b, g) => { if (!items.includes(g)) { aoGroup.remove(b); blobs.delete(g); } });
+  items.forEach(g => {
+    let b = blobs.get(g);
+    if (!b) { b = new THREE.Group(); const m = new THREE.Mesh(flat, blobMat); m.renderOrder = -1; b.add(m); aoGroup.add(b); blobs.set(g, b); measure(g, b); }
+    else if (remeasure) measure(g, b);
+    b.position.set(g.position.x, 0, g.position.z); b.rotation.y = g.rotation.y;
+  });
+}
+
+// langs foten av veggene, på siden der det er gulv; ikke over dører og åpninger
+const edgeGroup = new THREE.Group(); aoGroup.add(edgeGroup);
+const PASS = new Set(['door', 'open', 'glassdoor']);
+const onFloor = (x, z) => P.floors.some(f => x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1);
+let edgeKey = '';
+function syncEdges() {
+  const key = JSON.stringify([P.walls, P.floors]); if (key === edgeKey) return; edgeKey = key;
+  edgeGroup.clear();
+  P.walls.forEach(w => {
+    if (w.kind) return;
+    const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], L = Math.hypot(dx, dz); if (L < 0.1) return;
+    const ux = dx / L, uz = dz / L, nx = -uz, nz = ux, h = (w.t || T_WALL) / 2, W = 0.3;
+    let s = 0; const parts = [];
+    (w.open || []).filter(o => PASS.has(o.type)).sort((p, q) => p.pos - q.pos).forEach(o => { if (o.pos > s) parts.push([s, o.pos]); s = Math.max(s, o.pos + o.w); });
+    if (L > s) parts.push([s, L]);
+    parts.forEach(([s0, s1]) => {
+      if (s1 - s0 < 0.05) return;
+      const mx = w.a[0] + ux * (s0 + s1) / 2, mz = w.a[1] + uz * (s0 + s1) / 2;
+      [1, -1].forEach(side => {
+        const cx = mx + nx * side * (h + W / 2), cz = mz + nz * side * (h + W / 2);
+        if (!onFloor(cx, cz)) return;
+        const m = new THREE.Mesh(flat, edgeMat); m.renderOrder = -1;
+        m.scale.set(s1 - s0, 1, W); m.position.set(cx, 0.003, cz);
+        // lokal x langs veggen; teksturen er mørkest i v = 1 (lokal −z etter rotateX), som da peker mot veggen (−n)
+        m.rotation.y = Math.atan2(-uz, ux) + (side < 0 ? Math.PI : 0);
+        edgeGroup.add(m);
+      });
+    });
+  });
+}
+
+/* ---------- struktur i gulv og stoff (bumpMap fra fargeteksturen) ---------- */
+const ENV = 0.5; // hvor mye miljølyset bidrar (1 gjør alt for lyst)
+const BUMP = new Map([[floorTex, 0.012], [fabricTex, 0.006], [fabricTexLight, 0.006]]);
+function dressMaterials() {
+  stageScene.traverse(o => {
+    if (!o.isMesh) return;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+      if (!m || !m.isMeshStandardMaterial || m.userData.gfx === mode) return;
+      m.userData.gfx = mode; m.envMapIntensity = m.map === floorTex ? ENV * 0.4 : ENV; // blankt gulv blir fort hvitt på skrå
+      const bs = m.map && BUMP.get(m.map);
+      if (!bs) return;
+      m.bumpMap = pretty() ? m.map : null; m.bumpScale = bs; m.needsUpdate = true;
+    });
+  });
+}
+
+/* ---------- bytte modus ---------- */
+function apply() {
+  const p = pretty();
+  stageScene.environment = p ? envMap() : null;
+  if (hemi) hemi.intensity = p ? HEMI * 0.25 : HEMI;
+  sun.intensity = p ? SUN * 1.1 : SUN;
+  renderer.toneMappingExposure = p ? EXPO * 0.93 : EXPO;
+  const size = p ? 4096 : 1024;
+  if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  renderer.setPixelRatio(p ? Math.min(window.devicePixelRatio || 1, 2) : 1); resize();
+  aoGroup.visible = p;
+  dressMaterials();
+  document.querySelectorAll('#gfxSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === mode ? 'true' : 'false'));
+}
+function setMode(m) { mode = m; try { localStorage.setItem(KEY, m); } catch (_) {} apply(); }
+document.querySelectorAll('#gfxSeg button').forEach(b => { b.onclick = () => setMode(b.dataset.g); });
+
+// én gang per bilde: skyggene følger møblene; størrelser, vegger og nye materialer sjekkes et par ganger i sekundet
+let t = 0;
+function gfxFrame(dt) {
+  if (!pretty() || !P) return;
+  t += dt; const slow = t > 0.4; if (slow) t = 0;
+  syncBlobs(slow);
+  if (slow) { syncEdges(); dressMaterials(); }
+}
+apply();
+
+export { gfxFrame, setMode as setGfxMode };

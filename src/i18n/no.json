@@ -392,5 +392,9 @@
   "walk.touch": "Dra for å se rundt · bruk pilene for å gå · trykk på en stol eller sofa for å sette deg",
   "walk.sit": "Mellomrom for å sette deg i {name}",
   "walk.stand": "Mellomrom eller gå for å reise deg",
-  "walk.standTouch": "Trykk eller gå for å reise deg"
+  "walk.standTouch": "Trykk eller gå for å reise deg",
+  "gfx.label": "Grafikk",
+  "gfx.title": "Pen gir myke refleksjoner, skygger og struktur; Rask er lettere for eldre telefoner",
+  "gfx.fast": "Rask",
+  "gfx.pretty": "Pen"
 }

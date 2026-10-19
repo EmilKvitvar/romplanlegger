@@ -27,6 +27,7 @@ import { editorEl } from './session.js';
 import { migrateOld, projects, readProjects, setProjects, writeProjects } from './storage.js';
 import { renderHome } from './ui/home.js';
 import { walkFrame } from './walkmode.js';
+import { gfxFrame } from './graphics.js';
 
 let lastT=performance.now(),walking=false;
 function loop(now){
@@ -40,6 +41,7 @@ function loop(now){
   applyCutaway();
   if(sel)contentBox(sel,selBox);else if(bsel)computeBuildBox();
   if(rotRing.visible)updateRing();
+  gfxFrame(dt);
   if(buildMode)labelGroup.children.forEach(l=>{const v=l.userData.view;l.visible=!v||v.full.visible;});
   renderer.render(stageScene,camera);
 }
