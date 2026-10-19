@@ -28,6 +28,7 @@ const selBox=new THREE.Box3(),selHelper=new THREE.Box3Helper(selBox,C3D.active);
 const handleGroup=new THREE.Group();scene.add(handleGroup);
 const prevGroup=new THREE.Group();scene.add(prevGroup);
 let moveMode=false,buildMode=false,tool='select',sel=null,bsel=null,drag=null,draw=null,hdrag=null,wdrag=null,rdrag=null;
+let tapSel=null; // trykk på et annet møbel mens et er valgt: velges først når du slipper uten å ha dratt
 function visibleChain(o){for(;o;o=o.parent)if(!o.visible)return false;return true;}
 function setNdc(e){const r=renderer.domElement.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);}
 function floorPoint(e){setNdc(e);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(floorPlane,p))return null;return [p.x,-p.z];}
@@ -200,6 +201,7 @@ function showStage(){document.dispatchEvent(new Event('settle:showstage'));}
 // ett finger tegner, flytter eller snur; kommer en finger nummer to, avbrytes det og to fingre snur (dra) og zoomer (klyp) kameraet
 const touches=new Map();let gesture=null;const _off=new THREE.Vector3(),_sph=new THREE.Spherical();
 function cancelOneFinger(){
+  tapSel=null;
   if(draw){draw=null;clearPreview();showSnap(null);}
   if(drag){drag.obj.position.copy(drag.pos0);drag=null;changed();}
   if(rdrag&&sel){sel.rotation.y=rdrag.r0;rdrag=null;updateAngle();changed();toastEl.hidden=true;}
@@ -241,6 +243,9 @@ stage.addEventListener('pointerdown',e=>{
       const line=[[w.a.slice(),w.b.slice(),w.t]];wdrag.edges=floorEdgesNear(line).map(([f,k,ax])=>[P.floors.indexOf(f),k,ax]);wdrag.items=wallItemsNear(line).map(g=>[g,g.position.x,g.position.z]);try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}}
     return;}
   if(hit.floor){selectBuild({floor:hit.floor});return;} // kameraet kan fortsatt dras
+  // et annet møbel enn det som er valgt: velges bare med et trykk (uten å dra), så du ikke griper feil møbel
+  // mens du jobber med et annet; drar du, snur kameraet i stedet
+  if(sel&&hit.obj!==sel){tapSel={obj:hit.obj,id:e.pointerId,x:e.clientX,y:e.clientY};return;}
   if(hit.obj.userData.locked){select(hit.obj);return;}
   e.stopPropagation();e.preventDefault();stopTween();select(hit.obj);
   dragPlane.constant=-hit.point.y;const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
@@ -250,6 +255,7 @@ stage.addEventListener('pointerdown',e=>{
 },true);
 window.addEventListener('pointermove',e=>{
   setNoMagnet(e.altKey);
+  if(tapSel&&e.pointerId===tapSel.id&&Math.hypot(e.clientX-tapSel.x,e.clientY-tapSel.y)>6)tapSel=null; // ble et drag: kameraet snur
   if(draw&&e.pointerId===draw.id){const p=floorPoint(e);if(p)updateDraw(p);return;}
   if(rdrag&&e.pointerId===rdrag.id&&sel){const p=floorPoint(e);if(!p)return;
     let a=rdrag.r0-(Math.atan2(p[1]-sel.position.z,p[0]-sel.position.x)-rdrag.a0);
@@ -276,9 +282,10 @@ window.addEventListener('pointermove',e=>{
     const o=drag.obj,[x,z]=moveAgainstWalls(drag.walls,o.position.x,o.position.z,snapF(drag.pos0.x+(p.x-drag.start.x)),snapF(drag.pos0.z-(p.z-drag.start.z)),!noMagnet);
     o.position.x=x;o.position.z=z;drag.moved=true;changed();return;}
   if((moveMode||buildMode&&tool==='select')&&e.target===renderer.domElement&&e.pointerType==='mouse'&&!e.buttons){const h=pick(e);
-    renderer.domElement.style.cursor=h?(h.rot||h.handle?'grab':h.obj?(h.obj.userData.locked?'pointer':'move'):(h.wall&&!h.open)?'move':'pointer'):'';}
+    renderer.domElement.style.cursor=h?(h.rot||h.handle?'grab':h.obj?(h.obj.userData.locked||(sel&&h.obj!==sel)?'pointer':'move'):(h.wall&&!h.open)?'move':'pointer'):'';}
 });
 const endPointer=e=>{
+  if(tapSel&&e.pointerId===tapSel.id){const t=tapSel;tapSel=null;if(e.type==='pointerup')select(t.obj);return;}
   if(rdrag&&e.pointerId===rdrag.id){const m=rdrag.moved;rdrag=null;toastEl.hidden=true;renderer.domElement.style.cursor='';if(m){commit();setupRing();}return;}
   if(draw&&e.pointerId===draw.id){finishDraw();return;}
   if(wdrag&&e.pointerId===wdrag.pid){const m=wdrag.moved;wdrag=null;showSnap(null);toastEl.hidden=true;if(m){commit();refreshBuildSel();}return;}

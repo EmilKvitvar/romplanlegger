@@ -117,8 +117,18 @@ views.forEach(v => {
   s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.7'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
   s.innerHTML = ICON[v.id];
   const label = document.createElement('span'); label.textContent = v.btn.textContent;
+  v.btn.title = label.textContent; // på små skjermer vises bare ikonet
   v.btn.textContent = ''; v.btn.append(s, label);
 });
+document.querySelectorAll('.rail-btn').forEach(b => { b.title = b.querySelector('span').textContent; });
+
+/* --- gå-pilene vises bare i vinklene der du står inne i rommet --- */
+// (dukkehus og ovenfra: skjult; fri vinkel etter at du har dratt: som før)
+const WALK = new Set(['inne', 'sofa', 'mot']);
+new MutationObserver(() => {
+  const on = document.querySelector('#camChips button[aria-pressed="true"]');
+  if (on) $('editor').classList.toggle('walking', WALK.has(on.id.replace('cam-', '')));
+}).observe($('camChips'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
 
 showPanel(state.open, state.tab);
 export { showPanel };
