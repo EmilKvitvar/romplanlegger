@@ -21,7 +21,10 @@ views.forEach(v=>{v.name=tr('view.'+v.id);});
 const chipsEl=document.getElementById('camChips'),tagEl=document.getElementById('viewTag');
 views.forEach(v=>{const b=document.createElement('button');b.type='button';b.id='cam-'+v.id;b.textContent=v.name;b.setAttribute('aria-pressed','false');b.onclick=()=>goTo(v);chipsEl.appendChild(b);v.btn=b;});
 let tween=null;
+// gåmodus (walkmode.js) tar over «Walk»-vinkelen og avslutter seg selv når en annen vinkel velges
+let goHook=null;function onGoTo(f){goHook=f;}
 function goTo(v,instant){
+  if(goHook&&goHook(v))return;
   const r=v.f();if(!r){toast(v.id==='inne'?tr('toast.drawRoomFirst'):tr('toast.needSofaTv'));return;}
   views.forEach(o=>o.btn.setAttribute('aria-pressed',o===v?'true':'false'));tagEl.textContent=v.name;dimHidden=!!v.hideDims;tvDim.visible=tvVisible();
   const p1=new THREE.Vector3(r.pos[0],r.pos[1],-r.pos[2]),t1=new THREE.Vector3(r.tgt[0],r.tgt[1],-r.tgt[2]);
@@ -68,4 +71,4 @@ function syncTopDrag(){
   controls.touches.ONE=top?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;
 }
 
-export { views, chipsEl, tagEl, tween, goTo, dimHidden, freeView, held, KEYMAP, UPV, _fw, _st, walk, ease, stopTween, updateTween };
+export { onGoTo, views, chipsEl, tagEl, tween, goTo, dimHidden, freeView, held, KEYMAP, UPV, _fw, _st, walk, ease, stopTween, updateTween };

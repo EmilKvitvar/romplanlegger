@@ -62,6 +62,12 @@ function startWallDrag(g) {
   return { fp, obs };
 }
 
+// en «kropp» med radius r som går rundt i rommet (gåmodus): samme vegger og dører som for møbler
+function startBody(x, z, r) {
+  const fp = { x0: -r, x1: r, z0: -r, z1: r }, rr = rectAt(fp, x, z);
+  return { fp, obs: obstacles().filter(o => !overlaps(rr, o)) };
+}
+
 // ny posisjon for et møbel som dras fra (cx, cz) mot (tx, tz): først langs x, så langs z, så det glir langs veggene
 function moveAgainstWalls(st, cx, cz, tx, tz, magnet) {
   const { fp, obs } = st, prev = rectAt(fp, cx, cz);
@@ -160,4 +166,4 @@ function centreSnap(ct, x, z) {
   return w.ax ? { x, z: mid, hit: true, ax: 1 } : { x: mid, z, hit: true, ax: 0 };
 }
 
-export { startWallDrag, moveAgainstWalls, centreTargets, centreSnap, wallSegments };
+export { startWallDrag, startBody, moveAgainstWalls, centreTargets, centreSnap, wallSegments };

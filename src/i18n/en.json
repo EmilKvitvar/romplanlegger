@@ -59,7 +59,7 @@
 
   "view.dukke": "Dollhouse",
   "view.oven": "Top view",
-  "view.inne": "Inside the room",
+  "view.inne": "Walk",
   "view.sofa": "From the sofa",
   "view.mot": "Facing the sofa",
   "view.free": "Free view",
@@ -388,5 +388,9 @@
   "seat.pick": "Tap where you sit",
   "seat.auto": "Auto",
   "seat.set": "Seat set – the TV distance is measured from here",
-  "seat.autoSet": "Back to the nearest sofa seat"
+  "seat.autoSet": "Back to the nearest sofa seat",
+
+  "walk.click": "Click to look around with the mouse · WASD to walk · Shift to run",
+  "walk.locked": "Move the mouse to look · WASD to walk · Shift to run · Esc frees the mouse",
+  "walk.touch": "Drag to look around · use the arrows to walk"
 }

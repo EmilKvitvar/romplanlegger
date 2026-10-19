@@ -59,7 +59,7 @@
 
   "view.dukke": "Dukkehus",
   "view.oven": "Ovenfra",
-  "view.inne": "Inne i rommet",
+  "view.inne": "Gå rundt",
   "view.sofa": "Fra sofaen",
   "view.mot": "Mot sofaen",
   "view.free": "Fri vinkel",
@@ -388,5 +388,9 @@
   "seat.pick": "Trykk der du sitter",
   "seat.auto": "Auto",
   "seat.set": "Plassen er satt – TV-avstanden måles herfra",
-  "seat.autoSet": "Tilbake til nærmeste sofaplass"
+  "seat.autoSet": "Tilbake til nærmeste sofaplass",
+
+  "walk.click": "Klikk for å se rundt med musa · WASD for å gå · Shift for å løpe",
+  "walk.locked": "Flytt musa for å se · WASD for å gå · Shift for å løpe · Esc slipper musa",
+  "walk.touch": "Dra for å se rundt · bruk pilene for å gå"
 }

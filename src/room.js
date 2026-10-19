@@ -103,7 +103,10 @@ function buildGeometry(){
 let wallMode='kuttet',curBounds=null;
 function segX(ax,az,bx,bz,cx,cz,dx,dz){const d=(bx-ax)*(dz-cz)-(bz-az)*(dx-cx);if(Math.abs(d)<1e-9)return false;
   const t=((cx-ax)*(dz-cz)-(cz-az)*(dx-cx))/d,u=((cx-ax)*(bz-az)-(cz-az)*(bx-ax))/d;return t>0&&t<1&&u>=0&&u<=1;}
+// i gåmodus står alle veggene oppe (ellers ville veggen foran deg bli senket)
+let wallsUp=false;function setWallsUp(on){wallsUp=on;}
 function applyCutaway(){
+  if(wallsUp){wallViews.forEach(v=>{if(v.stub){v.full.visible=true;v.stub.visible=false;}});return;}
   const cx=camera.position.x,cz=-camera.position.z,tx=controls.target.x,tz=-controls.target.z;
   const dx=tx-cx,dz=tz-cz,len=Math.hypot(dx,dz)||1,px=-dz/len,pz=dx/len;
   const B=curBounds,outside=B&&(cx<B.x0-0.2||cx>B.x1+0.2||cz<B.z0-0.2||cz>B.z1+0.2);
@@ -119,4 +122,4 @@ document.querySelectorAll('#wallSeg button').forEach(b=>b.onclick=()=>{wallMode=
 function rebuild(){buildGeometry();changed();}
 function rebuildWallsOnly(){buildGeometry();}
 
-export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, largestFloor, rebuild, rebuildWallsOnly };
+export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, largestFloor, rebuild, rebuildWallsOnly };

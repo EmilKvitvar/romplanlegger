@@ -253,8 +253,9 @@ function cancelOneFinger(){
   if(wdrag){const m=wdrag.moved;wdrag=null;showSnap(null);toastEl.hidden=true;if(m){commit();refreshBuildSel();}}
 }
 function twoTouch(){const t=[...touches.values()];return {x:(t[0].x+t[1].x)/2,y:(t[0].y+t[1].y)/2,d:Math.hypot(t[0].x-t[1].x,t[0].y-t[1].y)};}
+const walkingNow=()=>document.getElementById('editor').classList.contains('fp'); // gåmodus (walkmode.js) styrer selv
 stage.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch'||e.target!==renderer.domElement)return;
+  if(e.pointerType!=='touch'||e.target!==renderer.domElement||walkingNow())return;
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(touches.size===2&&(draw||drag||rdrag||hdrag||wdrag||gesture===false)){cancelOneFinger();gesture=twoTouch();freeView();e.stopImmediatePropagation();e.preventDefault();}
   else if(touches.size>=2&&gesture){e.stopImmediatePropagation();e.preventDefault();}
@@ -271,6 +272,7 @@ const touchEnd=e=>{if(!touches.has(e.pointerId))return;touches.delete(e.pointerI
 window.addEventListener('pointerup',touchEnd,true);window.addEventListener('pointercancel',touchEnd,true);
 
 stage.addEventListener('pointerdown',e=>{
+  if(walkingNow())return;
   setNoMagnet(e.altKey);
   if(e.pointerType==='touch'&&touches.size>1)return; // andre finger: la kamerastyringen ta den
   if(e.button>0||e.target!==renderer.domElement)return;

@@ -246,6 +246,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .tag{display:none}
 .hint{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(42,33,29,.72);color:var(--chrome-ink);font-size:12px;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
 #stage.busy .hint{display:none}
+/* gåmodus: egen hjelpetekst, et lite sikte i midten når musa er låst, og vanlige verktøy skjules */
+.walkhint{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(42,33,29,.8);color:var(--chrome-ink);font-size:13px;padding:8px 14px;border-radius:999px;pointer-events:none;white-space:nowrap;z-index:3}
+.walkhint[hidden]{display:none}
+.crosshair{display:none;position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(42,33,29,.5);pointer-events:none;z-index:3}
+.editor.locked .crosshair{display:block}
+.editor.fp .hint,.editor.fp .bars,.editor.fp .buildbar,.editor.fp .zoom{display:none}
+.editor.fp #stage canvas{cursor:crosshair}
+@media (max-width:700px){.walkhint{bottom:124px;font-size:12px;white-space:normal;text-align:center;max-width:calc(100% - 32px)}}
 .toast{position:absolute;left:50%;top:142px;transform:translateX(-50%);background:var(--chrome);color:var(--chrome-ink);font-size:14px;font-weight:500;padding:9px 16px;border-radius:999px;pointer-events:none;max-width:80%;text-align:center;box-shadow:var(--shadow);z-index:6}
 .toast[hidden]{display:none}
 .pad{position:absolute;right:14px;top:142px;display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,38px);gap:4px;touch-action:none;user-select:none;-webkit-user-select:none;z-index:2}

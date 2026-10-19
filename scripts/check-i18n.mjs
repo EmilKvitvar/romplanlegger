@@ -33,6 +33,7 @@ const dyn = {
   'theme.': ['toLight', 'toDark'],
   'rc.': ['title'],
   'cat.': ['furniture'],
+  'walk.': ['click', 'locked', 'touch'],
 };
 for (const [p, ks] of Object.entries(dyn)) ks.forEach(k => used.add(p + k));
 // TYPES i catalog.js og CUSTOM i furniture.js: navnene hentes som type.<nøkkel> og custom.<nøkkel>

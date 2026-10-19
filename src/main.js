@@ -26,15 +26,17 @@ import { camera, controls, renderer, stageScene } from './scene.js';
 import { editorEl } from './session.js';
 import { migrateOld, projects, readProjects, setProjects, writeProjects } from './storage.js';
 import { renderHome } from './ui/home.js';
+import { walkFrame } from './walkmode.js';
 
 let lastT=performance.now(),walking=false;
 function loop(now){
   requestAnimationFrame(loop);
   if(editorEl.hidden||!P)return;
   const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
-  const w=walk(dt);if(w&&!walking)freeView();walking=w;
-  updateTween(now);
-  controls.update();
+  if(!walkFrame(dt)){ // i gåmodus styrer walkmode.js kameraet; ellers orbit-kameraet som før
+    const w=walk(dt);if(w&&!walking)freeView();walking=w;
+    updateTween(now);
+    controls.update();}
   applyCutaway();
   if(sel)contentBox(sel,selBox);else if(bsel)computeBuildBox();
   if(rotRing.visible)updateRing();
