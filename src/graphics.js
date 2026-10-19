@@ -1,3 +1,4 @@
+// Grafikk: «Pen» (standard) eller «Rask», og en egen bryter for skygger (av som standard, husket i settle-shadows-v1).
 // Grafikk: «Pen» (standard) eller «Rask». Pen gir miljølys med myke refleksjoner, mørkere skygge under møblene og
 // langs veggene (falsk «ambient occlusion»), struktur i gulv og stoff, skarpere skygger og full oppløsning.
 // Rask slår alt dette av og tegner med vanlig oppløsning, for eldre telefoner. Valget huskes i settle-gfx-v1.
@@ -13,6 +14,10 @@ const KEY = 'settle-gfx-v1';
 let mode = 'pretty';
 try { if (localStorage.getItem(KEY) === 'fast') mode = 'fast'; } catch (_) {}
 const pretty = () => mode === 'pretty';
+const SKEY = 'settle-shadows-v1';
+let shadows = false;
+try { shadows = localStorage.getItem(SKEY) === 'on'; } catch (_) {}
+const shadowBtn = document.getElementById('shadowBtn');
 
 const hemi = stageScene.children.find(o => o.isHemisphereLight), HEMI = hemi ? hemi.intensity : 0.6, SUN = sun.intensity, EXPO = renderer.toneMappingExposure;
 let env = null;
@@ -121,20 +126,23 @@ function apply() {
   const size = p ? 4096 : 1024;
   if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   renderer.setPixelRatio(p ? Math.min(window.devicePixelRatio || 1, 2) : 1); resize();
-  aoGroup.visible = p;
+  // skygger: solskygger og de myke flekkene under møbler og langs veggene
+  sun.castShadow = shadows; aoGroup.visible = shadows;
+  if (shadowBtn) shadowBtn.setAttribute('aria-pressed', shadows ? 'true' : 'false');
   dressMaterials();
   document.querySelectorAll('#gfxSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === mode ? 'true' : 'false'));
 }
 function setMode(m) { mode = m; try { localStorage.setItem(KEY, m); } catch (_) {} apply(); }
 document.querySelectorAll('#gfxSeg button').forEach(b => { b.onclick = () => setMode(b.dataset.g); });
+if (shadowBtn) shadowBtn.onclick = () => { shadows = !shadows; try { localStorage.setItem(SKEY, shadows ? 'on' : 'off'); } catch (_) {} apply(); };
 
 // én gang per bilde: skyggene følger møblene; størrelser, vegger og nye materialer sjekkes et par ganger i sekundet
 let t = 0;
 function gfxFrame(dt) {
-  if (!pretty() || !P) return;
+  if (!P) return;
   t += dt; const slow = t > 0.4; if (slow) t = 0;
-  syncBlobs(slow);
-  if (slow) { syncEdges(); dressMaterials(); }
+  if (shadows) syncBlobs(slow);
+  if (slow) { if (shadows) syncEdges(); dressMaterials(); }
 }
 apply();
 

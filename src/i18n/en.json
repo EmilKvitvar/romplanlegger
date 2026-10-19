@@ -396,5 +396,7 @@
   "gfx.label": "Graphics",
   "gfx.title": "Pretty adds soft reflections, shading and texture; Fast is lighter for older phones",
   "gfx.fast": "Fast",
-  "gfx.pretty": "Pretty"
+  "gfx.pretty": "Pretty",
+  "gfx.shadows": "Shadows",
+  "gfx.shadowsTitle": "Sun shadows and soft shading under furniture"
 }

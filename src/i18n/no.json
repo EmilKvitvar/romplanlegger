@@ -396,5 +396,7 @@
   "gfx.label": "Grafikk",
   "gfx.title": "Pen gir myke refleksjoner, skygger og struktur; Rask er lettere for eldre telefoner",
   "gfx.fast": "Rask",
-  "gfx.pretty": "Pen"
+  "gfx.pretty": "Pen",
+  "gfx.shadows": "Skygger",
+  "gfx.shadowsTitle": "Solskygger og myk skygge under møblene"
 }

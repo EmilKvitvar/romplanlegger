@@ -69,6 +69,28 @@ function startBody(x, z, r, extra = []) {
   return { fp, obs: obstacles().concat(extra).filter(o => !overlaps(rr, o)) };
 }
 
+// etter en rotasjon: skyv møbelet ut av veggene det nå stikker inn i (korteste vei ut).
+// Vegger det allerede stod inne i før rotasjonen (rBefore), regnes ikke med, akkurat som når du drar.
+function pushOutAfterRotate(g, rBefore) {
+  const r1 = g.rotation.y; g.rotation.y = rBefore; const fp0 = footprint(g); g.rotation.y = r1; g.updateMatrixWorld(true);
+  const x = g.position.x, z = g.position.z, obs = obstacles().filter(o => !overlaps(rectAt(fp0, x, z), o)), fp = footprint(g);
+  let px = x, pz = z;
+  for (let it = 0; it < 6; it++) {
+    const r = rectAt(fp, px, pz), o = obs.find(o => overlaps(r, o));
+    if (!o) break;
+    if (o.obb) { // skrå vegg: ut langs veggens normal
+      const vx = -o.uz, vz = o.ux, cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, hx = (r.x1 - r.x0) / 2, hz = (r.z1 - r.z0) / 2;
+      const d = (cx - o.cx) * vx + (cz - o.cz) * vz, need = hx * Math.abs(vx) + hz * Math.abs(vz) + o.hw - Math.abs(d) + EPS;
+      const sg = d >= 0 ? 1 : -1; px += vx * sg * need; pz += vz * sg * need;
+    } else {
+      const c = [[o.x0 - r.x1, 0], [o.x1 - r.x0, 0], [0, o.z0 - r.z1], [0, o.z1 - r.z0]];
+      const [dx, dz] = c.sort((a, b) => Math.abs(a[0] + a[1]) - Math.abs(b[0] + b[1]))[0];
+      px += dx; pz += dz;
+    }
+  }
+  return [px, pz];
+}
+
 // ny posisjon for et møbel som dras fra (cx, cz) mot (tx, tz): først langs x, så langs z, så det glir langs veggene
 function moveAgainstWalls(st, cx, cz, tx, tz, magnet) {
   const { fp, obs } = st, prev = rectAt(fp, cx, cz);
@@ -167,4 +189,4 @@ function centreSnap(ct, x, z) {
   return w.ax ? { x, z: mid, hit: true, ax: 1 } : { x: mid, z, hit: true, ax: 0 };
 }
 
-export { startWallDrag, startBody, moveAgainstWalls, centreTargets, centreSnap, wallSegments };
+export { startWallDrag, startBody, pushOutAfterRotate, moveAgainstWalls, centreTargets, centreSnap, wallSegments };

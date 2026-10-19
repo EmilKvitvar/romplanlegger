@@ -17,7 +17,7 @@ import { toast, toastEl } from './toast.js';
 import { codeBox } from './ui/share.js';
 import { colorRow, makeSwatches } from './ui/swatches.js';
 import { H, clamp, esc, fmtCm, isTyping, nid, same, wallLen } from './util.js';
-import { centreSnap, centreTargets, moveAgainstWalls, startWallDrag } from './collide.js';
+import { centreSnap, centreTargets, moveAgainstWalls, pushOutAfterRotate, startWallDrag } from './collide.js';
 import { alignPreview, clearAlignPreview, itemMeasure, touchingWall } from './align.js';
 import { addWall, findFloor, findOpen, findWall, floorEdgesNear, moveEndpoint, movePoints, movePointsOnly, resizeFloor, resizeWall, shiftFloorEdges, wallItemsNear } from './wallops.js';
 
@@ -100,7 +100,12 @@ lockBtn.onclick=toggleLock;
 const rotL=document.getElementById('rotL'),angIn=document.getElementById('angIn');
 const TAU=Math.PI*2,normA=a=>((a%TAU)+TAU)%TAU,degOf=g=>Math.round(normA(g.rotation.y)*180/Math.PI*10)/10%360;
 function updateAngle(){if(document.activeElement!==angIn)angIn.value=sel?String(degOf(sel)).replace(/\.0$/,''):'';}
-function setAngle(rad,save){if(!sel||sel.userData.locked)return;sel.rotation.y=normA(rad);updateAngle();changed();if(save)commit();}
+// roter; stikker møbelet da inn i en vegg (f.eks. i et hjørne), skyves det ut. Under drag med ringen regnes det fra der draget startet,
+// så møbelet går tilbake når du roterer tilbake
+function setAngle(rad,save){if(!sel||sel.userData.locked)return;
+  const r0=rdrag?rdrag.r0:sel.rotation.y;if(rdrag)sel.position.set(rdrag.x0,sel.position.y,rdrag.z0);
+  sel.rotation.y=normA(rad);const [x,z]=pushOutAfterRotate(sel,r0);sel.position.x=x;sel.position.z=z;
+  updateAngle();changed();if(save)commit();}
 function rotateSel(dir=1){if(!sel||sel.userData.locked)return;
   // fra en skjev vinkel går 90°-knappene til nærmeste rette vinkel i den retningen
   const q=Math.PI/2,cur=normA(sel.rotation.y),k=cur/q,nk=dir>0?Math.floor(k+1e-6)+1:Math.ceil(k-1e-6)-1;setAngle(nk*q,true);}
@@ -248,7 +253,7 @@ function cancelOneFinger(){
   tapSel=null;
   if(draw){draw=null;clearPreview();showSnap(null);}
   if(drag){drag.obj.position.copy(drag.pos0);drag=null;changed();}
-  if(rdrag&&sel){sel.rotation.y=rdrag.r0;rdrag=null;ringHot(false);updateAngle();changed();toastEl.hidden=true;}
+  if(rdrag&&sel){sel.rotation.y=rdrag.r0;sel.position.x=rdrag.x0;sel.position.z=rdrag.z0;rdrag=null;ringHot(false);updateAngle();changed();toastEl.hidden=true;}
   if(hdrag){const m=hdrag.moved;hdrag=null;showSnap(null);if(m)commit();}
   if(wdrag){const m=wdrag.moved;wdrag=null;showSnap(null);toastEl.hidden=true;if(m){commit();refreshBuildSel();}}
 }
@@ -290,7 +295,7 @@ stage.addEventListener('pointerdown',e=>{
   if(!moveMode&&!(buildMode&&tool==='select'))return;
   const hit=pick(e);if(!hit){if(buildMode&&bsel){selectBuild(null);}return;}
   if(hit.rot){e.stopPropagation();e.preventDefault();stopTween();const p=floorPoint(e);if(!p||!sel)return;
-    rdrag={id:e.pointerId,r0:sel.rotation.y,a0:Math.atan2(p[1]-sel.position.z,p[0]-sel.position.x),moved:false};ringHot(true);try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}renderer.domElement.style.cursor='grabbing';return;}
+    rdrag={id:e.pointerId,r0:sel.rotation.y,x0:sel.position.x,z0:sel.position.z,a0:Math.atan2(p[1]-sel.position.z,p[0]-sel.position.x),moved:false};ringHot(true);try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}renderer.domElement.style.cursor='grabbing';return;}
   if(hit.handle){e.stopPropagation();e.preventDefault();const w=findWall(bsel.wall);hdrag={from:w[hit.handle].slice(),cur:w[hit.handle].slice(),id:e.pointerId,moved:false};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}return;}
   if(hit.open){e.stopPropagation();e.preventDefault();selectBuild({open:hit.open,wall:hit.wall});return;}
   if(hit.wall){e.stopPropagation();e.preventDefault();selectBuild({wall:hit.wall});const w=findWall(hit.wall),p=floorPoint(e);
