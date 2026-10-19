@@ -109,4 +109,27 @@ function moveAgainstWalls(st, cx, cz, tx, tz, magnet) {
   return [nx, nz];
 }
 
-export { startWallDrag, moveAgainstWalls };
+/* ---------- midtmagnet: midten av møbelet smetter til midten av en vegg, et rom eller et annet møbel ---------- */
+const CENTRE = 0.06; // nærmere enn 6 cm
+// others: midtpunktene [x, z] til de andre møblene
+function centreTargets(others) {
+  const xs = [], zs = [];
+  P.walls.forEach(w => {
+    if (w.kind) return;
+    const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1];
+    // midten av en vegg teller bare når møbelet er i nærheten av den (innen 2,2 m)
+    if (Math.abs(dz) < 1e-6 && Math.abs(dx) > 0.3) xs.push({ v: (w.a[0] + w.b[0]) / 2, near: (x, z) => Math.abs(z - w.a[1]) < 2.2 });
+    else if (Math.abs(dx) < 1e-6 && Math.abs(dz) > 0.3) zs.push({ v: (w.a[1] + w.b[1]) / 2, near: x => Math.abs(x - w.a[0]) < 2.2 });
+  });
+  P.floors.forEach(f => { xs.push({ v: (f.x0 + f.x1) / 2 }); zs.push({ v: (f.z0 + f.z1) / 2 }); });
+  others.forEach(([x, z]) => { xs.push({ v: x }); zs.push({ v: z }); });
+  return { xs, zs };
+}
+function centreSnap(ct, x, z) {
+  let bx = CENTRE, sx = null, bz = CENTRE, sz = null;
+  ct.xs.forEach(c => { if (c.near && !c.near(x, z)) return; const d = Math.abs(c.v - x); if (d < bx) { bx = d; sx = c.v; } });
+  ct.zs.forEach(c => { if (c.near && !c.near(x, z)) return; const d = Math.abs(c.v - z); if (d < bz) { bz = d; sz = c.v; } });
+  return { x: sx ?? x, z: sz ?? z, gx: sx, gz: sz };
+}
+
+export { startWallDrag, moveAgainstWalls, centreTargets, centreSnap };

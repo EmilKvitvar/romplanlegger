@@ -56,6 +56,17 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function stopTween(){tween=null;}
 function updateTween(now){
   if(tween){const t=Math.min(1,(now-tween.start)/tween.dur),e=ease(t);
-    camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);if(t>=1)tween=null;}}
+    camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);if(t>=1)tween=null;}
+  syncTopDrag();}
+// ser kameraet (nesten) rett ned, flytter dra bildet som et kart, og høyreklikk-dra snur det.
+// Ellers: dra snur, og høyre knapp følger modusen (rightNormal settes i editor.js).
+// Endres bare mellom drag, så et pågående drag ikke bytter oppførsel.
+controls.rightNormal=THREE.MOUSE.PAN;
+function syncTopDrag(){
+  const top=controls.getPolarAngle()<0.3;
+  controls.mouseButtons.LEFT=top?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;
+  controls.mouseButtons.RIGHT=top?THREE.MOUSE.ROTATE:controls.rightNormal;
+  controls.touches.ONE=top?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;
+}
 
 export { views, chipsEl, tagEl, tween, goTo, dimHidden, freeView, held, KEYMAP, UPV, _fw, _st, walk, ease, stopTween, updateTween };

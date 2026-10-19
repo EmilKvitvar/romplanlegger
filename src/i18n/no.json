@@ -368,5 +368,13 @@
   "rail.build": "Bygg",
   "rail.furniture": "Møbler",
   "rail.measure": "Mål",
-  "rail.colours": "Farger"
+  "rail.colours": "Farger",
+
+  "align.btn": "Sentrer",
+  "align.title": "Sentrer på en vegg eller et annet møbel",
+  "align.pick": "Trykk på en vegg eller et møbel å sentrere på",
+  "align.wall": "Midt på veggen · {gap} på hver side",
+  "align.item": "Midt på {name}",
+  "align.apply": "Bruk",
+  "align.cancel": "Avbryt"
 }

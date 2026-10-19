@@ -273,6 +273,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .selcard .ghost{background:transparent;border:1px solid var(--chrome-3)}
 .selcard .ico{width:38px;height:38px;padding:0;font-size:18px}
 .selcard .ang{display:flex;align-items:center;gap:6px;color:var(--chrome-muted)}
+.movebar button.align{display:inline-flex;align-items:center;gap:6px}
+.alignbar{display:flex;align-items:center;gap:8px;background:var(--chrome);color:var(--chrome-ink);padding:8px 8px 8px 18px;border-radius:999px;font-size:14px;box-shadow:var(--shadow);max-width:100%}
+.alignbar[hidden]{display:none}
+.alignbar #alignText{flex:1;min-width:0}
+.alignbar button{border:0;border-radius:999px;cursor:pointer;font:600 14px var(--f-body)}
+.alignbar .x{width:34px;height:34px;background:transparent;color:var(--chrome-ink);font-size:20px}
+.alignbar .x:hover{background:var(--chrome-2)}
+.alignbar .go{background:var(--hot);color:var(--hot-ink);padding:9px 18px}
+.alignbar .go[hidden]{display:none}
+#stage.aligning canvas{cursor:crosshair}
 .movebar .swatches button.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chrome),0 0 0 4px var(--hot)}
 .codebox{position:fixed;inset:0;background:rgba(59,47,42,.5);display:grid;place-items:center;padding:16px;z-index:50}
 .codebox[hidden]{display:none}

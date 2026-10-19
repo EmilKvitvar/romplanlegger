@@ -368,5 +368,13 @@
   "rail.build": "Build",
   "rail.furniture": "Furniture",
   "rail.measure": "Measure",
-  "rail.colours": "Colours"
+  "rail.colours": "Colours",
+
+  "align.btn": "Align",
+  "align.title": "Centre on a wall or another piece of furniture",
+  "align.pick": "Tap a wall or a piece of furniture to centre on",
+  "align.wall": "Centred on the wall · {gap} on each side",
+  "align.item": "Centred on {name}",
+  "align.apply": "Apply",
+  "align.cancel": "Cancel"
 }

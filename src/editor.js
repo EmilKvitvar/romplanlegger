@@ -17,7 +17,8 @@ import { toast, toastEl } from './toast.js';
 import { codeBox } from './ui/share.js';
 import { colorRow, makeSwatches } from './ui/swatches.js';
 import { H, clamp, esc, fmtCm, isTyping, nid, same, wallLen } from './util.js';
-import { moveAgainstWalls, startWallDrag } from './collide.js';
+import { centreSnap, centreTargets, moveAgainstWalls, startWallDrag } from './collide.js';
+import { alignPreview, clearAlignPreview } from './align.js';
 import { addWall, findFloor, findOpen, findWall, floorEdgesNear, moveEndpoint, movePoints, movePointsOnly, resizeFloor, resizeWall, shiftFloorEdges, wallItemsNear } from './wallops.js';
 
 /* ================= valg, flytting og bygging ================= */
@@ -54,7 +55,21 @@ function setOpt(k,v){if(!sel||sel.userData.locked||!itemColors(sel.userData.type
 const markSel=makeSwatches(selSwatchesEl,COLORS,k=>{setOpt('c',k);markSel(k);});
 const markSelLeg=makeSwatches(selLegsEl,LEGS,k=>{setOpt('l',k);markSelLeg(k);},'leg');
 flipBtn.onclick=()=>{if(!sel||sel.userData.locked)return;const m=sel.userData.mir;m.scale.z*=-1;sel.userData.opts=Object.assign({},sel.userData.opts,{f:m.scale.z<0});changed();commit();};
-function select(o){sel=o;if(o)selectBuild(null,true);const lk=!!(o&&o.userData.locked);
+/* --- «Align»: trykk på knappen, så på en vegg eller et møbel; møbelet sentreres og du ser målene før du trykker «Apply» --- */
+const alignBtn=document.getElementById('alignBtn'),alignBar=document.getElementById('alignBar'),alignText=document.getElementById('alignText'),alignApply=document.getElementById('alignApply');
+let align=null; // {obj, x0, z0, moved}
+function showAlignBar(text,canApply){alignText.textContent=text;alignApply.hidden=!canApply;alignBar.hidden=false;}
+function endAlign(apply){if(!align)return;const a=align;align=null;clearAlignPreview();alignBar.hidden=true;stage.classList.remove('aligning');
+  if(a.moved){if(apply)commit();else{a.obj.position.x=a.x0;a.obj.position.z=a.z0;changed();}}updateRing();}
+function startAlign(){if(!sel||sel.userData.locked)return;endAlign(false);align={obj:sel,x0:sel.position.x,z0:sel.position.z,moved:false};stage.classList.add('aligning');showAlignBar(tr('align.pick'),false);}
+// et nytt mål regnes alltid fra der møbelet stod da du trykket «Align»
+function alignTo(target){const g=align.obj;g.position.x=align.x0;g.position.z=align.z0;
+  const r=alignPreview(g,target),[x,z]=moveAgainstWalls(startWallDrag(g),g.position.x,g.position.z,r.x,r.z,false);
+  g.position.x=x;g.position.z=z;align.moved=true;changed();updateRing();
+  showAlignBar(target.wall?tr('align.wall',{gap:r.gap>0.02?Math.round(r.gap*100)+' cm':'–'}):tr('align.item',{name:target.item.userData.name}),true);}
+alignBtn.onclick=startAlign;alignApply.onclick=()=>endAlign(true);document.getElementById('alignCancel').onclick=()=>endAlign(false);
+function select(o){if(align&&o!==align.obj)endAlign(false);sel=o;if(o)selectBuild(null,true);const lk=!!(o&&o.userData.locked);
+  alignBtn.disabled=!o||lk;
   selName.textContent=o?o.userData.name+(lk?' · '+tr('sel.locked'):''):tr('sel.none');rotBtn.disabled=rotL.disabled=angIn.disabled=delBtn.disabled=!o||lk;updateAngle();setupRing();
   lockBtn.disabled=!o;lockBtn.textContent=lk?tr('sel.unlock'):tr('sel.lock');lockBtn.setAttribute('aria-pressed',lk?'true':'false');
   const T=o&&TYPES[o.userData.type],col=!!o&&itemColors(o.userData.type,o.userData.opts)&&!lk;selSwatchesEl.hidden=selLegsEl.hidden=!col;flipBtn.hidden=!(T&&T.vh)||lk;
@@ -189,7 +204,7 @@ function placeOpening(hit){
 function refreshModeUI(){
   stage.classList.toggle('busy',moveMode||buildMode);stage.classList.toggle('drawing',buildMode&&tool!=='select');
   hintEl.textContent=tr(buildMode?(tool==='select'?'hint.buildSelect':'hint.buildDraw'):moveMode?'hint.move':'hint.view');
-  controls.mouseButtons.RIGHT=buildMode?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
+  controls.rightNormal=buildMode?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN; // brukes av camera.js (toppvisning bytter om)
   if(!moveMode&&!buildMode)renderer.domElement.style.cursor='';
   document.dispatchEvent(new Event('settle:mode')); // verktøykanten viser hvilken modus som er på
 }
@@ -235,6 +250,12 @@ stage.addEventListener('pointerdown',e=>{
   setNoMagnet(e.altKey);
   if(e.pointerType==='touch'&&touches.size>1)return; // andre finger: la kamerastyringen ta den
   if(e.button>0||e.target!==renderer.domElement)return;
+  if(align){setNdc(e); // velg vegg eller møbel å sentrere mot; trykk utenfor snur bare kameraet
+    const hit=ray.intersectObjects([...pickWalls,...items],true).find(h=>!h.object.isSprite&&visibleChain(h.object));
+    if(hit){let o=hit.object;while(o&&!o.userData.movable&&!o.userData.wallId)o=o.parent;
+      const w=o&&o.userData.wallId&&findWall(o.userData.wallId);
+      if(w||(o&&o.userData.movable&&o!==align.obj)){e.stopPropagation();e.preventDefault();alignTo(w?{wall:w}:{item:o});}}
+    return;}
   if(buildMode&&(tool==='wall'||tool==='room'||tool==='floor')){const p=floorPoint(e);if(!p)return;e.stopPropagation();e.preventDefault();stopTween();startDraw(p);updateDraw(p);try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}draw.id=e.pointerId;return;}
   if(buildMode&&OPEN_TYPES[tool]){setNdc(e);const hits=ray.intersectObjects(pickWalls,false).filter(h=>visibleChain(h.object));if(hits.length){e.stopPropagation();e.preventDefault();placeOpening({wall:hits[0].object.userData.wallId,point:hits[0].point});}return;}
   if(!moveMode&&!(buildMode&&tool==='select'))return;
@@ -254,7 +275,7 @@ stage.addEventListener('pointerdown',e=>{
   if(hit.obj.userData.locked){select(hit.obj);return;}
   e.stopPropagation();e.preventDefault();stopTween();select(hit.obj);
   dragPlane.constant=-hit.point.y;const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
-  drag={obj:hit.obj,start:p,pos0:hit.obj.position.clone(),id:e.pointerId,moved:false,walls:startWallDrag(hit.obj)};
+  drag={obj:hit.obj,start:p,pos0:hit.obj.position.clone(),id:e.pointerId,moved:false,walls:startWallDrag(hit.obj),centres:centreTargets(items.filter(i=>i!==hit.obj).map(i=>[i.position.x,i.position.z]))};
   try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
   renderer.domElement.style.cursor='grabbing';
 },true);
@@ -284,8 +305,13 @@ window.addEventListener('pointermove',e=>{
     moveEndpoint(hdrag.cur,s.p);hdrag.cur=s.p.slice();hdrag.moved=true;rebuild();return;}
   if(drag&&e.pointerId===drag.id){setNdc(e);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
     // vegger stopper møbelet, og nær en vegg legger det seg inntil (Alt slår av magneten)
-    const o=drag.obj,[x,z]=moveAgainstWalls(drag.walls,o.position.x,o.position.z,snapF(drag.pos0.x+(p.x-drag.start.x)),snapF(drag.pos0.z-(p.z-drag.start.z)),!noMagnet);
-    o.position.x=x;o.position.z=z;drag.moved=true;changed();return;}
+    // midten smetter til midten av en vegg, et rom eller et annet møbel (hjelpelinje viser det)
+    const o=drag.obj;let tx=snapF(drag.pos0.x+(p.x-drag.start.x)),tz=snapF(drag.pos0.z-(p.z-drag.start.z)),cs=null;
+    if(!noMagnet){cs=centreSnap(drag.centres,tx,tz);tx=cs.x;tz=cs.z;}
+    const [x,z]=moveAgainstWalls(drag.walls,o.position.x,o.position.z,tx,tz,!noMagnet);
+    o.position.x=x;o.position.z=z;drag.moved=true;changed();
+    const gs=[];if(cs&&cs.gx!=null&&Math.abs(x-cs.gx)<1e-4)gs.push(['x',x]);if(cs&&cs.gz!=null&&Math.abs(z-cs.gz)<1e-4)gs.push(['z',z]);
+    showSnap(gs.length?{p:[x,z],snapped:true,guides:gs}:null,false);return;}
   if((moveMode||buildMode&&tool==='select')&&e.target===renderer.domElement&&e.pointerType==='mouse'&&!e.buttons){const h=pick(e);
     renderer.domElement.style.cursor=h?(h.rot||h.handle?'grab':h.obj?(h.obj.userData.locked||(sel&&h.obj!==sel)?'pointer':'move'):(h.wall&&!h.open)?'move':'pointer'):'';}
 });
@@ -295,7 +321,7 @@ const endPointer=e=>{
   if(draw&&e.pointerId===draw.id){finishDraw();return;}
   if(wdrag&&e.pointerId===wdrag.pid){const m=wdrag.moved;wdrag=null;showSnap(null);toastEl.hidden=true;if(m){commit();refreshBuildSel();}return;}
   if(hdrag&&e.pointerId===hdrag.id){const m=hdrag.moved;hdrag=null;showSnap(null);if(m)commit();return;}
-  if(drag&&e.pointerId===drag.id){if(drag.moved)commit();drag=null;renderer.domElement.style.cursor='move';}
+  if(drag&&e.pointerId===drag.id){if(drag.moved)commit();drag=null;showSnap(null);renderer.domElement.style.cursor='move';}
 };
 window.addEventListener('pointerup',endPointer);window.addEventListener('pointercancel',endPointer);
 
@@ -307,7 +333,7 @@ window.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!textField&&(e.code==='KeyZ'||e.code==='KeyY')){e.preventDefault();if(e.code==='KeyY'||e.shiftKey)redo();else undo();if(isTyping(e.target))e.target.blur();return;}
   if(isTyping(e.target))return;
   if(e.code==='Space'&&(sel||moveMode)){e.preventDefault();const a=document.activeElement;if(a&&a!==document.body)a.blur();if(sel)rotateSel(e.shiftKey?-1:1);else toast(tr('toast.selectFirst'));return;}
-  if(e.key==='Escape'){if(draw){draw=null;clearPreview();}else if(bsel)selectBuild(null);else select(null);return;}
+  if(e.key==='Escape'){if(align)endAlign(false);else if(draw){draw=null;clearPreview();}else if(bsel)selectBuild(null);else select(null);return;}
   if(e.key==='Delete'||e.key==='Backspace'){
     if(sel&&moveMode){e.preventDefault();deleteSel();return;}
     if(bsel&&buildMode){e.preventDefault();const b=document.getElementById('bpDel');if(b)b.click();return;}}
