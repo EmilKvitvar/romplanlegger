@@ -1,5 +1,6 @@
 import './style.css';
 import { applyBrand } from './brand.js';
+import { registerSW } from 'virtual:pwa-register';
 import './util.js';
 import './materials.js';
 import './furniture.js';
@@ -39,6 +40,7 @@ function loop(now){
   renderer.render(stageScene,camera);
 }
 applyBrand();
+registerSW({ immediate: true }); // service worker: installerbar app som virker uten nett
 setProjects(readProjects());
 if(!projects){setProjects([migrateOld()]);writeProjects();}
 renderHome();
