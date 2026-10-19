@@ -28,7 +28,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,json}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Google-fontene lagres første gang, så skriften er der også uten nett
         runtimeCaching: [

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Settle</title>
 <meta name="theme-color" content="#EFE6D6">
+<script>try{var t=localStorage.getItem('settle-theme-v1');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta name="description" content="Plan the room. Then settle in. Draw your room, add furniture with real measurements and walk around in 3D.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/logo.svg" sizes="any" type="image/svg+xml">
@@ -17,115 +18,111 @@
 </head>
 <body>
 <!-- ===== forside ===== -->
-<div class="wrap" id="home">
-  <header class="home-head">
-    <div class="top"><div class="brand"><span data-brand="logo"></span><span data-brand="wordmark"></span></div><select class="lang" data-i18n-attr="aria-label:lang.label"></select></div>
-    <h1 data-brand="tagline"></h1>
-    <p data-i18n="home.intro"></p>
+<div class="wrap home" id="home">
+  <header class="site-head">
+    <div class="brand"><span data-brand="logo"></span><span data-brand="wordmark"></span></div>
+    <div class="head-acts"><button type="button" class="icon-btn theme-btn"></button><select class="lang" data-i18n-attr="aria-label:lang.label"></select></div>
   </header>
-  <div class="home-grid">
-    <div style="display:grid;gap:16px;min-width:0">
-      <section id="contSec" hidden>
-        <button class="cont-card" id="contBtn"><b id="contName"></b><small id="contMeta"></small><span class="go" data-i18n="home.continue"></span></button>
-      </section>
-      <section class="card" aria-labelledby="newTitle">
-        <h2 id="newTitle" data-i18n="home.newTitle"></h2>
-        <label class="field"><span data-i18n="home.name"></span><input id="newName" type="text" maxlength="40" data-i18n-attr="placeholder:home.namePlaceholder"></label>
-        <div class="new-opts">
-          <button class="opt" id="newTemplate" type="button"><b data-i18n="home.template"></b><small data-i18n="home.templateNote"></small></button>
-          <button class="opt" id="newBlank" type="button"><b data-i18n="home.blank"></b><small data-i18n="home.blankNote"></small></button>
-        </div>
-      </section>
+
+  <section class="hero">
+    <div class="hero-text">
+      <h1 data-brand="tagline"></h1>
+      <p class="lead"><span data-i18n="home.lead1"></span> <span data-i18n="home.lead2"></span></p>
+      <div class="hero-acts">
+        <button type="button" class="btn-cta" id="newBlank"><span data-i18n="home.cta"></span> <span aria-hidden="true">→</span></button>
+        <button type="button" class="link" id="newSample" data-i18n="home.trySample"></button>
+      </div>
+      <p class="fine" data-i18n="home.fine"></p>
     </div>
-    <div style="display:grid;gap:16px;min-width:0">
-      <section class="card" aria-labelledby="listTitle">
-        <h2 id="listTitle" data-i18n="home.allTitle"></h2>
-        <div id="projList"></div>
-      </section>
-      <section class="card" aria-labelledby="impTitle">
-        <h2 id="impTitle" data-i18n="home.importTitle"></h2>
-        <label class="field"><span data-i18n="home.pasteCode"></span><textarea id="importCode" rows="3" spellcheck="false"></textarea></label>
-        <span class="err" id="importErr"></span>
-        <div><button class="btn primary" id="importBtn" type="button" data-i18n="home.importBtn"></button></div>
-      </section>
+    <figure class="hero-art">
+      <img src="/hero.webp" width="1510" height="1296" data-i18n-attr="alt:home.heroAlt" fetchpriority="high">
+      <button type="button" class="chip-dark" id="heroSofa"><span data-i18n="home.viewSofa"></span> <span aria-hidden="true">↗</span></button>
+    </figure>
+  </section>
+
+  <section class="rooms" aria-labelledby="roomsTitle">
+    <div class="rooms-head">
+      <h2 id="roomsTitle" data-i18n="home.rooms"></h2>
+      <button type="button" class="link" id="openShared"><span data-i18n="home.openShared"></span> <span aria-hidden="true">↗</span></button>
     </div>
-  </div>
+    <div class="room-grid" id="projList"></div>
+  </section>
 </div>
 
-<!-- ===== editor ===== -->
-<div class="wrap" id="editor" hidden>
-  <div class="ed-head">
-    <div class="t"><div class="brand"><span data-brand="logo"></span><span data-brand="wordmark"></span></div><h1 id="projTitle"></h1></div>
-    <div class="acts">
-      <button class="btn" id="undoBtn" type="button" disabled title="Ctrl+Z" data-i18n="ed.undo"></button>
-      <button class="btn" id="shareBtn" type="button" data-i18n="ed.share"></button>
-      <button class="btn" id="homeBtn" type="button" data-i18n="ed.home"></button>
+<!-- ===== editor (fullskjerm: 3D-vinduet fyller alt, verktøyene flyter oppå) ===== -->
+<div class="editor" id="editor" hidden>
+  <div id="stage">
+    <div class="tag" id="viewTag"></div>
+    <div class="toast" id="toast" hidden></div>
+    <div class="buildbar" id="buildBar" role="toolbar" data-i18n-attr="aria-label:tool.bar" hidden>
+      <button data-tool="select" aria-pressed="true" data-i18n="tool.select"></button><span class="sep"></span>
+      <button data-tool="wall" aria-pressed="false" data-i18n="tool.wall"></button><button data-tool="room" aria-pressed="false" data-i18n="tool.room"></button><button data-tool="floor" aria-pressed="false" data-i18n="tool.floor"></button><span class="sep"></span>
+      <button data-tool="door" aria-pressed="false" data-i18n="open.door"></button><button data-tool="open" aria-pressed="false" data-i18n="open.open"></button><button data-tool="window" aria-pressed="false" data-i18n="open.window"></button><button data-tool="bigwin" aria-pressed="false" data-i18n="open.bigwin"></button><button data-tool="glassdoor" aria-pressed="false" data-i18n="open.glassdoor"></button>
+    </div>
+    <div class="pad" role="group" data-i18n-attr="aria-label:pad.label"><button type="button" data-dir="tl" data-i18n-attr="aria-label:pad.tl;title:pad.tlKey" style="grid-area:1/1">↺</button><button type="button" data-dir="fwd" data-i18n-attr="aria-label:pad.fwd;title:pad.fwdKey" style="grid-area:1/2">↑</button><button type="button" data-dir="tr" data-i18n-attr="aria-label:pad.tr;title:pad.trKey" style="grid-area:1/3">↻</button><button type="button" data-dir="sl" data-i18n-attr="aria-label:pad.sl;title:pad.slKey" style="grid-area:2/1">←</button><button type="button" data-dir="back" data-i18n-attr="aria-label:pad.back;title:pad.backKey" style="grid-area:2/2">↓</button><button type="button" data-dir="sr" data-i18n-attr="aria-label:pad.sr;title:pad.srKey" style="grid-area:2/3">→</button></div>
+    <div class="hint" id="hint"></div>
+    <div class="bars">
+      <div class="movebar" id="buildPanel" hidden></div>
+      <div class="movebar selcard" id="moveBar" hidden>
+        <div class="row head"><b id="selName"></b><button id="flipBtn" class="ghost" hidden data-i18n="sel.flip"></button></div>
+        <div class="row"><span class="swatches" id="selSwatches" hidden></span><span class="swatches" id="selLegs" hidden></span></div>
+        <div class="row tools">
+          <button id="rotL" class="ico" disabled data-i18n-attr="title:sel.rotLKey;aria-label:sel.rotL">↺</button><button id="rotBtn" class="ico" disabled data-i18n-attr="title:sel.rotRKey;aria-label:sel.rotR">↻</button>
+          <label class="ang"><span class="muted" data-i18n="sel.angle"></span><input id="angIn" type="number" inputmode="numeric" step="1" disabled data-i18n-attr="aria-label:sel.angleDeg">°</label>
+          <span class="grow"></span>
+          <button id="lockBtn" class="lock" disabled aria-pressed="false" data-i18n="sel.lock"></button><button id="delBtn" class="danger" disabled data-i18n="sel.delete"></button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="controls">
-    <button type="button" class="fold" id="viewBtn" aria-expanded="true" aria-controls="viewOpts" data-i18n="view.show"></button>
-    <div class="viewopts" id="viewOpts">
-    <div class="group">
-      <span class="label" data-i18n="ed.camera"></span>
-      <div class="chips" id="camChips"></div>
+  <header class="ed-top">
+    <div class="brand"><span data-brand="logo"></span><span data-brand="wordmark"></span></div>
+    <span class="vsep"></span>
+    <button type="button" class="proj-name" id="projName" data-i18n-attr="title:ed.rename"><h1 id="projTitle"></h1><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <span class="saved" data-i18n="ed.saved"></span>
+    <span class="grow"></span>
+    <button class="icon-btn" id="undoBtn" type="button" disabled data-i18n-attr="title:ed.undoKey;aria-label:ed.undo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button class="icon-btn" id="redoBtn" type="button" disabled data-i18n-attr="title:ed.redoKey;aria-label:ed.redo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <button class="pill accent" id="shareBtn" type="button" data-i18n="ed.share"></button>
+    <button class="pill olive" id="homeBtn" type="button"><span data-i18n="ed.home"></span> <span aria-hidden="true">↗</span></button>
+  </header>
+
+  <div class="ed-tools" role="toolbar" data-i18n-attr="aria-label:ed.view">
+    <div class="dd">
+      <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><span data-i18n="ed.walls"></span> <b class="dd-val"></b><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <div class="dd-menu seg" id="wallSeg" hidden><button data-m="opp" aria-pressed="false" data-i18n="ed.wallsUp"></button><button data-m="kuttet" aria-pressed="true" data-i18n="ed.wallsCut"></button><button data-m="nede" aria-pressed="false" data-i18n="ed.wallsDown"></button></div>
     </div>
-    <div class="group">
-      <span class="label" data-i18n="ed.walls"></span>
-      <div class="seg" id="wallSeg"><button data-m="opp" aria-pressed="false" data-i18n="ed.wallsUp"></button><button data-m="kuttet" aria-pressed="true" data-i18n="ed.wallsCut"></button><button data-m="nede" aria-pressed="false" data-i18n="ed.wallsDown"></button></div>
-    </div>
-    <div class="group">
-      <span class="label" data-i18n="ed.step"></span>
-      <div class="seg" id="stepSeg" data-i18n-attr="title:ed.stepTitle"><button data-s="0" aria-pressed="false" data-i18n="ed.stepFree"></button><button data-s="0.01" aria-pressed="false">1 cm</button><button data-s="0.05" aria-pressed="true">5 cm</button><button data-s="0.1" aria-pressed="false">10 cm</button></div>
-    </div>
-    </div>
-    <div class="toggles">
-      <label class="toggle"><input type="checkbox" id="dimToggle" checked><span data-i18n="ed.showDims"></span></label>
-      <label class="toggle"><input type="checkbox" id="moveToggle"><span data-i18n="ed.move"></span></label>
-      <label class="toggle"><input type="checkbox" id="buildToggle"><span data-i18n="ed.build"></span></label>
-      <label class="toggle"><input type="checkbox" id="catToggle" checked><span data-i18n="ed.catalog"></span></label>
+    <span class="vsep"></span>
+    <div class="dd">
+      <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-i18n-attr="title:ed.stepTitle"><span data-i18n="ed.snap"></span> <b class="dd-val"></b><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <div class="dd-menu seg" id="stepSeg" hidden><button data-s="0" aria-pressed="false" data-i18n="ed.stepFree"></button><button data-s="0.01" aria-pressed="false">1 cm</button><button data-s="0.05" aria-pressed="true">5 cm</button><button data-s="0.1" aria-pressed="false">10 cm</button></div>
     </div>
   </div>
 
-  <div class="work">
-    <div id="stage">
-      <div class="tag" id="viewTag"></div>
-      <div class="toast" id="toast" hidden></div>
-      <div class="buildbar" id="buildBar" role="toolbar" data-i18n-attr="aria-label:tool.bar" hidden>
-        <button data-tool="select" aria-pressed="true" data-i18n="tool.select"></button><span class="sep"></span>
-        <button data-tool="wall" aria-pressed="false" data-i18n="tool.wall"></button><button data-tool="room" aria-pressed="false" data-i18n="tool.room"></button><button data-tool="floor" aria-pressed="false" data-i18n="tool.floor"></button><span class="sep"></span>
-        <button data-tool="door" aria-pressed="false" data-i18n="open.door"></button><button data-tool="open" aria-pressed="false" data-i18n="open.open"></button><button data-tool="window" aria-pressed="false" data-i18n="open.window"></button><button data-tool="bigwin" aria-pressed="false" data-i18n="open.bigwin"></button><button data-tool="glassdoor" aria-pressed="false" data-i18n="open.glassdoor"></button>
-      </div>
-      <div class="pad" role="group" data-i18n-attr="aria-label:pad.label"><button type="button" data-dir="tl" data-i18n-attr="aria-label:pad.tl;title:pad.tlKey" style="grid-area:1/1">↺</button><button type="button" data-dir="fwd" data-i18n-attr="aria-label:pad.fwd;title:pad.fwdKey" style="grid-area:1/2">↑</button><button type="button" data-dir="tr" data-i18n-attr="aria-label:pad.tr;title:pad.trKey" style="grid-area:1/3">↻</button><button type="button" data-dir="sl" data-i18n-attr="aria-label:pad.sl;title:pad.slKey" style="grid-area:2/1">←</button><button type="button" data-dir="back" data-i18n-attr="aria-label:pad.back;title:pad.backKey" style="grid-area:2/2">↓</button><button type="button" data-dir="sr" data-i18n-attr="aria-label:pad.sr;title:pad.srKey" style="grid-area:2/3">→</button></div>
-      <div class="hint" id="hint"></div>
-      <div class="bars">
-        <div class="movebar" id="buildPanel" hidden></div>
-        <div class="movebar" id="moveBar" hidden><b id="selName"></b><span class="swatches" id="selSwatches" hidden></span><span class="swatches" id="selLegs" hidden></span><button id="flipBtn" hidden data-i18n="sel.flip"></button><button id="rotL" disabled data-i18n-attr="title:sel.rotLKey">↺ 90°</button><button id="rotBtn" disabled data-i18n-attr="title:sel.rotRKey">↻ 90°</button><span class="muted" data-i18n="sel.angle"></span><input id="angIn" type="number" inputmode="numeric" step="1" disabled data-i18n-attr="aria-label:sel.angleDeg">°<button id="delBtn" class="danger" disabled data-i18n="sel.delete"></button><button id="lockBtn" class="lock" disabled aria-pressed="false" data-i18n="sel.lock"></button></div>
-      </div>
-    </div>
+  <nav class="ed-rail" data-i18n-attr="aria-label:ed.tools">
+    <button type="button" class="rail-btn" data-rail="select" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 9-5.5 1L15 19l-2.5 1-2.5-6L6 17z" fill="currentColor"/></svg><span data-i18n="rail.select"></span></button>
+    <button type="button" class="rail-btn" data-rail="build" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span data-i18n="rail.build"></span></button>
+    <button type="button" class="rail-btn" data-rail="furniture" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M5 17v2M19 17v2"/></svg><span data-i18n="rail.furniture"></span></button>
+    <button type="button" class="rail-btn" data-rail="measure" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span data-i18n="rail.measure"></span></button>
+    <button type="button" class="rail-btn" data-rail="colours" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span data-i18n="rail.colours"></span></button>
+  </nav>
 
-    <aside class="catalog" data-i18n-attr="aria-label:cat.aside">
-      <details class="roomcol" id="roomCol">
-        <summary data-i18n="rc.title"></summary>
-        <div class="rc-row"><span data-i18n="rc.walls"></span><span class="swatches" id="rcWall"></span></div>
-        <div class="rc-row"><span data-i18n="rc.floors"></span><span class="swatches" id="rcFloor"></span></div>
-        <div class="rc-row"><span data-i18n="rc.fronts"></span><span class="swatches" id="rcFront"></span></div>
-        <p data-i18n="rc.note"></p>
-        <button type="button" class="linkbtn" id="rcReset" data-i18n="rc.reset"></button>
-      </details>
-      <div>
-        <h2 data-i18n="cat.title"></h2>
-        <p data-i18n="cat.note"></p>
-      </div>
+  <aside class="ed-panel catalog" id="edPanel" hidden data-i18n-attr="aria-label:cat.aside">
+    <div class="panel-head"><h2 id="panelTitle"></h2><button type="button" class="icon-btn" id="panelClose" data-i18n-attr="aria-label:share.close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="panel-body" data-tab="furniture">
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="catSearch" data-i18n-attr="placeholder:cat.search;aria-label:cat.search"></label>
+      <div class="cat-chips" id="catChips"></div>
       <div class="cat-list" id="catList">
-        <details class="cat-grp" data-key="stoff" open><summary data-i18n="cat.fabricTitle"></summary>
-          <div class="cat-items">
+        <details class="cat-grp fabric" data-key="stoff"><summary data-i18n="cat.fabricTitle"></summary>
+          <div class="newcolors">
             <div class="newcolor"><span data-i18n="cat.fabric"></span><span class="swatches" id="newSwatches"></span></div>
             <div class="newcolor"><span data-i18n="cat.legs"></span><span class="swatches" id="newLegs"></span></div>
           </div>
         </details>
       </div>
-      <details class="cat-grp" data-key="egen" open><summary data-i18n="custom.title"></summary>
+      <p class="cat-empty" id="catEmpty" hidden data-i18n="cat.noMatch"></p>
+      <details class="custom-box" id="customBox"><summary class="custom-btn"><span aria-hidden="true">+</span> <span data-i18n="custom.title"></span></summary>
       <form class="custom" id="customForm">
         <p data-i18n="custom.note"></p>
         <label><span data-i18n="custom.type"></span><select id="cKind"></select></label>
@@ -139,15 +136,37 @@
         <button class="add" type="submit" data-i18n="custom.add"></button>
       </form>
       </details>
-    </aside>
-  </div>
+    </div>
+    <div class="panel-body" data-tab="colours" hidden>
+      <div class="rc-row"><span data-i18n="rc.walls"></span><span class="swatches" id="rcWall"></span></div>
+      <div class="rc-row"><span data-i18n="rc.floors"></span><span class="swatches" id="rcFloor"></span></div>
+      <div class="rc-row"><span data-i18n="rc.fronts"></span><span class="swatches" id="rcFront"></span></div>
+      <p class="rc-note" data-i18n="rc.note"></p>
+      <button type="button" class="linkbtn" id="rcReset" data-i18n="rc.reset"></button>
+    </div>
+  </aside>
 
-  <div class="readout">
-    <div class="cell"><span data-i18n="readout.tvTitle"></span><b id="rDist">–</b><span id="rSofa"></span></div>
-    <div class="cell"><span data-i18n="readout.areaTitle"></span><b id="rArea">–</b><span id="rAreaNote"></span></div>
-    <div class="cell"><span data-i18n="readout.itemsTitle"></span><b id="rCount">0</b><span id="rList"></span></div>
+  <div class="ed-views chips" id="camChips" role="group" data-i18n-attr="aria-label:ed.camera"></div>
+
+  <div class="ed-corner">
+    <div class="readout">
+      <div class="cell tv"><span data-i18n="readout.tvTitle"></span><b id="rDist">–</b><span id="rSofa"></span></div>
+      <div class="cell"><span data-i18n="readout.areaTitle"></span><b id="rArea">–</b><span id="rAreaNote"></span></div>
+      <div class="cell"><span data-i18n="readout.itemsTitle"></span><b id="rCount">0</b><span id="rList"></span></div>
+    </div>
+    <div class="corner-row">
+      <div class="zoom"><button type="button" id="zoomOut" data-i18n-attr="aria-label:ed.zoomOut;title:ed.zoomOut">−</button><button type="button" id="zoomIn" data-i18n-attr="aria-label:ed.zoomIn;title:ed.zoomIn">+</button></div>
+      <button type="button" class="help-btn" id="helpBtn" aria-expanded="false" data-i18n-attr="aria-label:ed.help.label;title:ed.help.label">?</button>
+    </div>
   </div>
-  <p class="note" data-i18n="ed.help"></p>
+  <div class="ed-help" id="helpBox" hidden><p class="note" data-i18n="ed.help"></p></div>
+
+  <!-- tilstand som JS-en leser; styres fra verktøykanten -->
+  <div hidden>
+    <input type="checkbox" id="dimToggle" checked>
+    <input type="checkbox" id="moveToggle">
+    <input type="checkbox" id="buildToggle">
+  </div>
 </div>
 
 <div class="codebox" id="codeBox" hidden role="dialog" aria-modal="true" aria-labelledby="codeTitle">
@@ -157,6 +176,15 @@
     <label class="field"><span data-i18n="share.code"></span><textarea id="codeText" rows="6" readonly spellcheck="false"></textarea></label>
     <span class="err" id="codeMsg" style="color:var(--accent)"></span>
     <div class="acts"><button class="btn" id="codeClose" type="button" data-i18n="share.close"></button><button class="btn primary" id="codeCopy" type="button" data-i18n="share.copy"></button></div>
+  </div>
+</div>
+
+<div class="codebox" id="importBox" hidden role="dialog" aria-modal="true" aria-labelledby="impTitle">
+  <div class="card">
+    <h2 id="impTitle" data-i18n="home.importTitle"></h2>
+    <label class="field"><span data-i18n="home.pasteCode"></span><textarea id="importCode" rows="4" spellcheck="false"></textarea></label>
+    <span class="err" id="importErr"></span>
+    <div class="acts"><button class="btn" id="importClose" type="button" data-i18n="share.close"></button><button class="btn primary" id="importBtn" type="button" data-i18n="home.importBtn"></button></div>
   </div>
 </div>
 

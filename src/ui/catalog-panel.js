@@ -6,37 +6,48 @@ import { commit } from '../history.js';
 import { addItem } from '../items.js';
 import { COLORS, LEGS } from '../materials.js';
 import { changed } from '../readout.js';
-import { resize } from '../scene.js';
 import { makeSwatches } from './swatches.js';
+import { thumbFor } from './thumbs.js';
 
-/* ================= katalog ================= */
+/* ================= katalog: søk, kategorier og kort med bilde ================= */
 let newColor='mork',newLeg='roykt';try{const c=localStorage.getItem('stua-farge-v1');if(c&&COLORS[c])newColor=c;const l=localStorage.getItem('stua-ben-v1');if(l&&LEGS[l])newLeg=l;}catch(_){}
 const markNew=makeSwatches(document.getElementById('newSwatches'),COLORS,k=>{newColor=k;markNew(k);try{localStorage.setItem('stua-farge-v1',k);}catch(_){}});markNew(newColor);
 const markNewLeg=makeSwatches(document.getElementById('newLegs'),LEGS,k=>{newLeg=k;markNewLeg(k);try{localStorage.setItem('stua-ben-v1',k);}catch(_){}},'leg');markNewLeg(newLeg);
-const catList=document.getElementById('catList');let lastGroup=null,grpBox=null;
-Object.keys(TYPES).filter(t=>t!=='custom').forEach(t=>{const T=TYPES[t];
-  const key=T.group||'andre',grp=tr('group.'+key);
-  if(grp!==lastGroup){lastGroup=grp;const d=document.createElement('details');d.className='cat-grp';d.dataset.key=key;
-    d.innerHTML='<summary><span></span><span class="n"></span></summary><div class="cat-items"></div>';d.querySelector('summary span').textContent=grp;catList.appendChild(d);grpBox=d.querySelector('.cat-items');}
-  const b=document.createElement('button');b.type='button';b.className='cat-item';b.id='cat-'+t;
-  b.innerHTML=`<span><b></b><small></small></span><span class="plus" aria-hidden="true">+</span>`;
+
+const catList=document.getElementById('catList'),chipsEl=document.getElementById('catChips'),searchEl=document.getElementById('catSearch'),emptyEl=document.getElementById('catEmpty');
+const groups=[];
+Object.keys(TYPES).filter(t=>t!=='custom').forEach(t=>{const T=TYPES[t],key=T.group||'andre';
+  let g=groups.find(x=>x.key===key);
+  if(!g){const s=document.createElement('section');s.className='cat-grp';s.dataset.key=key;s.innerHTML='<h3></h3><div class="cat-items"></div>';
+    s.querySelector('h3').textContent=tr('group.'+key);catList.appendChild(s);g={key,section:s,grid:s.querySelector('.cat-items')};groups.push(g);}
+  const b=document.createElement('button');b.type='button';b.className='cat-item';b.id='cat-'+t;b.dataset.t=t;b.dataset.name=T.name.toLowerCase();
+  b.innerHTML=`<span class="pic"></span><span class="txt"><b></b><small></small></span><span class="plus" aria-hidden="true">+</span>`;
   b.querySelector('b').textContent=T.name;b.querySelector('small').textContent=T.size;b.setAttribute('aria-label',tr('cat.add',{name:T.name}));
   b.onclick=()=>{const g=addItem(t,T.colors?{c:newColor,l:newLeg}:undefined,null,true);setMoveMode(true);select(g);changed();commit();showStage();};
-  grpBox.appendChild(b);});
-// åpne/lukkede kategorier huskes; på telefon er bare Hanami åpen fra start
-catList.querySelectorAll('.cat-grp').forEach(d=>{const n=d.querySelectorAll('.cat-item').length;if(n)d.querySelector('.n').textContent=n;});
-(function(){let st={};try{st=JSON.parse(localStorage.getItem('stua-kategorier-v1')||'{}')||{};}catch(_){}
-  const small=window.matchMedia('(max-width:700px)').matches;
-  document.querySelectorAll('.catalog .cat-grp').forEach(d=>{const k=d.dataset.key;
-    d.open=k in st?!!st[k]:(small?k==='hanami':k!=='kitchen');
-    d.addEventListener('toggle',()=>{st[k]=d.open;try{localStorage.setItem('stua-kategorier-v1',JSON.stringify(st));}catch(_){}});});
-  // visning (kameravinkler, vegger, trinn) og katalogen kan skjules
-  const vb=document.getElementById('viewBtn'),vo=document.getElementById('viewOpts'),ct=document.getElementById('catToggle'),work=document.querySelector('.work');
-  const setView=open=>{vo.hidden=!open;vb.setAttribute('aria-expanded',open?'true':'false');vb.textContent=open?tr('view.hide'):tr('view.show');};
-  const setCat=on=>{ct.checked=on;work.classList.toggle('nocat',!on);requestAnimationFrame(resize);};
-  setView('visning' in st?!!st.visning:!small);setCat('katalog' in st?!!st.katalog:true);
-  vb.onclick=()=>{const o=vo.hidden;setView(o);st.visning=o;try{localStorage.setItem('stua-kategorier-v1',JSON.stringify(st));}catch(_){}};
-  ct.onchange=()=>{setCat(ct.checked);st.katalog=ct.checked;try{localStorage.setItem('stua-kategorier-v1',JSON.stringify(st));}catch(_){}};})();
+  g.grid.appendChild(b);});
+
+// kategoriknapper: Alle + én per gruppe (valget huskes)
+let filter='all';try{const f=localStorage.getItem('settle-catgroup-v1');if(f==='all'||groups.some(g=>g.key===f))filter=f;}catch(_){}
+const chipBtns=[['all',tr('cat.all')],...groups.map(g=>[g.key,tr('group.'+g.key)])].map(([k,name])=>{
+  const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.k=k;
+  b.onclick=()=>{filter=k;try{localStorage.setItem('settle-catgroup-v1',k);}catch(_){}applyFilter();};chipsEl.appendChild(b);return b;});
+function applyFilter(){
+  const q=searchEl.value.trim().toLowerCase();let any=false;
+  chipBtns.forEach(b=>b.setAttribute('aria-pressed',!q&&b.dataset.k===filter?'true':'false'));
+  groups.forEach(g=>{let n=0;
+    g.grid.querySelectorAll('.cat-item').forEach(b=>{const show=!q||b.dataset.name.includes(q);b.hidden=!show;if(show)n++;});
+    const vis=n>0&&(q||filter==='all'||filter===g.key);g.section.hidden=!vis;if(vis)any=true;});
+  emptyEl.hidden=any;
+}
+searchEl.addEventListener('input',applyFilter);
+applyFilter();
+
+// bildene av møblene lages først når katalogen vises (se ui/chrome.js)
+let thumbsStarted=false;
+function ensureThumbs(){if(thumbsStarted)return;thumbsStarted=true;
+  catList.querySelectorAll('.cat-item').forEach(b=>thumbFor(b.dataset.t).then(url=>{if(!url)return;const img=new Image();img.alt='';img.src=url;b.querySelector('.pic').appendChild(img);}));}
+
+/* ================= eget møbel ================= */
 const cKind=document.getElementById('cKind'),cName=document.getElementById('cName');let cNameTouched=false;
 Object.entries(CUSTOM).forEach(([k,v])=>{const op=document.createElement('option');op.value=k;op.textContent=v.name;cKind.appendChild(op);});
 try{const k=localStorage.getItem('stua-egen-type-v1');if(CUSTOM[k])cKind.value=k;}catch(_){}
@@ -56,4 +67,4 @@ document.getElementById('customForm').addEventListener('submit',e=>{e.preventDef
   const g=addItem('custom',o,null,true);setMoveMode(true);select(g);changed();commit();showStage();
   cNameTouched=false;cName.value=v.name;});
 
-export { newColor, newLeg, markNew, markNewLeg, catList, lastGroup, grpBox, cKind, cName, cNameTouched, fillCustom };
+export { ensureThumbs };

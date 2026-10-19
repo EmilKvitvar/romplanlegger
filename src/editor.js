@@ -16,7 +16,7 @@ import { STEP, alignCoord, angleSnap, noMagnet, setNoMagnet, showSnap, snapF, sn
 import { toast, toastEl } from './toast.js';
 import { codeBox } from './ui/share.js';
 import { colorRow, makeSwatches } from './ui/swatches.js';
-import { H, clamp, esc, fmtCm, isTyping, nid, reduce, same, wallLen } from './util.js';
+import { H, clamp, esc, fmtCm, isTyping, nid, same, wallLen } from './util.js';
 import { addWall, findFloor, findOpen, findWall, floorEdgesNear, moveEndpoint, movePoints, movePointsOnly, resizeFloor, resizeWall, shiftFloorEdges, wallItemsNear } from './wallops.js';
 
 /* ================= valg, flytting og bygging ================= */
@@ -184,6 +184,7 @@ function refreshModeUI(){
   hintEl.textContent=tr(buildMode?(tool==='select'?'hint.buildSelect':'hint.buildDraw'):moveMode?'hint.move':'hint.view');
   controls.mouseButtons.RIGHT=buildMode?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
   if(!moveMode&&!buildMode)renderer.domElement.style.cursor='';
+  document.dispatchEvent(new Event('settle:mode')); // verktøykanten viser hvilken modus som er på
 }
 function setMoveMode(on){moveMode=on;moveToggle.checked=on;moveBar.hidden=!on;if(!on)select(null);else setupRing();refreshModeUI();}
 function setBuildMode(on){buildMode=on;showSnap(null);buildToggle.checked=on;buildBar.hidden=!on;labelGroup.visible=on;grid1.visible=grid2.visible=on;if(!on){bsel=null;draw=null;clearPreview();}refreshBuildSel();refreshModeUI();}
@@ -192,11 +193,9 @@ moveToggle.onchange=()=>setMoveMode(moveToggle.checked);
 buildToggle.onchange=()=>setBuildMode(buildToggle.checked);
 buildBar.querySelectorAll('button').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 renderer.domElement.addEventListener('contextmenu',e=>{if(buildMode)e.preventDefault();});
-/* ---------- telefon: verktøylinjene under bildet, og to fingre styrer kameraet ---------- */
-const barsEl=document.querySelector('.bars'),narrow=window.matchMedia('(max-width:700px)');
-function placeBars(){if(narrow.matches){if(barsEl.parentNode===stage){stage.after(barsEl);barsEl.classList.add('below');}}else if(barsEl.parentNode!==stage){stage.appendChild(barsEl);barsEl.classList.remove('below');}}
-placeBars();try{narrow.addEventListener('change',placeBars);}catch(_){narrow.addListener(placeBars);}
-function showStage(){if(narrow.matches){const r=stage.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)stage.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}}
+/* ---------- telefon: to fingre styrer kameraet ---------- */
+// når et møbel er lagt inn fra katalogen: på telefon lukkes katalog-arket så du ser det (se ui/chrome.js)
+function showStage(){document.dispatchEvent(new Event('settle:showstage'));}
 // ett finger tegner, flytter eller snur; kommer en finger nummer to, avbrytes det og to fingre snur (dra) og zoomer (klyp) kameraet
 const touches=new Map();let gesture=null;const _off=new THREE.Vector3(),_sph=new THREE.Spherical();
 function cancelOneFinger(){
@@ -302,4 +301,4 @@ window.addEventListener('keydown',e=>{
 });
 function resetBuildState(){bsel=null;draw=null;}
 
-export { moveToggle, buildToggle, moveBar, buildPanel, buildBar, selName, rotBtn, delBtn, lockBtn, hintEl, ray, ndc, dragPlane, floorPlane, selBox, selHelper, handleGroup, prevGroup, moveMode, buildMode, tool, sel, bsel, drag, draw, hdrag, wdrag, rdrag, visibleChain, setNdc, floorPoint, pick, selSwatchesEl, selLegsEl, flipBtn, setOpt, markSel, markSelLeg, select, toggleLock, rotL, angIn, TAU, normA, degOf, updateAngle, setAngle, rotateSel, RINGMAT, rotRing, ringR, setupRing, updateRing, deleteSel, selectBuild, refreshBuildSel, updateSelHelper, computeBuildBox, TOOLHINT, renderBuildPanel, prevLabel, clearPreview, prevWall, prevText, startDraw, updateDraw, finishDraw, placeOpening, refreshModeUI, setMoveMode, setBuildMode, setTool, barsEl, narrow, placeBars, showStage, touches, gesture, _off, _sph, cancelOneFinger, twoTouch, touchEnd, endPointer, resetBuildState };
+export { moveToggle, buildToggle, moveBar, buildPanel, buildBar, selName, rotBtn, delBtn, lockBtn, hintEl, ray, ndc, dragPlane, floorPlane, selBox, selHelper, handleGroup, prevGroup, moveMode, buildMode, tool, sel, bsel, drag, draw, hdrag, wdrag, rdrag, visibleChain, setNdc, floorPoint, pick, selSwatchesEl, selLegsEl, flipBtn, setOpt, markSel, markSelLeg, select, toggleLock, rotL, angIn, TAU, normA, degOf, updateAngle, setAngle, rotateSel, RINGMAT, rotRing, ringR, setupRing, updateRing, deleteSel, selectBuild, refreshBuildSel, updateSelHelper, computeBuildBox, TOOLHINT, renderBuildPanel, prevLabel, clearPreview, prevWall, prevText, startDraw, updateDraw, finishDraw, placeOpening, refreshModeUI, setMoveMode, setBuildMode, setTool, showStage, touches, gesture, _off, _sph, cancelOneFinger, twoTouch, touchEnd, endPointer, resetBuildState };

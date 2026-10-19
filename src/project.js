@@ -48,6 +48,31 @@ function templateProject(R,name){
   const items=['chaise','tv55','coffee','dining','plant','rug'].map(t=>({t})).concat(kitchenItems(R));
   return {id:nid(),name:name||tr('proj.template'),updated:Date.now(),walls,floors,items,colors:{wall:'#f2f0eb',front:'#f4f4f2'}};
 }
+// eksempelrom til «Try a furnished room» og bildet på forsiden: 5,0 × 4,2 m stue, TV på høyre vegg, vindu bak
+function sampleProject(name){
+  const X=5.0,Z=4.2,h=T_WALL/2;
+  const W=(a,b,open=[])=>({id:nid(),a,b,t:T_WALL,h:2.5,open});
+  const walls=[
+    W([-h,-h],[X+h,-h]),
+    W([X+h,-h],[X+h,Z+h]),
+    W([X+h,Z+h],[-h,Z+h],[{id:nid(),type:'bigwin',pos:0.55,w:1.8,h:1.75,sill:0.45}]),
+    W([-h,Z+h],[-h,-h]),
+  ];
+  const floors=[{id:nid(),x0:0,z0:0,x1:X,z1:Z,mat:'eik'}];
+  const PI=Math.PI;
+  const items=[
+    {t:'chaise',o:{c:'krem',l:'lyseik'},x:1.55,z:2.0,r:PI},
+    {t:'tv55',x:X-0.03,z:2.1,r:PI},
+    {t:'tvbench',x:X-0.22,z:2.1,r:PI},
+    {t:'custom',o:{k:'rug',n:tr('custom.rug'),w:260,d:190,h:1},x:3.0,z:2.1,r:0},
+    {t:'coffee',x:3.05,z:2.0,r:0},
+    {t:'custom',o:{k:'armchair',n:tr('custom.armchair'),w:85,d:85,h:85,c:'oliven',l:'roykt'},x:4.0,z:0.7,r:PI*0.3}, // fronten (−x ved r=0) snudd mot salongbordet
+    {t:'plant',x:4.6,z:3.8,r:0},
+    {t:'lamp',x:0.35,z:3.85,r:0},
+    {t:'shelf',x:1.6,z:Z-0.16,r:PI},
+  ];
+  return {id:nid(),name:name||tr('proj.sample'),updated:Date.now(),walls,floors,items,colors:{wall:'#ece3d4',front:'#f4f4f2'}};
+}
 function blankProject(name){return {id:nid(),name:name||tr('proj.blank'),updated:Date.now(),walls:[],floors:[],items:[],colors:{wall:'#f2f0eb',front:'#f4f4f2'}};}
 
-export { T_WALL, OPEN_TYPES, WALLNAMES, R0, P, kitchenItems, templateProject, blankProject };
+export { T_WALL, OPEN_TYPES, WALLNAMES, R0, P, kitchenItems, templateProject, sampleProject, blankProject };

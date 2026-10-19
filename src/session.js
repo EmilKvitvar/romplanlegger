@@ -12,6 +12,7 @@ import { writeProjects } from './storage.js';
 import { toast } from './toast.js';
 import { renderHome } from './ui/home.js';
 import { initRoomColors } from './ui/room-colors.js';
+import { roomThumb } from './snapshot.js';
 
 const homeEl=document.getElementById('home'),editorEl=document.getElementById('editor');
 function loadScene(resetCam){
@@ -22,12 +23,14 @@ function loadScene(resetCam){
   document.getElementById('projTitle').textContent=P.name;initRoomColors();changed();refreshBuildSel();
   if(resetCam)goTo(views[0],true);
 }
-function openProject(p){
+// viewId: åpne rett i en kameravinkel, f.eks. 'sofa' («View from the sofa» på forsiden)
+function openProject(p,viewId){
   setP(p);homeEl.hidden=true;editorEl.hidden=false;resetHistory();
   setMoveMode(false);setBuildMode(false);
   requestAnimationFrame(()=>{resize();loadScene(true);if(!P.walls.length){setBuildMode(true);setTool('room');goTo(views[1],true);toast(tr('toast.firstRoom'));}
+    else if(viewId){const v=views.find(v=>v.id===viewId);if(v)goTo(v,true);}
     startHistory();window.scrollTo(0,0);});
 }
-document.getElementById('homeBtn').onclick=()=>{persist();writeProjects();editorEl.hidden=true;homeEl.hidden=false;renderHome();window.scrollTo(0,0);};
+document.getElementById('homeBtn').onclick=()=>{const th=roomThumb();if(th)P.thumb=th;persist();writeProjects();editorEl.hidden=true;homeEl.hidden=false;renderHome();window.scrollTo(0,0);};
 
 export { homeEl, editorEl, loadScene, openProject };

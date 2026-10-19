@@ -36,6 +36,10 @@ export function applyBrand() {
     const k = el.dataset.brand;
     if (k === 'logo') el.innerHTML = LOGO;
     else if (k === 'wordmark') { el.textContent = BRAND.name; const dot = document.createElement('span'); dot.className = 'dot'; dot.textContent = '.'; el.appendChild(dot); }
+    else if (k === 'tagline') { // én linje per setning: «Plan the room.» / «Then settle in.»
+      el.textContent = '';
+      BRAND.tagline.split(/(?<=\.)\s+/).forEach(s => { const line = document.createElement('span'); line.className = 'line'; line.textContent = s; el.appendChild(line); el.append(' '); });
+    }
     else el.textContent = BRAND[k];
   });
 }
