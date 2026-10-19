@@ -1,0 +1,12 @@
+Stua med ny sofa – romplanlegger
+
+Start: dobbeltklikk «Stua med ny sofa.exe».
+Tips: høyreklikk på exe-fila og velg «Send til > Skrivebord (lag snarvei)» for å få et ikon på skrivebordet.
+
+Første gang kan Windows vise «Windows beskyttet PC-en». Det er fordi programmet ikke er signert.
+Trykk «Mer informasjon» og så «Kjør likevel».
+
+Prosjektene lagres på denne PC-en (i %APPDATA%\Stua med ny sofa).
+For å flytte et prosjekt fra nettleseren eller til en annen PC: bruk «Del prosjekt» og lim koden inn på forsiden.
+
+Hele mappen må ligge samlet – ikke flytt bare exe-fila ut av den.

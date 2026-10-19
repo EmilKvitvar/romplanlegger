@@ -1,0 +1,14 @@
+{
+  "name": "stua-med-ny-sofa",
+  "productName": "Stua med ny sofa",
+  "version": "1.0.0",
+  "description": "Romplanlegger: tegn rom, sett inn møbler og gå rundt i 3D",
+  "main": "main.js",
+  "author": "Emil",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^43.7.7",
+    "resedit": "^3.1.0"
+  }
+}

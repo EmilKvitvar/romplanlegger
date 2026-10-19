@@ -1,0 +1,1645 @@
+<title>Stua med ny sofa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  /* Layout: forside med prosjekter; editor med kontrollstripe, 3D-vindu og katalog ved siden av, måltavle under */
+  --bg:#eceeed; --surface:#ffffff; --ink:#1c2422; --muted:#5a6562; --line:#d3d9d6;
+  --accent:#2e5c55; --accent-ink:#ffffff; --mark:#c0392b; --soft:#e2e8e5;
+  --f-display:"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --f-body:"Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1d2422; --ink:#e7ecea; --muted:#9aa6a2; --line:#2f3936;
+  --accent:#7fb8ae; --accent-ink:#0f1513; --mark:#ff7a6b; --soft:#26302d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1d2422; --ink:#e7ecea; --muted:#9aa6a2; --line:#2f3936;
+  --accent:#7fb8ae; --accent-ink:#0f1513; --mark:#ff7a6b; --soft:#26302d; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.wrap[hidden]{display:none}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0;letter-spacing:-0.01em;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:700;font-size:20px;margin:0;line-height:1.2}
+.eyebrow{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+button{font-family:var(--f-body)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.toggle input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px var(--f-body);padding:8px 12px;border-radius:8px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--mark)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* forside */
+.home-head{display:grid;gap:6px}
+.home-head p{margin:0;color:var(--muted);max-width:60ch}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.cont-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;text-align:left;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);padding:18px 20px;cursor:pointer;width:100%}
+.cont-card b{font-family:var(--f-display);font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.cont-card small{grid-column:1;font-size:13px;opacity:.85}
+.cont-card .go{grid-row:1/3;grid-column:2;font-weight:600;font-size:15px}
+.field{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.field input,.field textarea,.panel-in{box-sizing:border-box;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;font:500 14px var(--f-body)}
+.field textarea{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+.new-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opt{display:grid;gap:4px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt b{font-size:15px}
+.opt small{color:var(--muted);font-size:13px;line-height:1.4}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.proj:first-child{border-top:0;padding-top:0}
+.proj b{display:block;font-size:15px;overflow-wrap:anywhere}
+.proj small{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.proj .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.proj .acts .btn{padding:6px 10px;font-size:12px}
+.proj .ren{grid-column:1/-1;display:flex;gap:6px}
+.proj .ren input{flex:1;min-width:0}
+.empty{color:var(--muted);font-size:14px;margin:0}
+.err{color:var(--mark);font-size:12px}
+.err:empty{display:none}
+
+/* editor */
+.ed-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 16px}
+.ed-head .t{display:grid;gap:2px;min-width:0}
+.ed-head h1{overflow-wrap:anywhere}
+.ed-head .acts{display:flex;flex-wrap:wrap;gap:8px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end}
+.group{display:grid;gap:6px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 13px var(--f-body);padding:7px 12px;border-radius:999px;cursor:pointer}
+.chips button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--ink);font:500 13px var(--f-body);padding:7px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.toggles{display:flex;flex-wrap:wrap;gap:4px 18px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;padding:7px 0}
+.toggle input{width:16px;height:16px;accent-color:var(--accent)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px;align-items:start}
+#stage{position:relative;height:min(70vh,700px);min-height:340px;border-radius:12px;overflow:hidden;background:#dfe6ea;border:1px solid var(--line)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#stage.drawing canvas{cursor:crosshair}
+.tag{position:absolute;left:12px;top:12px;background:rgba(20,26,24,.72);color:#fff;font-size:13px;font-weight:600;padding:5px 10px;border-radius:6px;pointer-events:none}
+.hint{position:absolute;right:12px;bottom:10px;background:rgba(20,26,24,.6);color:#fff;font-size:12px;padding:4px 9px;border-radius:6px;pointer-events:none;max-width:45%}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1c2422;color:#fff;font-size:13px;padding:7px 12px;border-radius:8px;pointer-events:none;max-width:80%;text-align:center}
+.toast[hidden]{display:none}
+.pad{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:12px;display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button{border:0;border-radius:8px;background:rgba(20,26,24,.66);color:#fff;font:600 17px var(--f-body);cursor:pointer;touch-action:none}
+.pad button:active,.pad button.on{background:rgba(47,191,165,.9);color:#10201c}
+.buildbar{position:absolute;left:12px;top:46px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 150px);background:rgba(20,26,24,.8);padding:5px;border-radius:9px}
+.buildbar[hidden]{display:none}
+.buildbar button{border:0;border-radius:6px;background:transparent;color:#fff;font:600 12px var(--f-body);padding:6px 9px;cursor:pointer}
+.buildbar button[aria-pressed="true"]{background:#2fbfa5;color:#0f201c}
+.buildbar .sep{width:1px;background:rgba(255,255,255,.25);margin:3px 2px}
+.bars{position:absolute;left:12px;bottom:10px;display:grid;gap:6px;justify-items:start;max-width:calc(100% - 24px)}
+.movebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(20,26,24,.84);color:#fff;padding:6px 6px 6px 12px;border-radius:8px;font-size:13px;max-width:100%}
+.movebar[hidden]{display:none}
+.movebar b{font-weight:600;margin-right:4px}
+.movebar .muted{opacity:.8}
+.movebar button{border:0;background:#fff;color:#1c2422;font:600 12px var(--f-body);padding:6px 10px;border-radius:6px;cursor:pointer}
+.movebar button[hidden]{display:none}
+.movebar button.danger{background:#f6d4cf;color:#8f2418}
+.movebar button.lock[aria-pressed="true"]{background:#f3c969;color:#3a2a05}
+.movebar button:disabled{opacity:.45;cursor:default}
+.movebar input{width:70px;border:0;border-radius:6px;padding:6px 8px;font:600 13px var(--f-body);font-variant-numeric:tabular-nums;color:#1c2422;background:#fff}
+.movebar .err{flex-basis:100%;color:#ffb8ad;font-size:12px}
+.movebar .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.swatches[hidden]{display:none}
+.swatches button.swatch,.movebar .swatches button.swatch{width:24px;height:24px;padding:0;border-radius:50%;background:var(--sw);border:1px solid rgba(0,0,0,.25);cursor:pointer;box-shadow:none}
+.swatches button.swatch.sq{border-radius:6px}
+.swatches button.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.movebar .swatches button.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px #1c2422,0 0 0 4px #2fbfa5}
+.swatches input[type=color]{width:26px;height:26px;padding:0;border:1px dashed var(--muted);border-radius:6px;background:transparent;cursor:pointer}
+.movebar .swatches{max-width:300px}
+.catalog{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;min-width:0}
+.catalog p{margin:0;color:var(--muted);font-size:13px}
+.newcolor{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.roomcol{border-bottom:1px solid var(--line);padding-bottom:12px}
+.roomcol summary{font-family:var(--f-display);font-weight:700;font-size:16px;cursor:pointer}
+.roomcol[open] summary{margin-bottom:10px}
+.roomcol p{margin:6px 0 0}
+.rc-row{display:grid;gap:5px;font-size:13px;color:var(--muted);margin-top:8px}
+.linkbtn{margin-top:8px;border:0;background:none;color:var(--accent);font:600 13px var(--f-body);padding:0;cursor:pointer;text-decoration:underline}
+.cat-list{display:grid;gap:4px}
+.cat-grp{border-top:1px solid var(--line)}
+.cat-grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;border-radius:6px}
+.cat-grp>summary::-webkit-details-marker{display:none}
+.cat-grp>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:4px}
+.cat-grp[open]>summary::after{transform:rotate(45deg)}
+.cat-grp>summary:hover{color:var(--ink)}
+.cat-grp>summary .n{font-weight:500;letter-spacing:0;text-transform:none;margin-left:auto;margin-right:6px}
+.cat-items{display:grid;gap:6px;padding-bottom:10px}
+.custom{border-top:0!important;padding-top:0!important;padding-bottom:10px}
+.fold{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px var(--f-body);padding:8px 12px;border-radius:999px;cursor:pointer;align-self:end;flex:none}
+.fold::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.fold[aria-expanded="false"]::after{transform:rotate(-45deg)}
+.viewopts{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end;min-width:0}
+.viewopts[hidden]{display:none}
+.work.nocat{grid-template-columns:minmax(0,1fr)}
+.work.nocat .catalog{display:none}
+.cat-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.cat-item:hover{border-color:var(--accent)}
+.cat-item b{font-weight:600;font-size:14px;display:block;line-height:1.3}
+.cat-item small{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.cat-item .plus{font:700 20px var(--f-display);color:var(--accent);line-height:1}
+.custom{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.custom h3{margin:0;font-size:14px;font-weight:600}
+.custom .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.custom label{display:grid;gap:2px;font-size:12px;color:var(--muted);min-width:0}
+.custom label[hidden]{display:none}
+.custom p{margin:0}
+.custom select{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 8px;font:500 14px var(--f-body)}
+.custom input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 8px;font:500 14px var(--f-body);font-variant-numeric:tabular-nums}
+.custom .add{border:0;background:var(--accent);color:var(--accent-ink);font:600 14px var(--f-body);padding:9px;border-radius:8px;cursor:pointer}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cell{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:2px;min-width:0}
+.cell b{font-family:var(--f-display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.2}
+.cell span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:13px;margin:0;max-width:78ch}
+.codebox{position:fixed;inset:0;background:rgba(10,14,13,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.codebox[hidden]{display:none}
+.codebox .card{width:min(560px,100%)}
+.codebox .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (min-width:901px){.catalog{position:sticky;top:max(12px,env(safe-area-inset-top,0px));max-height:calc(100vh - 24px);overflow:auto}}
+@media (max-width:900px){.work,.home-grid{grid-template-columns:minmax(0,1fr)}.cat-items{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+#stage.busy .hint{display:none}
+/* under 3D-bildet på smale skjermer (flyttes dit med JS) */
+.bars.below{position:static;max-width:100%;justify-items:stretch}
+.bars.below .movebar{border-radius:10px}
+@media (max-width:700px){
+  .wrap{gap:12px;padding-block:12px 24px}
+  h1{font-size:26px}
+  .ed-head{align-items:center}
+  .ed-head .eyebrow{display:none}
+  .ed-head .acts .btn{padding:7px 10px}
+  /* kontrollene blir én rad du sveiper sidelengs */
+  .controls{flex-wrap:nowrap;overflow-x:auto;gap:14px;padding-bottom:4px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));scrollbar-width:none}
+  .controls::-webkit-scrollbar{display:none}
+  .controls .group,.controls .toggles{flex:none}
+  .controls .chips{flex-wrap:nowrap}
+  .controls .toggles{flex-wrap:nowrap;gap:14px}
+  .chips button,.seg button{padding:8px 12px}
+  #stage{height:min(62svh,560px);min-height:320px;border-radius:10px}
+  .tag{top:8px;left:8px}
+  .hint{display:none}
+  .pad{top:auto;bottom:10px;right:8px;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px)}
+  .buildbar{left:8px;right:8px;top:40px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .buildbar::-webkit-scrollbar{display:none}
+  .buildbar button{flex:none;padding:8px 10px}
+  .toast{top:auto;bottom:110px}
+  .movebar{padding:8px;gap:8px}
+  .movebar button{padding:9px 12px;font-size:13px}
+  .movebar input{width:64px}
+  .movebar .swatches{max-width:none}
+  .swatches button.swatch,.movebar .swatches button.swatch{width:28px;height:28px}
+  .cat-items{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .viewopts{flex-wrap:nowrap;gap:14px}
+  .viewopts .group{flex:none}
+  .readout{grid-template-columns:1fr 1fr}
+  .readout .cell:last-child{grid-column:1/-1}
+  .proj{grid-template-columns:minmax(0,1fr)}
+  .proj .acts{justify-content:flex-start}
+  /* hindrer at iPhone zoomer inn når du trykker i et felt */
+  input,select,textarea,.field input,.field textarea,.custom input,.custom select,.movebar input{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<!-- ===== forside ===== -->
+<div class="wrap" id="home">
+  <header class="home-head">
+    <p class="eyebrow">Romplanlegger</p>
+    <h1>Stua med ny sofa</h1>
+    <p>Tegn rom som i The Sims, sett inn møbler med riktige mål og gå rundt i 3D. Prosjektene lagres i denne nettleseren.</p>
+  </header>
+  <div class="home-grid">
+    <div style="display:grid;gap:16px;min-width:0">
+      <section id="contSec" hidden>
+        <button class="cont-card" id="contBtn"><b id="contName"></b><small id="contMeta"></small><span class="go">Fortsett →</span></button>
+      </section>
+      <section class="card" aria-labelledby="newTitle">
+        <h2 id="newTitle">Nytt prosjekt</h2>
+        <label class="field">Navn<input id="newName" type="text" maxlength="40" placeholder="For eksempel «Stua, nytt oppsett»"></label>
+        <div class="new-opts">
+          <button class="opt" id="newTemplate" type="button"><b>Start fra leilighetsplanen</b><small>Stua, kjøkkenet og veggene fra tegningen din, med sjeselongsofaen på plass.</small></button>
+          <button class="opt" id="newBlank" type="button"><b>Tomt, tegn selv</b><small>Tom tomt med rutenett. Tegn vegger og rom selv, som i The Sims.</small></button>
+        </div>
+      </section>
+    </div>
+    <div style="display:grid;gap:16px;min-width:0">
+      <section class="card" aria-labelledby="listTitle">
+        <h2 id="listTitle">Alle prosjekter</h2>
+        <div id="projList"></div>
+      </section>
+      <section class="card" aria-labelledby="impTitle">
+        <h2 id="impTitle">Åpne et prosjekt du har fått</h2>
+        <label class="field">Lim inn prosjektkoden<textarea id="importCode" rows="3" spellcheck="false"></textarea></label>
+        <span class="err" id="importErr"></span>
+        <div><button class="btn primary" id="importBtn" type="button">Åpne prosjektet</button></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ===== editor ===== -->
+<div class="wrap" id="editor" hidden>
+  <div class="ed-head">
+    <div class="t"><p class="eyebrow">Stua med ny sofa</p><h1 id="projTitle">Prosjekt</h1></div>
+    <div class="acts">
+      <button class="btn" id="undoBtn" type="button" disabled title="Ctrl+Z">Angre</button>
+      <button class="btn" id="shareBtn" type="button">Del prosjekt</button>
+      <button class="btn" id="homeBtn" type="button">← Alle prosjekter</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="fold" id="viewBtn" aria-expanded="true" aria-controls="viewOpts">Visning</button>
+    <div class="viewopts" id="viewOpts">
+    <div class="group">
+      <span class="label">Kameravinkel</span>
+      <div class="chips" id="camChips"></div>
+    </div>
+    <div class="group">
+      <span class="label">Vegger</span>
+      <div class="seg" id="wallSeg"><button data-m="opp" aria-pressed="false">Oppe</button><button data-m="kuttet" aria-pressed="true">Kuttet</button><button data-m="nede" aria-pressed="false">Nede</button></div>
+    </div>
+    <div class="group">
+      <span class="label">Flytt i trinn</span>
+      <div class="seg" id="stepSeg" title="Hvor langt ting hopper når du drar. Hold inne Alt for å slå av magnetene."><button data-s="0" aria-pressed="false">Fritt</button><button data-s="0.01" aria-pressed="false">1 cm</button><button data-s="0.05" aria-pressed="true">5 cm</button><button data-s="0.1" aria-pressed="false">10 cm</button></div>
+    </div>
+    </div>
+    <div class="toggles">
+      <label class="toggle"><input type="checkbox" id="dimToggle" checked><span>Vis mål</span></label>
+      <label class="toggle"><input type="checkbox" id="moveToggle"><span>Flytt møbler</span></label>
+      <label class="toggle"><input type="checkbox" id="buildToggle"><span>Bygg</span></label>
+      <label class="toggle"><input type="checkbox" id="catToggle" checked><span>Katalog</span></label>
+    </div>
+  </div>
+
+  <div class="work">
+    <div id="stage">
+      <div class="tag" id="viewTag">Dukkehus</div>
+      <div class="toast" id="toast" hidden></div>
+      <div class="buildbar" id="buildBar" role="toolbar" aria-label="Byggeverktøy" hidden>
+        <button data-tool="select" aria-pressed="true">Velg</button><span class="sep"></span>
+        <button data-tool="wall" aria-pressed="false">Vegg</button><button data-tool="room" aria-pressed="false">Rom</button><button data-tool="floor" aria-pressed="false">Gulv</button><span class="sep"></span>
+        <button data-tool="door" aria-pressed="false">Dør</button><button data-tool="open" aria-pressed="false">Åpning</button><button data-tool="window" aria-pressed="false">Vindu</button><button data-tool="bigwin" aria-pressed="false">Stort vindu</button><button data-tool="glassdoor" aria-pressed="false">Balkongdør</button>
+      </div>
+      <div class="pad" role="group" aria-label="Gå rundt"><button type="button" data-dir="tl" aria-label="Snu til venstre" title="Snu til venstre (Q)" style="grid-area:1/1">↺</button><button type="button" data-dir="fwd" aria-label="Gå fram" title="Gå fram (W)" style="grid-area:1/2">↑</button><button type="button" data-dir="tr" aria-label="Snu til høyre" title="Snu til høyre (E)" style="grid-area:1/3">↻</button><button type="button" data-dir="sl" aria-label="Gå til venstre" title="Gå til venstre (A)" style="grid-area:2/1">←</button><button type="button" data-dir="back" aria-label="Gå bakover" title="Gå bakover (S)" style="grid-area:2/2">↓</button><button type="button" data-dir="sr" aria-label="Gå til høyre" title="Gå til høyre (D)" style="grid-area:2/3">→</button></div>
+      <div class="hint" id="hint"></div>
+      <div class="bars">
+        <div class="movebar" id="buildPanel" hidden></div>
+        <div class="movebar" id="moveBar" hidden><b id="selName">Klikk på et møbel</b><span class="swatches" id="selSwatches" hidden></span><span class="swatches" id="selLegs" hidden></span><button id="flipBtn" hidden>Speilvend V/H</button><button id="rotL" disabled title="Shift + mellomrom">↺ 90°</button><button id="rotBtn" disabled title="Mellomrom eller R">↻ 90°</button><span class="muted">Vinkel</span><input id="angIn" type="number" inputmode="numeric" step="1" disabled aria-label="Vinkel i grader">°<button id="delBtn" class="danger" disabled>Slett</button><button id="lockBtn" class="lock" disabled aria-pressed="false">Lås</button></div>
+      </div>
+    </div>
+
+    <aside class="catalog" aria-label="Farger og katalog">
+      <details class="roomcol" id="roomCol">
+        <summary>Farger i rommet</summary>
+        <div class="rc-row"><span>Vegger</span><span class="swatches" id="rcWall"></span></div>
+        <div class="rc-row"><span>Gulv (alle innendørs)</span><span class="swatches" id="rcFloor"></span></div>
+        <div class="rc-row"><span>Kjøkkenfronter</span><span class="swatches" id="rcFront"></span></div>
+        <p>Én vegg eller ett gulv i en annen farge: huk av «Bygg», velg «Velg» og klikk på den.</p>
+        <button type="button" class="linkbtn" id="rcReset">Tilbakestill farger</button>
+      </details>
+      <div>
+        <h2>Katalog</h2>
+        <p>Trykk på et møbel for å legge det inn midt i bildet.</p>
+      </div>
+      <div class="cat-list" id="catList">
+        <details class="cat-grp" data-key="stoff" open><summary>Stoff og ben på nye møbler</summary>
+          <div class="cat-items">
+            <div class="newcolor"><span>Stoff</span><span class="swatches" id="newSwatches"></span></div>
+            <div class="newcolor"><span>Ben</span><span class="swatches" id="newLegs"></span></div>
+          </div>
+        </details>
+      </div>
+      <details class="cat-grp" data-key="egen" open><summary>Lag eget møbel</summary>
+      <form class="custom" id="customForm">
+        <p>Velg type og skriv inn målene du har.</p>
+        <label>Type<select id="cKind"></select></label>
+        <label>Navn<input id="cName" type="text" maxlength="30"></label>
+        <div class="row">
+          <label><span id="cWL">Bredde</span><input id="cW" type="number" inputmode="numeric" min="5" max="600"></label>
+          <label id="cDBox"><span>Dybde</span><input id="cD" type="number" inputmode="numeric" min="5" max="600"></label>
+          <label id="cHBox"><span id="cHL">Høyde</span><input id="cH" type="number" inputmode="numeric" min="1" max="250"></label>
+        </div>
+        <span class="err" id="cErr"></span>
+        <button class="add" type="submit">Legg til (mål i cm)</button>
+      </form>
+      </details>
+    </aside>
+  </div>
+
+  <div class="readout">
+    <div class="cell"><span>TV til sitteplass (ca.)</span><b id="rDist">–</b><span id="rSofa"></span></div>
+    <div class="cell"><span>Gulvareal innendørs</span><b id="rArea">–</b><span id="rAreaNote"></span></div>
+    <div class="cell"><span>Møbler i rommet</span><b id="rCount">0</b><span id="rList"></span></div>
+  </div>
+  <p class="note">Bygg: «Vegg» tegner én vegg, «Rom» drar opp fire vegger med gulv, «Gulv» legger bare gulv. Alt klikker seg fast i hjørner, rett på vegger og på linje med andre vegger (den grønne ringen og hjelpelinjene viser det); hold inne Alt for å slå av magnetene. «Flytt i trinn» bestemmer hvor langt ting hopper når du drar: fritt, 1, 5 eller 10 cm. Dører og vinduer klikker du inn på en vegg. Med «Velg» drar du en vegg for å flytte den, og rommet blir større eller mindre: gulvet, dører og vinduer i veggen og ting som henger på eller står inntil den (TV, kjøkken, overskap, bokhylle og TV-benk) følger med, men ikke låste møbler; klikk på et gulv for å skrive inn bredde og dybde, eller dra i de runde håndtakene for å flytte et hjørne. Vegglengder er målt midt i veggen, som på arkitekttegninger. Du går med W, A, S, D eller piltastene og snur deg med Q og E. Mellomrom snur valgt møbel 90° med klokka og Shift+mellomrom mot klokka; dra i den grønne ringen rundt møbelet for å snu det fritt (15°-trinn, eller fritt med Alt eller «Fritt»), eller skriv inn vinkelen. Ctrl+Z angrer og Ctrl+Y gjør om igjen. Hanami-møblene har målene fra produktarket; puter og stoffarger er forenklet. Sitteplassen er et anslag: hodet til en som sitter midt i hovedsetet.</p>
+</div>
+
+<div class="codebox" id="codeBox" hidden role="dialog" aria-modal="true" aria-labelledby="codeTitle">
+  <div class="card">
+    <h2 id="codeTitle">Del prosjektet</h2>
+    <p style="margin:0;color:var(--muted);font-size:14px">Send denne koden sammen med fila eller lenken. Mottakeren limer den inn under «Åpne et prosjekt du har fått» på forsiden.</p>
+    <label class="field">Prosjektkode<textarea id="codeText" rows="6" readonly spellcheck="false"></textarea></label>
+    <span class="err" id="codeMsg" style="color:var(--accent)"></span>
+    <div class="acts"><button class="btn" id="codeClose" type="button">Lukk</button><button class="btn primary" id="codeCopy" type="button">Kopier koden</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.08;
+stage.appendChild(renderer.domElement);
+
+const stageScene=new THREE.Scene();
+stageScene.background=new THREE.Color(0xd9e3ea);
+// planen er tegnet med balkongen øverst; z speiles så modellen får samme retning som planen
+const scene=new THREE.Group();scene.scale.z=-1;stageScene.add(scene);
+const camera=new THREE.PerspectiveCamera(58,1,0.05,100);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=0.08;
+controls.maxPolarAngle=Math.PI*0.495; controls.minDistance=0.4; controls.maxDistance=18;
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const H=2.5;
+
+/* ---------- teksturer ---------- */
+function canvasTex(w,h,draw,rep){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; if(rep)t.repeat.set(rep[0],rep[1]);
+  t.encoding=THREE.sRGBEncoding; t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const floorTex=canvasTex(512,1024,(g,w,h)=>{
+  const n=4,pw=w/n;
+  for(let i=0;i<n;i++){
+    let y=-Math.random()*h;
+    while(y<h){
+      const len=h*(0.4+Math.random()*0.5);
+      g.fillStyle=`hsl(${30+Math.random()*6},${32+Math.random()*10}%,${70+Math.random()*8}%)`;
+      g.fillRect(i*pw,y,pw,len);
+      for(let k=0;k<40;k++){g.strokeStyle=`rgba(110,70,35,${Math.random()*0.09})`;g.lineWidth=1+Math.random();g.beginPath();const x=i*pw+Math.random()*pw;g.moveTo(x,y);g.bezierCurveTo(x+4,y+len*0.3,x-4,y+len*0.6,x+(Math.random()-.5)*8,y+len);g.stroke();}
+      g.fillStyle='rgba(70,45,20,0.35)';g.fillRect(i*pw,y,pw,2);
+      y+=len;
+    }
+    g.fillStyle='rgba(70,45,20,0.3)';g.fillRect(i*pw,0,2,h);
+  }
+},[6.46/0.76,6.85/1.52]);
+const fabricTexLight=canvasTex(256,256,(g,w,h)=>{
+  const d=g.createImageData(w,h);
+  for(let i=0;i<w*h;i++){const x=i%w,y=(i/w)|0;
+    const v=228+(Math.random()-.5)*26+((x%3===0)?-5:0)+((y%3===0)?-4:0);
+    d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=clamp(v,0,255);d.data[i*4+3]=255;}
+  g.putImageData(d,0,0);
+},[7,7]);
+const fabricTex=canvasTex(256,256,(g,w,h)=>{
+  const d=g.createImageData(w,h);
+  for(let i=0;i<w*h;i++){const x=i%w,y=(i/w)|0;
+    const v=150+(Math.random()-.5)*34+((x%3===0)?-5:0)+((y%3===0)?-4:0);
+    d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=clamp(v,0,255);d.data[i*4+3]=255;}
+  g.putImageData(d,0,0);
+},[7,7]);
+const rugTex=canvasTex(512,512,(g,w,h)=>{
+  g.fillStyle='#8c847a';g.fillRect(0,0,w,h);
+  const d=g.getImageData(0,0,w,h);
+  for(let i=0;i<w*h;i++){const n=(Math.random()-.5)*36;d.data[i*4]+=n;d.data[i*4+1]+=n;d.data[i*4+2]+=n;}
+  g.putImageData(d,0,0);
+  g.strokeStyle='rgba(40,35,30,0.35)';g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);
+},[1,1]);
+
+/* ---------- materialer ---------- */
+const M={
+  wall:new THREE.MeshStandardMaterial({color:0xf2f0eb,roughness:0.92}),
+  floor:new THREE.MeshStandardMaterial({map:floorTex,roughness:0.55}),
+  ceil:new THREE.MeshStandardMaterial({color:0xf7f6f3,roughness:1}),
+  fabric:new THREE.MeshStandardMaterial({color:0x6c6d71,map:fabricTex,roughness:0.97}),
+  fabricDark:new THREE.MeshStandardMaterial({color:0x58595d,map:fabricTex,roughness:0.97}),
+  oak:new THREE.MeshStandardMaterial({color:0xc9a57a,roughness:0.55}),
+  black:new THREE.MeshStandardMaterial({color:0x1d1f21,roughness:0.45,metalness:0.1}),
+  screen:new THREE.MeshStandardMaterial({color:0x0b0c0e,roughness:0.15,metalness:0.4}),
+  white:new THREE.MeshStandardMaterial({color:0xf4f4f2,roughness:0.6}),
+  worktop:new THREE.MeshStandardMaterial({color:0x3a3c3e,roughness:0.5}),
+  steel:new THREE.MeshStandardMaterial({color:0xb9bcbf,roughness:0.3,metalness:0.8}),
+  glass:new THREE.MeshStandardMaterial({color:0xcfe3ee,roughness:0.05,metalness:0.1,transparent:true,opacity:0.18}),
+  frame:new THREE.MeshStandardMaterial({color:0xfafafa,roughness:0.5}),
+  rug:new THREE.MeshStandardMaterial({map:rugTex,roughness:1}),
+  ceramic:new THREE.MeshStandardMaterial({color:0xe8e1d6,roughness:0.7}),
+  leaf:new THREE.MeshStandardMaterial({color:0x4d7a4a,roughness:0.8}),
+  pot:new THREE.MeshStandardMaterial({color:0x8a8178,roughness:0.9}),
+  slab:new THREE.MeshStandardMaterial({color:0xb8b9b6,roughness:0.95}),
+  mark:new THREE.MeshBasicMaterial({color:0xd63a2c,depthTest:false}),
+  kitchen:new THREE.MeshStandardMaterial({color:0xf4f4f2,roughness:0.6}),
+};
+
+/* ---------- hjelpere ---------- */
+function softBox(w,h,d,r,puff){
+  const k=4,n=2*k+2;
+  const g=new THREE.BoxGeometry(1,1,1,n,n,n);
+  const pos=g.attributes.position,nor=g.attributes.normal;
+  const hx=w/2,hy=h/2,hz=d/2;
+  r=Math.min(r,hx*0.9,hy*0.9,hz*0.9);
+  const ix=hx-r,iy=hy-r,iz=hz-r;
+  const map=(t,half,inner)=>{const i=Math.round((t+0.5)*n);
+    if(i<=k)return -half+r*(i/k);
+    if(i>=n-k)return half-r*((n-i)/k);
+    return -inner+2*inner*((i-k)/(n-2*k));};
+  const v=new THREE.Vector3(),c=new THREE.Vector3(),dv=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){
+    v.set(map(pos.getX(i),hx,ix),map(pos.getY(i),hy,iy),map(pos.getZ(i),hz,iz));
+    c.set(clamp(v.x,-ix,ix),clamp(v.y,-iy,iy),clamp(v.z,-iz,iz));
+    dv.copy(v).sub(c);const len=dv.length()||1;dv.divideScalar(len);
+    v.copy(c).addScaledVector(dv,r);
+    if(puff&&v.y>0){const fx=Math.max(0,1-(v.x/hx)**2),fz=Math.max(0,1-(v.z/hz)**2);v.y+=puff*fx*fz;}
+    pos.setXYZ(i,v.x,v.y,v.z);nor.setXYZ(i,dv.x,dv.y,dv.z);
+  }
+  pos.needsUpdate=true;nor.needsUpdate=true;
+  return g;
+}
+function mesh(geo,mat,parent,cast=true,recv=true){const m=new THREE.Mesh(geo,mat);m.castShadow=cast;m.receiveShadow=recv;(parent||scene).add(m);return m;}
+// boks gitt ytterkanter i verden (x0..x1, y0..y1, z0..z1)
+function boxR(x0,x1,y0,y1,z0,z1,mat,parent,r=0,puff=0){
+  const w=x1-x0,h=y1-y0,d=z1-z0;
+  const geo=r>0?softBox(w,h,d,r,puff):new THREE.BoxGeometry(w,h,d);
+  const m=mesh(geo,mat,parent);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return m;
+}
+function cyl(rt,rb,h,x,y,z,mat,parent,seg=32){const m=mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat,parent);m.position.set(x,y,z);return m;}
+
+Object.assign(M,{
+  sofaLeg:new THREE.MeshStandardMaterial({color:0x6a4a34,roughness:0.6}),
+  custom:new THREE.MeshStandardMaterial({color:0xa9b6b1,roughness:0.8}),
+  shade:new THREE.MeshStandardMaterial({color:0xf3ead9,roughness:0.9,emissive:0xffe2b0,emissiveIntensity:0.35,side:THREE.DoubleSide}),
+  pendant:new THREE.MeshStandardMaterial({color:0x2a2d2f,roughness:0.5,side:THREE.DoubleSide}),
+});
+const BOOKS=[0x7d4e3a,0x3e5a6e,0xc9b48a,0x5c6b4e,0x9a3f36,0xd9d2c3].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.8}));
+
+/* ---------- mållinjer ---------- */
+function label(text,col){
+  const c=document.createElement('canvas');c.width=320;c.height=110;const g=c.getContext('2d');
+  g.fillStyle='rgba(255,255,255,0.94)';g.beginPath();g.roundRect?g.roundRect(8,14,304,82,18):g.rect(8,14,304,82);g.fill();
+  g.strokeStyle=col||'#d63a2c';g.lineWidth=5;g.stroke();
+  g.fillStyle=col||'#b12a1e';
+  let fs=52;g.font=`600 ${fs}px "Instrument Sans", system-ui, sans-serif`;
+  while(g.measureText(text).width>280&&fs>24){fs-=2;g.font=`600 ${fs}px "Instrument Sans", system-ui, sans-serif`;}
+  g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,57);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(0.42,0.145,1);s.renderOrder=10;return s;
+}
+function dimLine(group,a,b,y,text){
+  const A=new THREE.Vector3(a[0],y,a[1]),B=new THREE.Vector3(b[0],y,b[1]);
+  const len=A.distanceTo(B);
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(len,0.012,0.012),M.mark);bar.renderOrder=9;
+  bar.position.copy(A).add(B).multiplyScalar(0.5);bar.rotation.y=-Math.atan2(B.z-A.z,B.x-A.x);group.add(bar);
+  [A,B].forEach(p=>{const t=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.012,0.12),M.mark);t.renderOrder=9;t.position.copy(p);t.rotation.y=bar.rotation.y;group.add(t);});
+  const l=label(text);l.position.copy(A).add(B).multiplyScalar(0.5);l.position.y+=0.12;group.add(l);
+}
+function dimGroup(parent){const g=new THREE.Group();g.userData.dim=true;parent.add(g);return g;}
+
+/* ---------- møbelbyggere ---------- */
+/* Hanami (produktark): høyde 87, sittehøyde 48, sittedybde 58, dybde 100, armlene 65 høyt og 14 bredt, ben W55 5 cm.
+   Sofaene bygges med ryggen mot kjøkkenet (x = 2,9), fronten mot TV-veggen og lengden langs z. */
+const LEG=0.05,ARM=0.14;
+function legs(g,pts){pts.forEach(([x,z])=>boxR(x-0.0275,x+0.0275,0,LEG,z-0.0275,z+0.0275,M.sofaLeg,g));}
+function backCushionX(g,x0,x1,z0,z1){const m=boxR(x0,x1,0.46,0.88,z0,z1,M.fabric,g,0.07,0.012);m.rotation.z=-0.13;return m;}
+function backCushionZ(g,x0,x1,z0,z1){const m=boxR(x0,x1,0.46,0.88,z0,z1,M.fabric,g,0.07,0.012);m.rotation.x=-0.13;return m;}
+// sitteplass: omtrent der hodet er når du sitter midt i hovedsetet med ryggen mot puta
+function seatPoint(g,x,z){const p=new THREE.Object3D();p.position.set(x,1.1,z);p.userData.seat=true;g.add(p);}
+const hBase=(g,x0,x1,z0,z1)=>boxR(x0,x1,LEG,0.31,z0,z1,M.fabricDark,g,0.03);
+const hBackX=(g,z0,z1)=>boxR(2.68,2.9,LEG,0.72,z0,z1,M.fabricDark,g,0.05);
+const hBackZ=(g,x0,x1,z0)=>boxR(x0,x1,LEG,0.72,z0,z0+0.22,M.fabricDark,g,0.05);
+const hArm=(g,x0,x1,z0,z1)=>boxR(x0,x1,LEG,0.65,z0,z1,M.fabricDark,g,0.05,0.008);
+const seatBox=(g,x0,x1,z0,z1)=>boxR(x0,x1,0.31,0.48,z0,z1,M.fabric,g,0.06,0.016);
+function hSeats(g,x0,x1,z0,z1,n){const w=(z1-z0)/n;for(let i=0;i<n;i++)seatBox(g,x0,x1,z0+i*w+0.005,z0+(i+1)*w-0.005);}
+function hBacksX(g,z0,z1,n){const w=(z1-z0)/n;for(let i=0;i<n;i++)backCushionX(g,2.48,2.7,z0+i*w+0.005,z0+(i+1)*w-0.005);}
+function hDims(g,len,lenTxt,depthA,depthB,depthZ,depthTxt){const d=dimGroup(g);dimLine(d,[3.02,len[0]],[3.02,len[1]],0.05,lenTxt);dimLine(d,[depthA,depthZ],[depthB,depthZ],0.05,depthTxt);}
+function buildStraight(g,W,n,arms){ // 1-seter, stol, 2,5-seter, 3-seter
+  const zc=1.65,z0=zc-W/2,z1=zc+W/2,a=arms?ARM:0,zi0=z0+a,zi1=z1-a;
+  legs(g,[[1.93,z0+0.04],[2.87,z0+0.04],[1.93,z1-0.04],[2.87,z1-0.04]]);
+  hBase(g,1.9,2.9,zi0,zi1);hBackX(g,zi0,zi1);
+  if(arms){hArm(g,1.9,2.9,z0,zi0);hArm(g,1.9,2.9,zi1,z1);}
+  hSeats(g,1.91,2.68,zi0,zi1,n);hBacksX(g,zi0,zi1,n);
+  seatPoint(g,2.40,zc);
+  hDims(g,[z0,z1],Math.round(W*100)+' cm',1.9,2.9,z1+0.12,'100 cm');
+}
+function buildChaise(g){ // 3-seter sjeselong 308 × 157: sjeselong uten armlene, armlene i motsatt ende
+  legs(g,[[1.36,0.14],[1.36,1.02],[2.87,0.14],[1.93,3.14],[2.87,3.14]]);
+  hBase(g,1.9,2.9,0.1,3.04);hBase(g,1.33,1.92,0.1,1.06);
+  hBackX(g,0.1,3.04);hArm(g,1.9,2.9,3.04,3.18);
+  seatBox(g,1.34,2.68,0.105,1.055);hSeats(g,1.91,2.68,1.06,3.04,2);
+  backCushionX(g,2.48,2.7,0.105,1.055);hBacksX(g,1.06,3.04,2);
+  seatPoint(g,2.40,2.05);
+  hDims(g,[0.1,3.18],'308 cm',1.33,2.9,3.30,'157 cm');
+}
+function buildOpenEnd(g){ // 3-seter åpen ende 295 × 215
+  legs(g,[[0.79,0.14],[0.79,1.06],[1.93,1.06],[2.87,0.14],[1.93,3.01],[2.87,3.01]]);
+  hBase(g,1.9,2.9,0.1,2.91);hBase(g,0.75,1.92,0.1,1.1);
+  hBackX(g,0.32,2.91);hBackZ(g,0.75,2.9,0.1);hArm(g,1.9,2.9,2.91,3.05);
+  seatBox(g,1.91,2.68,0.325,1.1);hSeats(g,1.91,2.68,1.1,2.91,2);seatBox(g,0.76,1.9,0.325,1.095);
+  backCushionX(g,2.48,2.7,0.33,1.1);hBacksX(g,1.1,2.91,2);
+  backCushionZ(g,1.9,2.47,0.32,0.54);backCushionZ(g,0.77,1.89,0.32,0.54);
+  seatPoint(g,2.40,2.0);
+  hDims(g,[0.1,3.05],'295 cm',0.75,2.9,1.22,'215 cm');
+}
+function buildCorner32(g){ // 32/23 hjørnesofa 295 × 275, armlene i begge ender
+  legs(g,[[0.19,0.14],[0.19,1.06],[1.93,1.06],[2.87,0.14],[1.93,3.01],[2.87,3.01]]);
+  hBase(g,1.9,2.9,0.1,2.91);hBase(g,0.29,1.92,0.1,1.1);
+  hBackX(g,0.32,2.91);hBackZ(g,0.29,2.9,0.1);
+  hArm(g,1.9,2.9,2.91,3.05);hArm(g,0.15,0.29,0.1,1.1);
+  seatBox(g,1.91,2.68,0.325,1.1);hSeats(g,1.91,2.68,1.1,2.91,2);
+  seatBox(g,0.295,1.095,0.325,1.1);seatBox(g,1.105,1.9,0.325,1.1);
+  backCushionX(g,2.48,2.7,0.33,1.1);hBacksX(g,1.1,2.91,2);
+  backCushionZ(g,1.9,2.47,0.32,0.54);backCushionZ(g,1.1,1.89,0.32,0.54);backCushionZ(g,0.3,1.09,0.32,0.54);
+  seatPoint(g,2.40,2.0);
+  hDims(g,[0.1,3.05],'295 cm',0.15,2.9,1.22,'275 cm');
+}
+function buildChaise250(g){ // sjeselongsofa 250 × 162: høyde 85, sittehøyde 45, sittedybde 52, sjeselong til venstre
+  const L=0.06,F=1.95,B=2.9,C=1.28,z0=0.1,z1=2.6,za=2.43;
+  for(const [x,z] of [[1.33,0.15],[1.33,0.95],[2.85,0.15],[2.0,2.55],[2.85,2.55]])cyl(0.022,0.018,L,x,L/2,z,M.sofaLeg,g,14);
+  boxR(F,B,L,0.28,z0,z1,M.fabricDark,g,0.04);boxR(C,F+0.02,L,0.28,z0,1.0,M.fabricDark,g,0.04);
+  boxR(2.7,B,L,0.68,z0,za,M.fabricDark,g,0.06);
+  boxR(2.22,B,L,0.62,z0,z0+0.17,M.fabricDark,g,0.07,0.01);                  // kort armlene bak på sjeselongsiden
+  const ra=boxR(F,B,L,0.62,za,z1,M.fabricDark,g,0.08,0.012);ra.rotation.x=0.05; // svakt utsvingt armlene
+  boxR(C+0.01,2.69,0.28,0.45,z0+0.01,0.995,M.fabric,g,0.07,0.02);           // sjeselongpute
+  const w=(za-1.0)/2;for(let i=0;i<2;i++)boxR(F+0.01,2.69,0.28,0.45,1.0+i*w+0.005,1.0+(i+1)*w-0.005,M.fabric,g,0.07,0.02);
+  const backs=[[z0+0.17,1.0],[1.0,1.0+w],[1.0+w,za]];
+  backs.forEach(([a,b])=>{const m=boxR(2.47,2.7,0.43,0.86,a+0.005,b-0.005,M.fabric,g,0.08,0.015);m.rotation.z=-0.12;});
+  backs.forEach(([a,b])=>{const c=(a+b)/2,m=boxR(2.34,2.5,0.5,0.84,c-0.27,c+0.27,M.fabric,g,0.08,0.02);m.rotation.z=-0.32;}); // pyntputer
+  seatPoint(g,2.39,1.0+w);
+  hDims(g,[z0,z1],'250 cm',C,B,z1+0.12,'162 cm');
+}
+function buildPall(g){ // 90 × 70, høyde 48
+  legs(g,[[-0.41,-0.31],[0.41,-0.31],[-0.41,0.31],[0.41,0.31]]);
+  boxR(-0.45,0.45,LEG,0.31,-0.35,0.35,M.fabricDark,g,0.03);seatBox(g,-0.445,0.445,-0.345,0.345);
+}
+function buildNeck(g){ // nakkestøtte, bredde 57: henger over ryggputa
+  boxR(-0.285,0.285,0.8,1.02,-0.07,0.07,M.fabric,g,0.05,0.006);
+}
+function buildTV(g,w,h){ // på veggen, skjermen vender mot +x
+  const zc=2.0,yc=1.145;
+  boxR(0,0.05,yc-h/2-0.02,yc+h/2+0.02,zc-w/2-0.015,zc+w/2+0.015,M.black,g);
+  const sc=mesh(new THREE.PlaneGeometry(w,h),M.screen,g,false,false);sc.rotation.y=Math.PI/2;sc.position.set(0.052,yc,zc);
+  const p=new THREE.Object3D();p.position.set(0.06,yc,zc);p.userData.screen=true;g.add(p);
+}
+function buildCoffee(g){
+  const x=1.03,z=2.1;
+  cyl(0.33,0.33,0.03,x,0.44,z,M.black,g,48);cyl(0.29,0.29,0.02,x,0.14,z,M.black,g,48);
+  for(let i=0;i<3;i++){const a=i*Math.PI*2/3;cyl(0.015,0.015,0.43,x+Math.cos(a)*0.27,0.215,z+Math.sin(a)*0.27,M.black,g,12);}
+  const bowl=mesh(new THREE.SphereGeometry(0.09,32,16,0,Math.PI*2,Math.PI/2,Math.PI/2),M.ceramic,g);bowl.rotation.x=Math.PI;bowl.position.set(x+0.06,0.545,z-0.05);bowl.scale.y=0.5;
+  boxR(x-0.2,x+0.02,0.455,0.49,z+0.02,z+0.18,M.ceramic,g);
+}
+function buildDining(g){
+  const tx=1.26,tz=4.02;
+  cyl(0.5,0.5,0.035,tx,0.74,tz,M.oak,g,64);cyl(0.05,0.07,0.7,tx,0.37,tz,M.black,g);cyl(0.28,0.28,0.025,tx,0.012,tz,M.black,g,48);
+  [[0,-0.7],[0,0.7],[-0.7,0],[0.7,0]].forEach(([dx,dz])=>{
+    const c=new THREE.Group();g.add(c);c.position.set(tx+dx,0,tz+dz);c.rotation.y=Math.atan2(dx,dz);
+    boxR(-0.22,0.22,0.43,0.47,-0.21,0.21,M.oak,c,0.015);
+    for(const [a,b] of [[-0.18,-0.17],[0.18,-0.17],[-0.18,0.17],[0.18,0.17]])boxR(a-0.015,a+0.015,0,0.43,b-0.015,b+0.015,M.black,c);
+    boxR(-0.2,0.2,0.62,0.82,0.17,0.2,M.oak,c,0.012);
+    boxR(-0.18,-0.155,0.47,0.66,0.17,0.195,M.black,c);boxR(0.155,0.18,0.47,0.66,0.17,0.195,M.black,c);
+  });
+  cyl(0.004,0.004,0.75,tx,H-0.375,tz,M.black,g,6);
+  const sh=mesh(new THREE.ConeGeometry(0.2,0.18,48,1,true),M.pendant,g,false,false);sh.position.set(tx,1.66,tz);
+  const bulb=new THREE.PointLight(0xffd7a6,0.55,6,2);bulb.position.set(tx,1.58,tz);g.add(bulb);
+}
+function buildPlant(g){
+  const x=0.25,z=4.82;
+  cyl(0.16,0.12,0.36,x,0.18,z,M.pot,g);
+  for(let i=0;i<9;i++){const s=mesh(new THREE.IcosahedronGeometry(0.13+Math.random()*0.07,1),M.leaf,g);s.position.set(x+(Math.random()-.5)*0.28,0.5+Math.random()*0.55,z+(Math.random()-.5)*0.28);}
+}
+function buildRug(g){boxR(0.15,3.0,0,0.012,0.1,3.35,M.rug,g);}
+function buildTvBench(g){ // 160 × 40 × 45, mot TV-veggen
+  boxR(0.02,0.42,0.12,0.43,1.2,2.8,M.white,g,0.008);
+  boxR(0.02,0.42,0.43,0.46,1.2,2.8,M.oak,g,0.006);
+  for(const [x,z] of [[0.07,1.26],[0.37,1.26],[0.07,2.74],[0.37,2.74]])cyl(0.018,0.014,0.12,x,0.06,z,M.oak,g,12);
+  boxR(0.415,0.425,0.15,0.4,1.995,2.005,M.oak,g);
+}
+function buildShelf(g){ // 80 × 30 × 200
+  boxR(-0.4,-0.38,0,2.0,-0.15,0.15,M.oak,g);boxR(0.38,0.4,0,2.0,-0.15,0.15,M.oak,g);
+  boxR(-0.38,0.38,0,2.0,-0.15,-0.14,M.white,g);
+  [0.02,0.42,0.82,1.22,1.62,1.98].forEach(y=>boxR(-0.38,0.38,y,y+0.02,-0.14,0.15,M.oak,g));
+  [0.04,0.44,0.84,1.24,1.64].forEach((y,row)=>{let x=-0.36;let i=row;while(x<0.3-row*0.06){const w=0.025+((i*37)%5)*0.008,h=0.22+((i*13)%4)*0.03;boxR(x,x+w,y,y+h,-0.12,0.1,BOOKS[i%BOOKS.length],g);x+=w+0.003;i++;}});
+}
+function buildLamp(g){
+  cyl(0.15,0.15,0.03,0,0.015,0,M.black,g,32);cyl(0.012,0.012,1.4,0,0.72,0,M.black,g,10);
+  const s=mesh(new THREE.CylinderGeometry(0.15,0.19,0.28,40,1,true),M.shade,g,true,false);s.position.set(0,1.5,0);
+}
+/* ---------- egne møbler: type + mål. Bredde langs z, dybde langs x; sofaer har fronten mot -x, ting mot veggen har fronten mot +x ---------- */
+const CUSTOM={
+  table:{name:'Bord, firkantet',w:140,d:80,h:75},
+  round:{name:'Bord, rundt',w:100,d:100,h:75,round:true},
+  ctable:{name:'Salongbord, firkantet',w:100,d:60,h:45,kind:'table'},
+  cround:{name:'Salongbord, rundt',w:70,d:70,h:45,round:true,kind:'round'},
+  desk:{name:'Skrivebord',w:120,d:60,h:75,kind:'table'},
+  chair:{name:'Stol',w:45,d:52,h:85},
+  armchair:{name:'Lenestol',w:85,d:85,h:85,colors:true},
+  sofa:{name:'Sofa',w:200,d:90,h:85,colors:true,sofa:true},
+  bench:{name:'TV-benk',w:160,d:40,h:45,wall:true},
+  shelf:{name:'Hylle',w:80,d:30,h:180,wall:true},
+  dresser:{name:'Kommode',w:100,d:45,h:80,wall:true},
+  wardrobe:{name:'Skap',w:100,d:60,h:200,wall:true},
+  bed:{name:'Seng',w:160,d:200,h:45,colors:true},
+  tv:{name:'TV',w:123,d:6,h:71,noD:true,tv:true,wall:true},
+  rug:{name:'Teppe',w:200,d:300,h:1,noH:true},
+  box:{name:'Boks',w:100,d:50,h:75},
+};
+const ck=o=>CUSTOM[o&&o.k]?o.k:'box',ckind=o=>CUSTOM[ck(o)].kind||ck(o);
+function cLegs(g,w,d,h,mat,inset=0.05,sz=0.04){[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>boxR(a*(d/2-inset)-sz/2,a*(d/2-inset)+sz/2,0,h,b*(w/2-inset)-sz/2,b*(w/2-inset)+sz/2,mat,g));}
+function cBooks(g,x0,x1,y,z0,z1,maxH){let z=z0+0.01,i=0;while(z<z1-0.06){const bw=0.025+((i*37)%5)*0.008,bh=Math.min(maxH,0.2+((i*13)%4)*0.03);if(i%7===5){z+=0.08;i++;continue;}boxR(x0,x1,y,y+bh,z,z+bw,BOOKS[i%BOOKS.length],g);z+=bw+0.003;i++;}}
+function buildCustom(g,o){
+  const k=ckind(o),w=o.w/100,d=(CUSTOM[ck(o)].round?o.w:o.d)/100,h=o.h/100;
+  if(k==='table'){boxR(-d/2,d/2,h-0.03,h,-w/2,w/2,M.oak,g,0.006);cLegs(g,w,d,h-0.03,M.black);return;}
+  if(k==='round'){const r=w/2;cyl(r,r,0.03,0,h-0.015,0,M.oak,g,64);cyl(0.04,0.06,h-0.03,0,(h-0.03)/2,0,M.black,g);cyl(Math.min(0.28,r*0.6),Math.min(0.28,r*0.6),0.025,0,0.012,0,M.black,g,40);return;}
+  if(k==='chair'){const sh=Math.min(0.45,h*0.55);boxR(-d/2,d/2,sh-0.04,sh,-w/2,w/2,M.oak,g,0.012);cLegs(g,w,d,sh-0.04,M.black,0.04,0.03);
+    boxR(d/2-0.04,d/2,sh,h,-w/2+0.02,w/2-0.02,M.oak,g,0.012);return;}
+  if(k==='armchair'||k==='sofa'){
+    const sh=Math.min(0.45,h*0.55),a=Math.min(0.15,w*0.18),bt=Math.min(0.22,d*0.25),zi0=-w/2+a,zi1=w/2-a,ah=Math.min(h-0.05,sh+0.2);
+    legs(g,[[-d/2+0.04,-w/2+0.04],[d/2-0.04,-w/2+0.04],[-d/2+0.04,w/2-0.04],[d/2-0.04,w/2-0.04]]);
+    boxR(-d/2,d/2,LEG,sh-0.15,zi0,zi1,M.fabricDark,g,0.03);boxR(d/2-bt,d/2,LEG,h-0.12,zi0,zi1,M.fabricDark,g,0.05);
+    boxR(-d/2,d/2,LEG,ah,-w/2,zi0,M.fabricDark,g,0.05,0.008);boxR(-d/2,d/2,LEG,ah,zi1,w/2,M.fabricDark,g,0.05,0.008);
+    const n=k==='armchair'?1:Math.max(1,Math.round((zi1-zi0)/0.75)),cw=(zi1-zi0)/n;
+    for(let i=0;i<n;i++){const z0=zi0+i*cw+0.005,z1=zi0+(i+1)*cw-0.005;boxR(-d/2+0.01,d/2-bt,sh-0.15,sh,z0,z1,M.fabric,g,0.06,0.016);
+      const bc=boxR(d/2-bt-0.02,d/2-bt+0.2,sh+0.01,h,z0,z1,M.fabric,g,0.07,0.012);bc.rotation.z=-0.13;}
+    if(k==='sofa')seatPoint(g,-d/2+Math.min(0.5,(d-bt)*0.8),0);return;}
+  if(k==='bench'){boxR(-d/2,d/2,0.1,h-0.03,-w/2,w/2,M.white,g,0.008);boxR(-d/2,d/2,h-0.03,h,-w/2,w/2,M.oak,g,0.006);cLegs(g,w,d,0.1,M.oak,0.04,0.035);
+    const n=Math.max(1,Math.round(w/0.6));for(let i=1;i<n;i++)boxR(d/2-0.002,d/2+0.003,0.13,h-0.06,-w/2+i*w/n-0.002,-w/2+i*w/n+0.002,M.black,g);return;}
+  if(k==='shelf'){boxR(-d/2,d/2,0,h,-w/2,-w/2+0.02,M.oak,g);boxR(-d/2,d/2,0,h,w/2-0.02,w/2,M.oak,g);boxR(-d/2,-d/2+0.01,0,h,-w/2+0.02,w/2-0.02,M.white,g);
+    const n=Math.max(1,Math.round(h/0.38));for(let i=0;i<=n;i++){const y=Math.min(h-0.02,i*(h-0.02)/n);boxR(-d/2+0.01,d/2,y,y+0.02,-w/2+0.02,w/2-0.02,M.oak,g);
+      if(i<n&&d>0.15)cBooks(g,-d/2+0.02,d/2-0.03,y+0.02,-w/2+0.02,w/2-0.02,(h-0.02)/n-0.04);}return;}
+  if(k==='dresser'||k==='wardrobe'){boxR(-d/2,d/2,0.06,h,-w/2,w/2,M.white,g,0.008);cLegs(g,w,d,0.06,M.oak,0.04,0.035);
+    if(k==='dresser'){const n=Math.max(1,Math.round((h-0.08)/0.22)),rh=(h-0.08)/n;for(let i=0;i<n;i++){const y=0.08+i*rh;
+      boxR(d/2,d/2+0.004,y-0.003,y+0.003,-w/2+0.01,w/2-0.01,M.black,g);boxR(d/2,d/2+0.02,y+rh/2-0.01,y+rh/2+0.01,-0.08,0.08,M.steel,g);}}
+    else{const n=w>0.7?2:1;for(let i=1;i<n;i++)boxR(d/2,d/2+0.004,0.08,h-0.02,-0.002,0.002,M.black,g);
+      for(let i=0;i<n;i++){const zc=-w/2+(i+0.5)*w/n+(n>1?(i?-1:1)*(w/n/2-0.06):0);boxR(d/2,d/2+0.02,h*0.45,h*0.6,zc-0.01,zc+0.01,M.steel,g);}}
+    return;}
+  if(k==='bed'){boxR(-d/2,d/2,0.08,Math.max(0.15,h-0.2),-w/2,w/2,M.fabricDark,g,0.03);cLegs(g,w,d,0.08,M.sofaLeg,0.06,0.05);
+    boxR(-d/2+0.02,d/2-0.06,Math.max(0.15,h-0.2),h,-w/2+0.02,w/2-0.02,M.white,g,0.05,0.01);
+    boxR(d/2-0.08,d/2,0.08,Math.max(h+0.5,1.0),-w/2,w/2,M.fabric,g,0.04);
+    const np=w>1.1?2:1;for(let i=0;i<np;i++){const zc=-w/2+(i+0.5)*w/np;boxR(d/2-0.5,d/2-0.12,h,h+0.12,zc-Math.min(0.32,w/np/2-0.05),zc+Math.min(0.32,w/np/2-0.05),M.white,g,0.05,0.02);}
+    boxR(-d/2+0.02,-d/2+0.02+Math.min(0.9,d*0.45),h,h+0.02,-w/2+0.01,w/2-0.01,M.fabric,g,0.01);return;}
+  if(k==='tv'){const yc=1.145;boxR(-0.025,0.025,yc-h/2-0.02,yc+h/2+0.02,-w/2-0.015,w/2+0.015,M.black,g);
+    const sc=mesh(new THREE.PlaneGeometry(w,h),M.screen,g,false,false);sc.rotation.y=Math.PI/2;sc.position.set(0.027,yc,0);
+    const p=new THREE.Object3D();p.position.set(0.03,yc,0);p.userData.screen=true;g.add(p);return;}
+  if(k==='rug'){boxR(-d/2,d/2,0,0.012,-w/2,w/2,M.rug,g);return;}
+  boxR(-d/2,d/2,0,h,-w/2,w/2,M.custom,g,Math.min(0.025,w/4,d/4,h/4));
+  const dg=dimGroup(g);const l=label(o.n||'Boks');l.position.set(0,h+0.16,0);dg.add(l);
+}
+const itemColors=(t,o)=>!!(TYPES[t]&&TYPES[t].colors)||(t==='custom'&&!!CUSTOM[ck(o)].colors);
+/* kjøkkenmoduler: bygd rundt origo, dybde langs x med fronten mot -x og bredden langs z */
+function buildKBase(g,w,kind){
+  boxR(-0.297,0.3,0.1,0.86,-w/2+0.003,w/2-0.003,M.kitchen,g);
+  boxR(-0.27,0.3,0,0.1,-w/2+0.03,w/2-0.03,M.black,g);
+  boxR(-0.3,0.3,0.86,0.9,-w/2,w/2,M.worktop,g);
+  const doors=w>0.65?2:1,dw=w/doors;
+  for(let i=0;i<doors;i++){const z0=-w/2+i*dw;boxR(-0.306,-0.297,0.74,0.76,z0+0.05,z0+dw-0.05,M.steel,g);}
+  if(doors>1)boxR(-0.299,-0.296,0.12,0.84,-0.002,0.002,M.black,g);
+  if(kind==='sink'){boxR(-0.22,0.2,0.84,0.905,-Math.min(0.24,w/2-0.06),Math.min(0.24,w/2-0.06),M.steel,g);cyl(0.015,0.015,0.28,0.24,1.04,0,M.steel,g);}
+  if(kind==='stove')boxR(-0.27,0.27,0.901,0.906,-w/2+0.03,w/2-0.03,M.black,g);
+}
+function buildKTall(g,fridge){
+  boxR(-0.3,0.3,0,2.2,-0.295,0.295,M.kitchen,g);
+  if(fridge){boxR(-0.302,-0.299,1.3,1.32,-0.29,0.29,M.black,g);boxR(-0.32,-0.3,0.95,1.25,0.22,0.24,M.steel,g);boxR(-0.32,-0.3,1.4,1.75,0.22,0.24,M.steel,g);}
+  else boxR(-0.32,-0.3,0.95,1.6,0.22,0.24,M.steel,g);
+}
+function buildKUpper(g,w){boxR(-0.175,0.175,1.45,2.2,-w/2+0.003,w/2-0.003,M.kitchen,g);boxR(-0.186,-0.175,1.48,1.5,-w/2+0.08,w/2-0.08,M.steel,g);}
+function buildHood(g){boxR(-0.23,0.23,1.6,2.2,-0.27,0.27,M.steel,g);}
+const TYPES={
+  chaise:{group:'hanami',name:'3-seter sjeselong',size:'308 × 157 cm',sofa:true,home:true,colors:true,vh:true,build:buildChaise},
+  corner:{group:'hanami',name:'3-seter åpen ende',size:'295 × 215 cm',sofa:true,home:true,colors:true,vh:true,build:buildOpenEnd},
+  corner32:{group:'hanami',name:'32/23 hjørnesofa',size:'295 × 275 cm',sofa:true,home:true,colors:true,vh:true,build:buildCorner32},
+  sofa3:{group:'hanami',name:'3-seter',size:'218 × 100 cm',sofa:true,home:true,colors:true,build:g=>buildStraight(g,2.18,2,true)},
+  sofa25:{group:'hanami',name:'2,5-seter',size:'198 × 100 cm',sofa:true,home:true,colors:true,build:g=>buildStraight(g,1.98,2,true)},
+  seat1:{group:'hanami',name:'1-seter',size:'108 × 100 cm',colors:true,build:g=>buildStraight(g,1.08,1,true)},
+  chairup:{group:'hanami',name:'Stol hekledd',size:'80 × 100 cm',colors:true,build:g=>buildStraight(g,0.8,1,false)},
+  pall:{group:'hanami',name:'Pall',size:'90 × 70 cm, høyde 48',colors:true,build:buildPall},
+  neck:{group:'hanami',name:'Nakkestøtte',size:'Bredde 57 cm',colors:true,build:buildNeck},
+  chaise250:{group:'sofa2',name:'Sjeselongsofa 250',size:'250 × 162 cm',sofa:true,home:true,colors:true,vh:true,build:buildChaise250},
+  tv55:{name:'TV 55″',size:'123 × 71 cm',home:true,tv:true,build:g=>buildTV(g,1.21,0.68)},
+  tv65:{name:'TV 65″',size:'146 × 84 cm',home:true,tv:true,build:g=>buildTV(g,1.43,0.81)},
+  coffee:{name:'Salongbord, rundt',size:'Ø 66 cm',home:true,build:buildCoffee},
+  dining:{name:'Spisebord med 4 stoler',size:'Ø 100 cm',home:true,build:buildDining},
+  tvbench:{name:'TV-benk',size:'160 × 40 cm',home:true,build:buildTvBench},
+  shelf:{name:'Bokhylle',size:'80 × 30 × 200 cm',build:buildShelf},
+  lamp:{name:'Gulvlampe',size:'Ø 38 cm',build:buildLamp},
+  plant:{name:'Plante',size:'Ø 35 cm',home:true,build:buildPlant},
+  rug:{name:'Teppe',size:'285 × 325 cm',home:true,build:buildRug},
+  kb40:{group:'kitchen',name:'Benkeskap 40',size:'40 × 60 cm',build:g=>buildKBase(g,0.4)},
+  kb60:{group:'kitchen',name:'Benkeskap 60',size:'60 × 60 cm',build:g=>buildKBase(g,0.6)},
+  ksink:{group:'kitchen',name:'Benk med vask 80',size:'80 × 60 cm',build:g=>buildKBase(g,0.8,'sink')},
+  kstove:{group:'kitchen',name:'Benk med koketopp 60',size:'60 × 60 cm',build:g=>buildKBase(g,0.6,'stove')},
+  kfridge:{group:'kitchen',name:'Kjøleskap 60',size:'60 × 60 × 220 cm',build:g=>buildKTall(g,true)},
+  ktall:{group:'kitchen',name:'Høyskap 60',size:'60 × 60 × 220 cm',build:g=>buildKTall(g,false)},
+  kupper:{group:'kitchen',name:'Overskap 60',size:'60 × 35 cm',build:g=>buildKUpper(g,0.6)},
+  khood:{group:'kitchen',name:'Ventilator 60',size:'60 × 46 cm',build:buildHood},
+  custom:{name:'Eget møbel',build:buildCustom},
+};
+// stoffene på produktarket (fargene er anslått fra bildet) og de tre bentypene
+function fabMat(ui,f){const c=new THREE.Color(ui).convertSRGBToLinear().multiplyScalar(f/0.75);c.r=Math.min(1,c.r);c.g=Math.min(1,c.g);c.b=Math.min(1,c.b);
+  return new THREE.MeshStandardMaterial({color:c,map:fabricTexLight,roughness:0.97});}
+const COLORS={};
+[['sand','Lys sand','#d9d4cb'],['brun','Mørk brun','#5f514d'],['rust','Rust','#a85c36'],['gra','Grå','#8f8f8d'],['krem','Krem','#f3f0e1'],
+ ['mork','Mørk grå','#575c60'],['lysgra','Lys grå','#c3c4c4'],['plomme','Plommegrå','#6f6367'],['oliven','Oliven','#71735a'],['oker','Oker','#b28c50']]
+ .forEach(([k,n,ui])=>COLORS[k]={name:n,ui,main:fabMat(ui,1),dark:fabMat(ui,0.82)});
+const LEGS={};
+[['lyseik','Oak white (lys eik)','#d9c6a3'],['roykt','Smoked oak (røkt eik)','#6a4a34'],['sort','Painted black (sortmalt)','#1e1e1e']]
+ .forEach(([k,n,ui])=>LEGS[k]={name:n,ui,mat:new THREE.MeshStandardMaterial({color:new THREE.Color(ui).convertSRGBToLinear(),roughness:k==='sort'?0.45:0.6})});
+function paintItem(g,c,l){
+  const C=COLORS[c]||COLORS.mork,L=LEGS[l]||LEGS.roykt;
+  g.traverse(m=>{if(!m.isMesh)return;let role=m.userData.fab;
+    if(!role){if(m.material===M.fabric)role='main';else if(m.material===M.fabricDark)role='dark';else if(m.material===M.sofaLeg)role='leg';else return;m.userData.fab=role;}
+    m.material=role==='leg'?L.mat:C[role];});
+}
+
+
+/* ================= materialer for bygg ================= */
+floorTex.repeat.set(1,1);
+const tileTex=canvasTex(256,256,(g,w,h)=>{
+  g.fillStyle='#e7e5e0';g.fillRect(0,0,w,h);
+  const d=g.getImageData(0,0,w,h);for(let i=0;i<w*h;i++){const n=(Math.random()-.5)*14;d.data[i*4]+=n;d.data[i*4+1]+=n;d.data[i*4+2]+=n;}g.putImageData(d,0,0);
+  g.strokeStyle='rgba(110,110,104,.55)';g.lineWidth=4;g.strokeRect(0,0,w,h);
+},[1,1]);
+const FLOORMATS={};
+[['lys','Lys eik','#e9d7bd','#ffffff'],['hvit','Hvitpigmentert eik','#f1e9de','#fff6ee'],['eik','Eik','#c9a274','#e2cdb4'],['valnott','Valnøtt','#8a6448','#9c8778'],['gra','Grå eik','#bdb8ae','#d3d1cc']]
+  .forEach(([k,n,ui,tint])=>FLOORMATS[k]={name:n,ui,uv:[0.76,1.52],mat:new THREE.MeshStandardMaterial({map:floorTex,color:new THREE.Color(tint).convertSRGBToLinear(),roughness:0.55})});
+FLOORMATS.flis={name:'Fliser 30 × 30',ui:'#dcdad4',uv:[0.3,0.3],mat:new THREE.MeshStandardMaterial({map:tileTex,roughness:0.4})};
+FLOORMATS.betong={name:'Betong (ute)',ui:'#b8b9b6',uv:[1,1],mat:M.slab,outdoor:true};
+const wallMatCache={};
+function wallMatFor(hex){return wallMatCache[hex]||(wallMatCache[hex]=new THREE.MeshStandardMaterial({color:new THREE.Color(hex).convertSRGBToLinear(),roughness:0.92}));}
+const DOORARC=new THREE.MeshBasicMaterial({color:0x7d8c88,side:THREE.DoubleSide});
+const PREV=new THREE.MeshBasicMaterial({color:0x2fbfa5,transparent:true,opacity:0.55,depthWrite:false});
+const HANDLE=new THREE.MeshBasicMaterial({color:0x2fbfa5,depthTest:false});
+const mk=a=>Object.fromEntries(a.map(([k,n,ui])=>[k,{name:n,ui}]));
+const PAINT=mk([['#f2f0eb','Hvit','#f2f0eb'],['#ece3d4','Varm hvit','#ece3d4'],['#d8d9d5','Lys grå','#d8d9d5'],['#cbbfad','Greige','#cbbfad'],['#b8c1ad','Salvie','#b8c1ad'],['#a8b7c1','Dueblå','#a8b7c1'],['#c98c6d','Terrakotta','#c98c6d'],['#4f5f53','Mørk grønn','#4f5f53'],['#3d4a5c','Mørk blå','#3d4a5c']]);
+const FRONTS=mk([['#f4f4f2','Hvit','#f4f4f2'],['#cfd1cf','Lys grå','#cfd1cf'],['#9fab97','Salvie','#9fab97'],['#34405a','Mørk blå','#34405a'],['#262728','Sort','#262728'],['#c9a57a','Eik','#c9a57a']]);
+const FLOORSET=Object.fromEntries(Object.entries(FLOORMATS).map(([k,v])=>[k,{name:v.name,ui:v.ui}]));
+const INDOORSET=Object.fromEntries(Object.entries(FLOORSET).filter(([k])=>!FLOORMATS[k].outdoor));
+const ground=mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xcfd5cf,roughness:1}),stageScene,false,true);
+ground.rotation.x=-Math.PI/2;ground.position.y=-0.015;
+const grid1=new THREE.GridHelper(40,40,0x51625d,0x51625d),grid2=new THREE.GridHelper(40,400,0x7d8c88,0x7d8c88);
+[grid1,grid2].forEach((g,i)=>{g.material.transparent=true;g.material.opacity=i?0.12:0.35;g.material.depthWrite=false;g.position.y=0.004;g.visible=false;stageScene.add(g);});
+
+/* ================= prosjektmodell ================= */
+const T_WALL=0.15;
+const OPEN_TYPES={door:{name:'Dør',w:0.9,h:2.1,sill:0},open:{name:'Åpning',w:0.9,h:2.1,sill:0},window:{name:'Vindu',w:1.2,h:1.2,sill:0.9},bigwin:{name:'Stort vindu',w:2.0,h:1.75,sill:0.45},glassdoor:{name:'Balkongdør',w:0.9,h:2.2,sill:0}};
+const WALLNAMES={tv:'TV-vegg',balkong:'Balkongvegg',sovV:'Soveromsvegg mot stua',sovH:'Soveromsvegg mot kjøkkenet',kjokken:'Kjøkkenvegg',nedre:'Nedre vegg mot entré'};
+const nid=()=>Math.random().toString(36).slice(2,9);
+const R0={D:5.10,WL:3.76,WT:6.16,DK:3.37};
+let P=null; // åpent prosjekt
+
+function kitchenItems(R){
+  const {WL,WT,DK}=R,out=[],xr=WT-0.3;
+  // langs kjøkkenveggen: benk, benk, koketopp, fyll, kjøleskap og høyskap mot soveromsveggen
+  const tallN=DK>=2.95?2:(DK>=2.36?1:0),tS=DK-0.585*tallN;
+  let z=0;[['kb60',0.6],['kb60',0.6],['kstove',0.6]].forEach(([t,w])=>{if(z+w<=tS+0.001){out.push({t,x:xr,z:z+w/2,r:0});z+=w;}});
+  while(tS-z>=0.38){const w=tS-z>=0.6?0.6:0.4;out.push({t:w===0.6?'kb60':'kb40',x:xr,z:z+w/2,r:0});z+=w;}
+  if(tallN>=1)out.push({t:'kfridge',x:xr,z:tS+0.2925,r:0});
+  if(tallN>=2)out.push({t:'ktall',x:xr,z:tS+0.8775,r:0});
+  out.push({t:'kupper',x:WT-0.175,z:0.3,r:0},{t:'kupper',x:WT-0.175,z:0.9,r:0});
+  if(tS>=1.8)out.push({t:'khood',x:WT-0.23,z:1.5,r:0});
+  // langs nedre vegg: benker og vask til høyre
+  const bs=WL-0.04,be=WT-0.6;let x=bs;
+  if(be-bs>=0.8){
+    const sinkX=be-0.4;let room=sinkX-0.4-x;
+    while(room>=0.38){const w=room>=0.6?0.6:0.4;out.push({t:w===0.6?'kb60':'kb40',x:x+w/2,z:0.3,r:Math.PI/2});x+=w;room-=w;}
+    out.push({t:'ksink',x:sinkX,z:0.3,r:Math.PI/2});
+    for(let ux=bs;ux+0.6<=be+0.001;ux+=0.6)out.push({t:'kupper',x:ux+0.3,z:0.175,r:Math.PI/2});
+  }
+  return out;
+}
+function templateProject(R,name){
+  const {D,WL,WT,DK}=R,h=T_WALL/2,d0=WL-0.91,d1=WL-0.07;
+  const W=(id,a,b,open=[],extra={})=>Object.assign({id,a,b,t:T_WALL,h:2.5,open},extra);
+  const op=(type,pos,w,hh,sill)=>({id:nid(),type,pos,w,h:hh,sill});
+  const walls=[
+    W('tv',[-h,-h],[-h,D+h]),
+    W('balkong',[-h,D+h],[WL+h,D+h],[op('bigwin',0.42+h,Math.max(0.6,WL-1.81),1.75,0.45),op('glassdoor',WL-1.24+h,0.82,2.15,0)]),
+    W('sovV',[WL+h,DK+h],[WL+h,D+h]),
+    W('sovH',[WL+h,DK+h],[WT+h,DK+h],WT-WL>=1.6?[op('door',0.455,0.81,2.08,0)]:[]),
+    W('kjokken',[WT+h,-h],[WT+h,DK+h]),
+    W('nedre',[-h,-h],[WT+h,-h],[op('open',d0+h,0.84,2.1,0)]),
+    W('entreV',[d0-h,-h],[d0-h,-1.675]),W('entreH',[d1+h,-h],[d1+h,-1.675]),W('entreB',[d0-h,-1.675],[d1+h,-1.675]),
+    W('rekkverk',[-h,D+2.05],[WL+h,D+2.05],[],{kind:'rail',t:0.04,h:1.0}),
+  ];
+  const floors=[{id:nid(),x0:0,z0:0,x1:WL,z1:D,mat:'lys'},{id:nid(),x0:WL,z0:0,x1:WT,z1:DK,mat:'lys'},{id:nid(),x0:d0,z0:-1.6,x1:d1,z1:0,mat:'lys'},{id:nid(),x0:-0.15,z0:D+0.15,x1:WL+0.15,z1:D+2.05,mat:'betong'}];
+  const items=['chaise','tv55','coffee','dining','plant','rug'].map(t=>({t})).concat(kitchenItems(R));
+  return {id:nid(),name:name||'Leiligheten',updated:Date.now(),walls,floors,items,colors:{wall:'#f2f0eb',front:'#f4f4f2'}};
+}
+function blankProject(name){return {id:nid(),name:name||'Nytt prosjekt',updated:Date.now(),walls:[],floors:[],items:[],colors:{wall:'#f2f0eb',front:'#f4f4f2'}};}
+
+/* ================= geometri: vegger, gulv, tak ================= */
+const roomGroup=new THREE.Group();scene.add(roomGroup);
+const labelGroup=new THREE.Group();labelGroup.visible=false;scene.add(labelGroup);
+let wallViews=[],pickWalls=[],pickFloors=[],pickOpens=[];
+const wallLen=w=>Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);
+const same=(p,q,eps=0.01)=>Math.abs(p[0]-q[0])<eps&&Math.abs(p[1]-q[1])<eps;
+function extendAt(w,p){
+  const ux=(w.b[0]-w.a[0])/(wallLen(w)||1),uz=(w.b[1]-w.a[1])/(wallLen(w)||1);
+  return P.walls.some(v=>{if(v===w||v.kind)return false;if(!same(v.a,p)&&!same(v.b,p))return false;
+    const L=wallLen(v)||1,vx=(v.b[0]-v.a[0])/L,vz=(v.b[1]-v.a[1])/L;return Math.abs(ux*vz-uz*vx)>0.05;});
+}
+function disposeGroup(gr){gr.traverse(o=>{if(o.isSprite){o.material.map.dispose();o.material.dispose();}else if(o.geometry)o.geometry.dispose();});gr.clear();}
+function floorMesh(f,y,ceilingSide){
+  const w=f.x1-f.x0,d=f.z1-f.z0;if(w<0.02||d<0.02)return null;
+  const FM=FLOORMATS[f.mat]||FLOORMATS.lys,geo=new THREE.PlaneGeometry(w,d);
+  const pos=geo.attributes.position,uv=geo.attributes.uv,cx=(f.x0+f.x1)/2,cz=(f.z0+f.z1)/2;
+  for(let i=0;i<pos.count;i++)uv.setXY(i,(cx+pos.getX(i))/FM.uv[0],(cz-pos.getY(i))/FM.uv[1]);
+  const m=mesh(geo,ceilingSide?M.ceil:FM.mat,roomGroup,false,!ceilingSide);
+  m.rotation.x=ceilingSide?Math.PI/2:-Math.PI/2;m.position.set(cx,y,cz);return m;
+}
+function buildOpening(o,s,en,t,parent,w,wallH){
+  const tag=m=>{m.userData.openId=o.id;m.userData.wallId=w.id;pickOpens.push(m);return m;};
+  const y0=o.sill,y1=Math.min(wallH,o.sill+o.h),f=0.05,zd=Math.min(0.035,t/2);
+  if(o.type==='open'){
+    tag(boxR(s,s+0.02,0,y1,-t/2-0.005,t/2+0.005,M.frame,parent));tag(boxR(en-0.02,en,0,y1,-t/2-0.005,t/2+0.005,M.frame,parent));tag(boxR(s,en,y1-0.02,y1,-t/2-0.005,t/2+0.005,M.frame,parent));return;}
+  if(o.type==='door'){
+    tag(boxR(s,s+0.04,0,y1,-t/2-0.01,t/2+0.01,M.frame,parent));tag(boxR(en-0.04,en,0,y1,-t/2-0.01,t/2+0.01,M.frame,parent));tag(boxR(s,en,y1-0.04,y1,-t/2-0.01,t/2+0.01,M.frame,parent));
+    tag(boxR(s+0.04,en-0.04,0.01,y1-0.04,-0.02,0.02,M.white,parent));
+    tag(cyl(0.012,0.012,0.12,en-0.12,1.02,-0.06,M.steel,parent)).rotation.x=Math.PI/2;tag(cyl(0.012,0.012,0.12,en-0.12,1.02,0.06,M.steel,parent)).rotation.x=Math.PI/2;return;}
+  // vindu og balkongdør: karm og glass
+  tag(boxR(s,en,y0,y0+f,-zd,zd,M.frame,parent));tag(boxR(s,en,y1-f,y1,-zd,zd,M.frame,parent));
+  tag(boxR(s,s+f,y0,y1,-zd,zd,M.frame,parent));tag(boxR(en-f,en,y0,y1,-zd,zd,M.frame,parent));
+  const panes=(o.type==='bigwin'&&en-s>1.3)||(o.type==='window'&&en-s>1.4)?2:1,pw=(en-s)/panes;
+  if(panes>1)tag(boxR(s+pw-f/2,s+pw+f/2,y0,y1,-zd,zd,M.frame,parent));
+  const gl=mesh(new THREE.PlaneGeometry(en-s-2*f,y1-y0-2*f),M.glass,parent,false,false);gl.position.set((s+en)/2,(y0+y1)/2,0);tag(gl);
+  if(o.type==='glassdoor')tag(boxR(en-0.12,en-0.1,1.0,1.2,-0.05,0.05,M.steel,parent));
+}
+function buildWall(w){
+  const ax=w.a[0],az=w.a[1],dx=w.b[0]-ax,dz=w.b[1]-az,L=Math.hypot(dx,dz);if(L<0.05)return;
+  const t=w.t||T_WALL,hh=w.h||H,rail=w.kind==='rail';
+  const e0=!rail&&extendAt(w,w.a)?t/2:0,e1=!rail&&extendAt(w,w.b)?t/2:0;
+  const g=new THREE.Group();g.position.set(ax,0,az);g.rotation.y=Math.atan2(-dz,dx);roomGroup.add(g);
+  const full=new THREE.Group(),stub=new THREE.Group();g.add(full,stub);stub.visible=false;
+  const view={w,g,full,stub:rail?null:stub,a:[ax,az],b:[w.b[0],w.b[1]]};
+  if(rail){
+    const pm=mesh(new THREE.PlaneGeometry(L,0.85),M.glass,full,false,false);pm.position.set(L/2,0.5,0);pm.userData.wallId=w.id;pickWalls.push(pm);
+    const top=boxR(-0.02,L+0.02,0.95,1.0,-0.025,0.025,M.frame,full);top.userData.wallId=w.id;pickWalls.push(top);
+    for(let x=0;x<=L+0.001;x+=Math.max(0.3,L/Math.max(1,Math.round(L/1.2))))boxR(x-0.02,x+0.02,0,0.95,-0.02,0.02,M.frame,full);
+  }else{
+    const mat=wallMatFor(w.color||P.colors.wall),seg=(x0,x1,y0,y1)=>{if(x1-x0<0.005||y1-y0<0.005)return;const m=boxR(x0,x1,y0,y1,-t/2,t/2,mat,full);m.userData.wallId=w.id;pickWalls.push(m);};
+    let x=-e0;
+    (w.open||[]).slice().sort((p,q)=>p.pos-q.pos).forEach(o=>{
+      const s=clamp(o.pos,0,L),en=clamp(o.pos+o.w,0,L);if(en-s<0.05)return;
+      seg(x,s,0,hh);seg(s,en,0,o.sill);seg(s,en,Math.min(hh,o.sill+o.h),hh);buildOpening(o,s,en,t,full,w,hh);x=Math.max(x,en);});
+    seg(x,L+e1,0,hh);
+    // senket vegg: dører, åpninger og balkongdører lager hakk, med terskel og slagretning på gulvet
+    let sx=-e0;
+    (w.open||[]).filter(o=>o.sill<0.2).slice().sort((p,q)=>p.pos-q.pos).forEach(o=>{
+      const s0=clamp(o.pos,0,L),s1=clamp(o.pos+o.w,0,L);if(s1-s0<0.05)return;
+      if(s0-sx>0.005){const sm=boxR(sx,s0,0,0.2,-t/2,t/2,mat,stub);sm.userData.wallId=w.id;pickWalls.push(sm);}
+      const th=boxR(s0,s1,0,0.012,-t/2,t/2,o.type==='open'?mat:M.oak,stub);th.userData.openId=o.id;th.userData.wallId=w.id;pickOpens.push(th);
+      if(o.type==='door'||o.type==='glassdoor'){const rr=s1-s0,arc=new THREE.Mesh(new THREE.RingGeometry(rr-0.012,rr,40,1,0,Math.PI/2),DOORARC);arc.rotation.x=-Math.PI/2;arc.position.set(s0,0.006,-t/2);stub.add(arc);
+        const leaf=boxR(s0,s0+0.03,0,0.02,-t/2-rr,-t/2,M.white,stub);leaf.userData.openId=o.id;leaf.userData.wallId=w.id;pickOpens.push(leaf);}
+      sx=s1;});
+    if(L+e1-sx>0.005){const sm=boxR(sx,L+e1,0,0.2,-t/2,t/2,mat,stub);sm.userData.wallId=w.id;pickWalls.push(sm);}
+    const l=label(Math.round(L*100)+' cm','#2e5c55');l.position.set(ax+dx/2,hh+0.25,az+dz/2);l.userData.view=view;labelGroup.add(l);
+  }
+  wallViews.push(view);
+}
+function bounds(){
+  let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+  const add=(x,z)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);};
+  P.walls.forEach(w=>{add(...w.a);add(...w.b);});P.floors.forEach(f=>{add(f.x0,f.z0);add(f.x1,f.z1);});
+  if(!isFinite(x0)){x0=-3;x1=3;z0=-3;z1=3;}
+  return {x0,x1,z0,z1,cx:(x0+x1)/2,cz:(z0+z1)/2,s:Math.max(x1-x0,z1-z0,3)};
+}
+function buildGeometry(){
+  disposeGroup(roomGroup);disposeGroup(labelGroup);
+  wallViews=[];pickWalls=[];pickFloors=[];pickOpens=[];
+  P.floors.forEach(f=>{const m=floorMesh(f,0.001,false);if(m){m.userData.floorId=f.id;pickFloors.push(m);}
+    if(!(FLOORMATS[f.mat]||{}).outdoor)floorMesh(f,H,true);});
+  P.walls.forEach(buildWall);
+  M.kitchen.color.set(P.colors.front).convertSRGBToLinear();
+  const b=bounds(),k=Math.max(1,b.s/6);curBounds=b;
+  sun.target.position.set(b.cx,0,b.cz);sun.position.set(b.cx-1.6*k,5*k,b.cz+8.1*k);
+  const sc=sun.shadow.camera,r=b.s/2+3;sc.left=-r;sc.right=r;sc.top=r;sc.bottom=-r;sc.far=30*k;sc.updateProjectionMatrix();
+  grid1.position.set(Math.round(b.cx),0.004,-Math.round(b.cz));grid2.position.copy(grid1.position);
+  applyCutaway(true);refreshBuildSel();
+}
+// veggvisning som i The Sims: vegger mellom kameraet og det du ser på, blir senket
+let wallMode='kuttet',curBounds=null;
+function segX(ax,az,bx,bz,cx,cz,dx,dz){const d=(bx-ax)*(dz-cz)-(bz-az)*(dx-cx);if(Math.abs(d)<1e-9)return false;
+  const t=((cx-ax)*(dz-cz)-(cz-az)*(dx-cx))/d,u=((cx-ax)*(bz-az)-(cz-az)*(bx-ax))/d;return t>0&&t<1&&u>=0&&u<=1;}
+function applyCutaway(){
+  const cx=camera.position.x,cz=-camera.position.z,tx=controls.target.x,tz=-controls.target.z;
+  const dx=tx-cx,dz=tz-cz,len=Math.hypot(dx,dz)||1,px=-dz/len,pz=dx/len;
+  const B=curBounds,outside=B&&(cx<B.x0-0.2||cx>B.x1+0.2||cz<B.z0-0.2||cz>B.z1+0.2);
+  wallViews.forEach(v=>{if(!v.stub)return;let cut=wallMode==='nede';
+    // utenfra: vegger som vender mot kameraet (kameraet står på motsatt side av veggen fra midten av huset) senkes
+    if(wallMode==='kuttet'&&outside){const mx=(v.a[0]+v.b[0])/2,mz=(v.a[1]+v.b[1])/2,nx=-(v.b[1]-v.a[1]),nz=v.b[0]-v.a[0];
+      const sc=(cx-mx)*nx+(cz-mz)*nz,sm=(B.cx-mx)*nx+(B.cz-mz)*nz;if(sc*sm<0&&Math.abs(sm)>0.05*Math.hypot(nx,nz))cut=true;}
+    if(wallMode==='kuttet'&&len>0.3){for(const k of [-2.4,-1.2,0,1.2,2.4]){if(segX(cx,cz,tx+px*k,tz+pz*k,v.a[0],v.a[1],v.b[0],v.b[1])){cut=true;break;}}}
+    v.full.visible=!cut;v.stub.visible=cut;});
+}
+
+/* ================= møbler ================= */
+const _b=new THREE.Box3(),_box=new THREE.Box3();
+function contentBox(obj,box){obj.updateMatrixWorld(true);box.makeEmpty();
+  (function walk(o){if(o.userData.dim||o.visible===false&&o!==obj)return;if(o.isMesh){o.geometry.boundingBox||o.geometry.computeBoundingBox();_b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);box.union(_b);}o.children.forEach(walk);})(obj);return box;}
+const dimToggle=document.getElementById('dimToggle');
+const items=[];let uid=0;
+function applyDims(g){g.traverse(o=>{if(o.userData.dim)o.visible=dimToggle.checked;});}
+function makeItem(t,o){
+  const T=TYPES[t],outer=new THREE.Group(),mir=new THREE.Group(),inner=new THREE.Group();outer.add(mir);mir.add(inner);
+  T.build(inner,o||{});
+  contentBox(outer,_box);const c=_box.getCenter(new THREE.Vector3());inner.position.set(-c.x,0,-c.z);
+  if(itemColors(t,o)){o=Object.assign({},o||{});o.c=COLORS[o.c]?o.c:'mork';o.l=LEGS[o.l]?o.l:'roykt';paintItem(outer,o.c,o.l);}
+  if(T.vh&&o&&o.f)mir.scale.z=-1;
+  outer.userData={movable:true,type:t,name:(o&&o.n)||T.name,sofa:!!T.sofa||(t==='custom'&&!!CUSTOM[ck(o)].sofa),tv:!!T.tv||(t==='custom'&&!!CUSTOM[ck(o)].tv),mir,opts:o||null,home:{x:c.x,z:c.z},id:++uid};
+  return outer;
+}
+function addItem(t,o,place,atView){
+  const g=makeItem(t,o);let x,z,r=0;
+  if(place&&place.x!=null){x=place.x;z=place.z;r=place.r||0;}
+  else if(atView){const b=bounds();x=clamp(controls.target.x,b.x0+0.4,b.x1-0.4);z=clamp(-controls.target.z,b.z0+0.4,b.z1-0.4);}
+  else{x=g.userData.home.x;z=g.userData.home.z;}
+  g.position.set(x,0,z);g.rotation.y=r;scene.add(g);
+  if(atView&&(g.userData.sofa||g.userData.tv)){ // ikke oppå en annen sofa eller TV
+    const flag=g.userData.sofa?'sofa':'tv',others=items.filter(o=>o.userData[flag]).map(o=>contentBox(o,new THREE.Box3()).expandByScalar(-0.02));
+    for(let i=0;i<50;i++){contentBox(g,_box);if(!others.some(b=>b.intersectsBox(_box)))break;if(flag==='sofa')g.position.x+=0.1;else g.position.z+=0.1;}
+  }
+  if(place&&place.k)g.userData.locked=true;
+  items.push(g);applyDims(g);return g;
+}
+function removeItem(g){scene.remove(g);items.splice(items.indexOf(g),1);g.traverse(o=>{if(o.isSprite){o.material.map.dispose();o.material.dispose();}else if(o.geometry)o.geometry.dispose();});}
+const serItems=()=>items.map(g=>({t:g.userData.type,o:g.userData.opts,x:+g.position.x.toFixed(3),z:+g.position.z.toFixed(3),r:+g.rotation.y.toFixed(4),k:g.userData.locked?1:0}));
+
+/* ================= TV-avstand og måltavle ================= */
+const tvDim=new THREE.Group();tvDim.userData.dim=true;scene.add(tvDim);
+const seatMat=new THREE.MeshBasicMaterial({color:0xd63a2c,transparent:true,opacity:0.55,depthTest:false});
+let lastDim='';
+function seatAndScreen(){
+  const wp=new THREE.Vector3();let scr=null,best=null;
+  items.filter(g=>g.userData.tv).forEach(t=>{t.updateMatrixWorld(true);t.traverse(o=>{if(o.userData.screen&&!scr){o.getWorldPosition(wp);scr={x:wp.x,y:wp.y,z:-wp.z};}});});
+  items.filter(g=>g.userData.sofa).forEach(s=>{s.updateMatrixWorld(true);s.traverse(o=>{if(!o.userData.seat)return;o.getWorldPosition(wp);
+    const x=wp.x,z=-wp.z,d=scr?Math.hypot(x-scr.x,z-scr.z):0;if(!best||d<best.d)best={d,x,z,name:s.userData.name};});});
+  return {scr,best};
+}
+function updateReadout(){
+  const {scr,best}=seatAndScreen(),rDist=document.getElementById('rDist'),rSofa=document.getElementById('rSofa');
+  let key='none';
+  if(best&&scr){best.cm=Math.round(best.d*100);rDist.textContent=best.cm+' cm';rSofa.textContent=best.name+' · fra skjermen til hodet';
+    key=[best.cm,best.x,best.z,scr.x,scr.z].map(v=>Math.round(v*50)).join('|');}
+  else{rDist.textContent='–';rSofa.textContent=!best?'Ingen sofa i rommet':'Legg inn en TV fra katalogen';}
+  if(key!==lastDim){lastDim=key;disposeGroup(tvDim);
+    if(key!=='none'&&best.cm>2){dimLine(tvDim,[scr.x,scr.z],[best.x,best.z],1.1,best.cm+' cm');
+      const head=new THREE.Mesh(new THREE.SphereGeometry(0.09,24,16),seatMat);head.position.set(best.x,1.1,best.z);head.renderOrder=9;tvDim.add(head);}}
+  tvDim.visible=dimToggle.checked&&!dimHidden;
+  let area=0;P.floors.forEach(f=>{if(!(FLOORMATS[f.mat]||{}).outdoor)area+=(f.x1-f.x0)*(f.z1-f.z0);});
+  document.getElementById('rArea').textContent=area?area.toFixed(1).replace('.',',')+' m²':'–';
+  document.getElementById('rAreaNote').textContent=P.floors.length?`${P.floors.length} gulvflater · ${P.walls.filter(w=>!w.kind).length} vegger`:'Tegn et rom med «Bygg» → «Rom»';
+  const furn=items.filter(g=>TYPES[g.userData.type].group!=='kitchen'),kit=items.length-furn.length;
+  document.getElementById('rCount').textContent=furn.length;
+  const counts={};furn.forEach(g=>{counts[g.userData.name]=(counts[g.userData.name]||0)+1;});
+  document.getElementById('rList').textContent=(Object.entries(counts).map(([n,c])=>c>1?`${n} ×${c}`:n).join(' · ')||'Tomt rom')+(kit?` · pluss ${kit} kjøkkenmoduler`:'');
+}
+function changed(){updateReadout();}
+dimToggle.onchange=()=>{items.forEach(applyDims);tvDim.visible=dimToggle.checked;};
+
+/* ================= lys ================= */
+stageScene.add(new THREE.HemisphereLight(0xf4f7fb,0xb39b80,0.62));
+const sun=new THREE.DirectionalLight(0xfff1dc,1.25);
+scene.add(sun,sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.near=0.5;
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.025;
+const fill=new THREE.DirectionalLight(0xe6eef5,0.28);fill.position.set(8,4,-1);stageScene.add(fill);
+
+/* ================= kameravinkler ================= */
+function largestFloor(){let best=null;P.floors.forEach(f=>{if((FLOORMATS[f.mat]||{}).outdoor)return;const a=(f.x1-f.x0)*(f.z1-f.z0);if(!best||a>best.a)best={f,a};});return best&&best.f;}
+const views=[
+  {id:'dukke',name:'Dukkehus',f:()=>{const b=bounds();return {pos:[b.x0-b.s*0.22,b.s*0.62+2.2,b.z0-b.s*0.28],tgt:[b.cx,0.3,b.cz]};}},
+  {id:'oven',name:'Ovenfra',f:()=>{const b=bounds();return {pos:[b.cx,Math.max(7,b.s*1.45),b.cz-0.07],tgt:[b.cx,0,b.cz]};}},
+  {id:'inne',name:'Inne i rommet',f:()=>{const f=largestFloor();if(!f)return null;const cx=(f.x0+f.x1)/2,cz=(f.z0+f.z1)/2;
+    return (f.x1-f.x0)>=(f.z1-f.z0)?{pos:[f.x1-0.4,1.55,cz],tgt:[f.x0,0.8,cz]}:{pos:[cx,1.55,f.z0+0.4],tgt:[cx,0.8,f.z1]};}},
+  {id:'sofa',name:'Fra sofaen',hideDims:true,f:()=>{const {scr,best}=seatAndScreen();if(!best||!scr)return null;return {pos:[best.x,1.15,best.z],tgt:[scr.x,1.0,scr.z]};}},
+  {id:'mot',name:'Mot sofaen',f:()=>{const {scr,best}=seatAndScreen();if(!best||!scr)return null;const dx=best.x-scr.x,dz=best.z-scr.z,l=Math.hypot(dx,dz)||1;
+    return {pos:[scr.x+dx/l*0.35,1.5,scr.z+dz/l*0.35],tgt:[best.x,0.55,best.z]};}},
+];
+const chipsEl=document.getElementById('camChips'),tagEl=document.getElementById('viewTag');
+views.forEach(v=>{const b=document.createElement('button');b.type='button';b.id='cam-'+v.id;b.textContent=v.name;b.setAttribute('aria-pressed','false');b.onclick=()=>goTo(v);chipsEl.appendChild(b);v.btn=b;});
+const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tween=null;
+function goTo(v,instant){
+  const r=v.f();if(!r){toast(v.id==='inne'?'Tegn et rom først.':'Legg inn både en sofa og en TV for å bruke denne vinkelen.');return;}
+  views.forEach(o=>o.btn.setAttribute('aria-pressed',o===v?'true':'false'));tagEl.textContent=v.name;dimHidden=!!v.hideDims;tvDim.visible=dimToggle.checked&&!dimHidden;
+  const p1=new THREE.Vector3(r.pos[0],r.pos[1],-r.pos[2]),t1=new THREE.Vector3(r.tgt[0],r.tgt[1],-r.tgt[2]);
+  if(instant||reduce){camera.position.copy(p1);controls.target.copy(t1);controls.update();tween=null;return;}
+  tween={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,start:performance.now(),dur:1000};
+}
+let dimHidden=false;
+function freeView(){tween=null;if(dimHidden){dimHidden=false;tvDim.visible=dimToggle.checked;}tagEl.textContent='Fri vinkel';views.forEach(o=>o.btn.setAttribute('aria-pressed','false'));}
+controls.addEventListener('start',freeView);
+document.querySelectorAll('#wallSeg button').forEach(b=>b.onclick=()=>{wallMode=b.dataset.m;document.querySelectorAll('#wallSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));applyCutaway();});
+
+/* ================= melding ================= */
+const toastEl=document.getElementById('toast');let toastT=0;
+function toast(msg){toastEl.textContent=msg;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,2600);}
+
+/* ================= valg, flytting og bygging ================= */
+const moveToggle=document.getElementById('moveToggle'),buildToggle=document.getElementById('buildToggle'),moveBar=document.getElementById('moveBar'),buildPanel=document.getElementById('buildPanel'),buildBar=document.getElementById('buildBar');
+const selName=document.getElementById('selName'),rotBtn=document.getElementById('rotBtn'),delBtn=document.getElementById('delBtn'),lockBtn=document.getElementById('lockBtn'),hintEl=document.getElementById('hint');
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+const selBox=new THREE.Box3(),selHelper=new THREE.Box3Helper(selBox,0x2fbfa5);selHelper.material.depthTest=false;selHelper.renderOrder=11;selHelper.visible=false;stageScene.add(selHelper);
+const handleGroup=new THREE.Group();scene.add(handleGroup);
+const prevGroup=new THREE.Group();scene.add(prevGroup);
+let moveMode=false,buildMode=false,tool='select',sel=null,bsel=null,drag=null,draw=null,hdrag=null,wdrag=null,rdrag=null;
+// trinn: fritt, 1 cm, 5 cm eller 10 cm. Alt holdt inne slår av magnetene (hjørner og linjer)
+let STEP=0.05;try{const v=parseFloat(localStorage.getItem('stua-trinn-v1'));if(v===0||v===0.01||v===0.05||v===0.1)STEP=v;}catch(_){}
+let noMagnet=false;
+const snapF=v=>STEP?Math.round(v/STEP)*STEP:v;
+document.querySelectorAll('#stepSeg button').forEach(b=>{const v=parseFloat(b.dataset.s);b.setAttribute('aria-pressed',v===STEP?'true':'false');
+  b.onclick=()=>{STEP=v;try{localStorage.setItem('stua-trinn-v1',String(v));}catch(_){}document.querySelectorAll('#stepSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    toast(v?`Flytter i trinn på ${Math.round(v*100)} cm`:'Fritt: flytter akkurat dit du drar');};});
+function visibleChain(o){for(;o;o=o.parent)if(!o.visible)return false;return true;}
+function setNdc(e){const r=renderer.domElement.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);}
+function floorPoint(e){setNdc(e);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(floorPlane,p))return null;return [p.x,-p.z];}
+function pick(e){setNdc(e);
+  const targets=[];
+  if(moveMode&&rotRing.visible)targets.push(...rotRing.children);
+  if(buildMode&&tool==='select')targets.push(...handleGroup.children);
+  if(moveMode)targets.push(...items);
+  if(buildMode&&tool==='select')targets.push(...pickOpens,...pickWalls,...pickFloors);
+  const hits=ray.intersectObjects(targets,true);
+  for(const h of hits){const o0=h.object;if(o0.isSprite||!visibleChain(o0))continue;
+    if(o0.userData.rotRing)return{rot:true,point:h.point};
+    if(o0.userData.handle)return{handle:o0.userData.handle,point:h.point};
+    if(o0.userData.openId)return{open:o0.userData.openId,wall:o0.userData.wallId,point:h.point};
+    if(o0.userData.wallId)return{wall:o0.userData.wallId,point:h.point};
+    if(o0.userData.floorId)return{floor:o0.userData.floorId,point:h.point};
+    let o=o0;while(o&&!o.userData.movable)o=o.parent;if(o)return{obj:o,point:h.point};}
+  return null;}
+
+/* --- møbelvalg --- */
+function makeSwatches(el,set,onPick,cls){const btns={};Object.keys(set).forEach(k=>{const b=document.createElement('button');b.type='button';b.className='swatch'+(cls?' '+cls:'');b.style.setProperty('--sw',set[k].ui);
+  b.title=set[k].name;b.setAttribute('aria-label',set[k].name);b.setAttribute('aria-pressed','false');b.onclick=()=>onPick(k);el.appendChild(b);btns[k]=b;});
+  return k=>Object.keys(btns).forEach(x=>btns[x].setAttribute('aria-pressed',x===k?'true':'false'));}
+const selSwatchesEl=document.getElementById('selSwatches'),selLegsEl=document.getElementById('selLegs'),flipBtn=document.getElementById('flipBtn');
+function setOpt(k,v){if(!sel||sel.userData.locked||!itemColors(sel.userData.type,sel.userData.opts))return;sel.userData.opts=Object.assign({},sel.userData.opts,{[k]:v});paintItem(sel,sel.userData.opts.c,sel.userData.opts.l);commit();}
+const markSel=makeSwatches(selSwatchesEl,COLORS,k=>{setOpt('c',k);markSel(k);});
+const markSelLeg=makeSwatches(selLegsEl,LEGS,k=>{setOpt('l',k);markSelLeg(k);},'leg');
+flipBtn.onclick=()=>{if(!sel||sel.userData.locked)return;const m=sel.userData.mir;m.scale.z*=-1;sel.userData.opts=Object.assign({},sel.userData.opts,{f:m.scale.z<0});changed();commit();};
+function select(o){sel=o;if(o)selectBuild(null,true);const lk=!!(o&&o.userData.locked);
+  selName.textContent=o?o.userData.name+(lk?' · låst':''):'Klikk på et møbel';rotBtn.disabled=rotL.disabled=angIn.disabled=delBtn.disabled=!o||lk;updateAngle();setupRing();
+  lockBtn.disabled=!o;lockBtn.textContent=lk?'Lås opp':'Lås';lockBtn.setAttribute('aria-pressed',lk?'true':'false');
+  const T=o&&TYPES[o.userData.type],col=!!o&&itemColors(o.userData.type,o.userData.opts)&&!lk;selSwatchesEl.hidden=selLegsEl.hidden=!col;flipBtn.hidden=!(T&&T.vh)||lk;
+  if(col){markSel(o.userData.opts.c);markSelLeg(o.userData.opts.l);}
+  updateSelHelper();}
+function toggleLock(){if(!sel)return;sel.userData.locked=!sel.userData.locked;select(sel);commit();}
+lockBtn.onclick=toggleLock;
+// vinkel: 0–359°, med klokka sett ovenfra
+const rotL=document.getElementById('rotL'),angIn=document.getElementById('angIn');
+const TAU=Math.PI*2,normA=a=>((a%TAU)+TAU)%TAU,degOf=g=>Math.round(normA(g.rotation.y)*180/Math.PI*10)/10%360;
+function updateAngle(){if(document.activeElement!==angIn)angIn.value=sel?String(degOf(sel)).replace(/\.0$/,''):'';}
+function setAngle(rad,save){if(!sel||sel.userData.locked)return;sel.rotation.y=normA(rad);updateAngle();changed();if(save)commit();}
+function rotateSel(dir=1){if(!sel||sel.userData.locked)return;
+  // fra en skjev vinkel går 90°-knappene til nærmeste rette vinkel i den retningen
+  const q=Math.PI/2,cur=normA(sel.rotation.y),k=cur/q,nk=dir>0?Math.floor(k+1e-6)+1:Math.ceil(k-1e-6)-1;setAngle(nk*q,true);}
+rotL.onclick=()=>rotateSel(-1);
+angIn.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=parseFloat(angIn.value);if(isFinite(v))setAngle(v*Math.PI/180,true);angIn.blur();}});
+angIn.addEventListener('change',()=>{const v=parseFloat(angIn.value);if(isFinite(v))setAngle(v*Math.PI/180,true);});
+// roteringsring rundt valgt møbel: dra i den for å snu møbelet fritt
+const RINGMAT=new THREE.MeshBasicMaterial({color:0x2fbfa5,depthTest:false,transparent:true,opacity:0.9});
+const rotRing=new THREE.Group();rotRing.visible=false;scene.add(rotRing);let ringR=1;
+function setupRing(){disposeGroup(rotRing);rotRing.visible=false;if(!sel||sel.userData.locked||!moveMode)return;
+  const b=contentBox(sel,new THREE.Box3()),sz=b.getSize(new THREE.Vector3());ringR=Math.max(0.35,Math.hypot(sz.x,sz.z)/2+0.18);
+  const t=new THREE.Mesh(new THREE.TorusGeometry(ringR,0.03,8,72),RINGMAT);t.rotation.x=Math.PI/2;t.renderOrder=12;t.userData.rotRing=true;rotRing.add(t);
+  const hit=new THREE.Mesh(new THREE.TorusGeometry(ringR,0.12,6,48),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,depthTest:false}));hit.rotation.x=Math.PI/2;hit.userData.rotRing=true;rotRing.add(hit);
+  const k=new THREE.Mesh(new THREE.SphereGeometry(0.1,20,14),RINGMAT);k.renderOrder=13;k.userData.rotRing=true;k.userData.knob=true;rotRing.add(k);
+  updateRing();rotRing.visible=true;}
+function updateRing(){if(!rotRing.visible&&!rotRing.children.length)return;if(!sel){rotRing.visible=false;return;}
+  rotRing.position.set(sel.position.x,0.04,sel.position.z);const a=sel.rotation.y,k=rotRing.children.find(c=>c.userData.knob);if(k)k.position.set(Math.cos(a)*ringR,0,-Math.sin(a)*ringR);}
+function deleteSel(){if(!sel||sel.userData.locked)return;const g=sel;select(null);removeItem(g);changed();commit();}
+rotBtn.onclick=()=>rotateSel(1);delBtn.onclick=deleteSel;
+
+/* --- byggvalg (vegg, åpning, gulv) --- */
+const findWall=id=>P.walls.find(w=>w.id===id),findFloor=id=>P.floors.find(f=>f.id===id);
+function findOpen(id){for(const w of P.walls)for(const o of (w.open||[]))if(o.id===id)return{w,o};return null;}
+function selectBuild(s,quiet){bsel=s;if(s&&!quiet)select(null);refreshBuildSel();}
+function refreshBuildSel(){
+  // gyldig fortsatt?
+  if(bsel&&((bsel.wall&&!bsel.open&&!findWall(bsel.wall))||(bsel.open&&!findOpen(bsel.open))||(bsel.floor&&!findFloor(bsel.floor))))bsel=null;
+  disposeGroup(handleGroup);
+  if(bsel&&bsel.wall&&!bsel.open){const w=findWall(bsel.wall);if(w&&!w.kind)['a','b'].forEach(k=>{const m=new THREE.Mesh(new THREE.SphereGeometry(0.11,20,14),HANDLE);m.position.set(w[k][0],0.12,w[k][1]);m.renderOrder=12;m.userData.handle=k;handleGroup.add(m);});}
+  renderBuildPanel();updateSelHelper();
+}
+function updateSelHelper(){
+  selHelper.visible=false;
+  if(sel){selHelper.material.color.setHex(sel.userData.locked?0xf0b030:0x2fbfa5);selHelper.visible=true;return;}
+  if(!bsel)return;selHelper.material.color.setHex(0x2fbfa5);selHelper.visible=true;
+}
+function computeBuildBox(){
+  selBox.makeEmpty();
+  if(bsel.open){pickOpens.forEach(m=>{if(m.userData.openId===bsel.open){m.updateMatrixWorld(true);m.geometry.boundingBox||m.geometry.computeBoundingBox();_b.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);selBox.union(_b);}});}
+  else if(bsel.wall){const v=wallViews.find(v=>v.w.id===bsel.wall);if(v)contentBox(v.g,selBox);}
+  else if(bsel.floor){pickFloors.forEach(m=>{if(m.userData.floorId===bsel.floor){m.updateMatrixWorld(true);m.geometry.boundingBox||m.geometry.computeBoundingBox();_b.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);selBox.union(_b);selBox.max.y+=0.03;}});}
+}
+const fmtCm=v=>Math.round(v*100)+' cm';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function colorRow(el,set,cur,onPick,custom,cls){
+  let inp=null;const mark=makeSwatches(el,set,k=>{onPick(k);mark(k);if(inp&&/^#/.test(set[k].ui))inp.value=set[k].ui;},cls);
+  if(custom){inp=document.createElement('input');inp.type='color';inp.title='Egen farge';inp.setAttribute('aria-label','Egen farge');
+    inp.value=/^#[0-9a-f]{6}$/i.test(cur)?cur:'#ffffff';inp.addEventListener('input',()=>{onPick(inp.value,true);mark(inp.value);});inp.addEventListener('change',()=>commit());el.appendChild(inp);}
+  mark(cur);return {mark,set:v=>{mark(v);if(inp&&/^#/.test(v||''))inp.value=v;}};
+}
+const TOOLHINT={select:'Dra en vegg for å flytte den, rommet følger med. Klikk på en dør, et vindu eller et gulv for å endre det.',wall:'Dra for å tegne en vegg. Den fester seg til hjørner og går i 45°-steg.',room:'Dra et rektangel for å lage et rom med fire vegger og gulv.',floor:'Dra et rektangel for å legge gulv.'};
+function renderBuildPanel(){
+  if(!buildMode){buildPanel.hidden=true;return;}
+  buildPanel.hidden=false;
+  if(!bsel){const ot=OPEN_TYPES[tool];buildPanel.innerHTML=`<span class="muted">${ot?`Klikk på en vegg for å sette inn ${ot.name.toLowerCase()} (${fmtCm(ot.w)}).`:TOOLHINT[tool]}</span>`;return;}
+  if(bsel.open){const f=findOpen(bsel.open);if(!f)return;const {w,o}=f;
+    buildPanel.innerHTML=`<b>${OPEN_TYPES[o.type].name}</b><span class="muted">Bredde</span><input id="bpW" type="number" inputmode="numeric" value="${Math.round(o.w*100)}" aria-label="Bredde i cm"><span class="muted">Fra veggens start</span><input id="bpP" type="number" inputmode="numeric" value="${Math.round(o.pos*100)}" aria-label="Avstand fra veggens start i cm"><span class="muted">cm</span><button id="bpApply">Bruk</button><button id="bpDel" class="danger">Slett</button><span class="err" id="bpErr"></span>`;
+    const apply=()=>{const nw=parseFloat(document.getElementById('bpW').value)/100,np=parseFloat(document.getElementById('bpP').value)/100,L=wallLen(w);
+      if(!(nw>=0.3)||!(np>=0)||np+nw>L+1e-6){document.getElementById('bpErr').textContent=`Må få plass på veggen (${fmtCm(L)}).`;return;}
+      if((w.open||[]).some(q=>q!==o&&np<q.pos+q.w+0.02&&np+nw>q.pos-0.02)){document.getElementById('bpErr').textContent='Den overlapper en annen dør eller et annet vindu.';return;}
+      o.w=nw;o.pos=np;rebuild();commit();};
+    document.getElementById('bpApply').onclick=apply;['bpW','bpP'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter'){apply();e.target.blur();}}));
+    document.getElementById('bpDel').onclick=()=>{w.open=w.open.filter(q=>q!==o);bsel=null;rebuild();commit();};return;}
+  if(bsel.wall){const w=findWall(bsel.wall);if(!w)return;const L=wallLen(w);
+    if(w.kind==='rail'){buildPanel.innerHTML=`<b>Rekkverk</b><span class="muted">${fmtCm(L)}</span><button id="bpDel" class="danger">Slett</button>`;
+      document.getElementById('bpDel').onclick=()=>{P.walls=P.walls.filter(x=>x!==w);bsel=null;rebuild();commit();};return;}
+    buildPanel.innerHTML=`<b>${esc(WALLNAMES[w.id]||'Vegg')}</b><span class="muted">Dra den for å flytte</span><input id="bpL" type="number" inputmode="numeric" value="${Math.round(L*100)}" aria-label="Lengde i cm"><span class="muted">cm</span><button id="bpApply">Bruk</button><button id="bpDel" class="danger">Slett vegg</button><span class="err" id="bpErr"></span><span class="row"><span class="muted">Farge</span><span class="swatches" id="bpCol"></span><button id="bpColReset">Som resten</button></span>`;
+    const apply=()=>{const nl=parseFloat(document.getElementById('bpL').value)/100;
+      if(!(nl>=0.2&&nl<=40)){document.getElementById('bpErr').textContent='Lengden må være mellom 20 og 4000 cm.';return;}
+      const ux=(w.b[0]-w.a[0])/L,uz=(w.b[1]-w.a[1])/L,old=w.b.slice(),nb=[w.a[0]+ux*nl,w.a[1]+uz*nl];
+      resizeWall(w,old,nb);w.open=(w.open||[]).filter(o=>o.pos+o.w<=nl-0.02);rebuild();commit();};
+    document.getElementById('bpApply').onclick=apply;document.getElementById('bpL').addEventListener('keydown',e=>{if(e.key==='Enter'){apply();e.target.blur();}});
+    document.getElementById('bpDel').onclick=()=>{P.walls=P.walls.filter(x=>x!==w);bsel=null;rebuild();commit();};
+    colorRow(document.getElementById('bpCol'),PAINT,w.color||P.colors.wall,(k,live)=>{w.color=k;rebuildWallsOnly();if(!live)commit();},true,'sq');
+    document.getElementById('bpColReset').onclick=()=>{delete w.color;rebuildWallsOnly();commit();renderBuildPanel();};return;}
+  if(bsel.floor){const f=findFloor(bsel.floor);if(!f)return;const w=f.x1-f.x0,d=f.z1-f.z0;
+    buildPanel.innerHTML=`<b>Rom/gulv</b><span class="muted">Bredde</span><input id="bpFW" type="number" inputmode="numeric" value="${Math.round(w*100)}" aria-label="Bredde i cm"><span class="muted">Dybde</span><input id="bpFD" type="number" inputmode="numeric" value="${Math.round(d*100)}" aria-label="Dybde i cm"><span class="muted">cm</span><button id="bpApply">Bruk</button><button id="bpDel" class="danger">Slett gulv</button><span class="muted">${(w*d).toFixed(1).replace('.',',')} m²</span><span class="err" id="bpErr"></span><span class="row muted">Bredde flytter høyre kant og dybde øvre kant (sett ovenfra). Veggene på kanten følger med.</span><span class="row"><span class="swatches" id="bpFloor"></span></span>`;
+    const applyF=()=>{const nw=parseFloat(document.getElementById('bpFW').value)/100,nd=parseFloat(document.getElementById('bpFD').value)/100;
+      if(!(nw>=0.4&&nd>=0.4&&nw<=40&&nd<=40)){document.getElementById('bpErr').textContent='Bredde og dybde må være mellom 40 og 4000 cm.';return;}
+      resizeFloor(f,'x',nw-w);resizeFloor(f,'z',nd-d);rebuild();commit();};
+    document.getElementById('bpApply').onclick=applyF;['bpFW','bpFD'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter'){applyF();e.target.blur();}}));
+    const mark=makeSwatches(document.getElementById('bpFloor'),FLOORSET,k=>{f.mat=k;mark(k);rebuild();commit();},'sq');mark(f.mat);
+    document.getElementById('bpDel').onclick=()=>{P.floors=P.floors.filter(x=>x!==f);bsel=null;rebuild();commit();};}
+}
+function rebuild(){buildGeometry();changed();}
+function rebuildWallsOnly(){buildGeometry();}
+function moveEndpoint(oldP,newP){P.walls.forEach(w=>{if(w.kind)return;['a','b'].forEach(k=>{if(same(w[k],oldP))w[k]=[newP[0],newP[1]];});});moveFloorEdges(oldP,newP);}
+// gulv som har en kant i det gamle hjørnet, følger med
+function moveFloorEdges(o,n){const e=0.01;P.floors.forEach(f=>{const F=Object.assign({},f);
+  if(o[1]>=F.z0-e&&o[1]<=F.z1+e){if(Math.abs(F.x0-o[0])<e)f.x0=n[0];if(Math.abs(F.x1-o[0])<e)f.x1=n[0];}
+  if(o[0]>=F.x0-e&&o[0]<=F.x1+e){if(Math.abs(F.z0-o[1])<e)f.z0=n[1];if(Math.abs(F.z1-o[1])<e)f.z1=n[1];}
+  if(f.x0>f.x1)[f.x0,f.x1]=[f.x1,f.x0];if(f.z0>f.z1)[f.z0,f.z1]=[f.z1,f.z0];});}
+// ny lengde: veggene som møter enden, flyttes med i sin helhet (som når du drar en vegg i The Sims)
+function resizeWall(w,oldB,nb){
+  const d=[nb[0]-oldB[0],nb[1]-oldB[1]],lines=[];let perp=false;
+  P.walls.forEach(v=>{if(v===w||v.kind)return;const near=same(v.a,oldB)?'a':same(v.b,oldB)?'b':null;if(!near)return;
+    const L=wallLen(w)||1,vl=wallLen(v)||1,ux=(w.b[0]-w.a[0])/L,uz=(w.b[1]-w.a[1])/L,vx=(v.b[0]-v.a[0])/vl,vz=(v.b[1]-v.a[1])/vl;
+    if(Math.abs(ux*vz-uz*vx)<0.05)return;perp=true;lines.push([v.a.slice(),v.b.slice(),v.t]);});
+  const edges=floorEdgesNear(lines),its=wallItemsNear(lines);
+  // flytt de vinkelrette veggene i sin helhet, og strekk vegger i forlengelsen
+  movePointsOnly(lines.flatMap(l=>[l[0],l[1]]),d);
+  P.walls.forEach(v=>{if(v===w||v.kind)return;['a','b'].forEach(k=>{if(same(v[k],oldB))v[k]=nb.slice();});});
+  w.b=nb.slice();shiftFloorEdges(edges,d);its.forEach(g=>{g.position.x+=d[0];g.position.z+=d[1];});
+  if(!perp)moveFloorEdges(oldB,nb);
+}
+
+/* --- snapping --- */
+// magnetisk snapping: hjørner først, så rett på en vegg, så på linje med andre hjørner, ellers 5 cm-rutenett
+function cornerPts(exclude){const pts=[];P.walls.forEach(w=>{if(w.kind)return;[w.a,w.b].forEach(q=>{if(!(exclude&&exclude.some(x=>same(x,q))))pts.push(q);});});return pts;}
+function alignCoord(i,v,exclude,r=0.2){if(noMagnet)return {v,g:false};let best=null,bd=r;cornerPts(exclude).forEach(q=>{const d=Math.abs(q[i]-v);if(d<bd){bd=d;best=q[i];}});return best==null?{v,g:false}:{v:best,g:true};}
+function snapPoint(p,exclude){
+  const ex=exclude?(Array.isArray(exclude[0])?exclude:[exclude]):null;
+  if(noMagnet)return {p:[snapF(p[0]),snapF(p[1])],snapped:false,corner:false,guides:[]};
+  let best=null,bd=0.25;cornerPts(ex).forEach(q=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=q;}});
+  if(best)return {p:[best[0],best[1]],snapped:true,corner:true,guides:[]};
+  let x=p[0],z=p[1],fx=false,fz=false;const guides=[];
+  P.walls.forEach(w=>{if(w.kind)return;
+    if(!fx&&Math.abs(w.a[0]-w.b[0])<0.01){const lo=Math.min(w.a[1],w.b[1]),hi=Math.max(w.a[1],w.b[1]);if(z>lo-0.05&&z<hi+0.05&&Math.abs(x-w.a[0])<0.2){x=w.a[0];fx=true;}}
+    if(!fz&&Math.abs(w.a[1]-w.b[1])<0.01){const lo=Math.min(w.a[0],w.b[0]),hi=Math.max(w.a[0],w.b[0]);if(x>lo-0.05&&x<hi+0.05&&Math.abs(z-w.a[1])<0.2){z=w.a[1];fz=true;}}});
+  if(!fx){const a=alignCoord(0,x,ex);if(a.g){x=a.v;fx=true;guides.push(['x',x]);}}
+  if(!fz){const a=alignCoord(1,z,ex);if(a.g){z=a.v;fz=true;guides.push(['z',z]);}}
+  if(!fx)x=snapF(x);if(!fz)z=snapF(z);
+  return {p:[x,z],snapped:fx||fz,corner:false,guides};
+}
+const SNAPMAT=new THREE.MeshBasicMaterial({color:0x2fbfa5,depthTest:false,transparent:true,opacity:0.95});
+const snapRing=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.024,8,32),SNAPMAT);snapRing.rotation.x=Math.PI/2;snapRing.renderOrder=13;snapRing.visible=false;scene.add(snapRing);
+const GUIDEMAT=new THREE.MeshBasicMaterial({color:0x2fbfa5,transparent:true,opacity:0.7,depthTest:false});
+const guideX=new THREE.Mesh(new THREE.BoxGeometry(0.025,0.005,60),GUIDEMAT),guideZ=new THREE.Mesh(new THREE.BoxGeometry(60,0.005,0.025),GUIDEMAT);
+[guideX,guideZ].forEach(m=>{m.renderOrder=12;m.visible=false;scene.add(m);});
+function showSnap(sn,ring=true){
+  if(!sn){snapRing.visible=guideX.visible=guideZ.visible=false;return;}
+  snapRing.visible=ring;snapRing.position.set(sn.p[0],0.03,sn.p[1]);SNAPMAT.color.setHex(sn.corner?0xf0b030:(sn.snapped?0x2fbfa5:0xffffff));
+  const gx=(sn.guides||[]).find(g=>g[0]==='x'),gz=(sn.guides||[]).find(g=>g[0]==='z');
+  guideX.visible=!!gx;if(gx)guideX.position.set(gx[1],0.02,sn.p[1]);guideZ.visible=!!gz;if(gz)guideZ.position.set(sn.p[0],0.02,gz[1]);
+}
+const uniqPts=pts=>pts.filter((p,i)=>pts.findIndex(q=>same(p,q))===i).map(p=>p.slice());
+// flytt hjørnepunkter (og alt som henger i dem) med samme forskyvning
+function movePoints(pts,d){const moves=uniqPts(pts).map(p=>[p,[p[0]+d[0],p[1]+d[1]]]);
+  P.walls.forEach(w=>{if(w.kind)return;['a','b'].forEach(k=>{const m=moves.find(([o])=>same(w[k],o));if(m)w[k]=m[1].slice();});});
+  moves.forEach(([o,n])=>moveFloorEdges(o,n));}
+function movePointsOnly(pts,d){const moves=uniqPts(pts).map(p=>[p,[p[0]+d[0],p[1]+d[1]]]);
+  P.walls.forEach(w=>{if(w.kind)return;['a','b'].forEach(k=>{const m=moves.find(([o])=>same(w[k],o));if(m)w[k]=m[1].slice();});});}
+// rette vegger: gi aksen veggen står vinkelrett på (0 = x, 1 = z), ellers -1
+function wallAxis(a,b){return Math.abs(a[0]-b[0])<0.01?0:Math.abs(a[1]-b[1])<0.01?1:-1;}
+// gulvkanter som ligger langs en vegg (midt i veggen eller på innsiden av den) følger når veggen flyttes
+function floorEdgesNear(lines){const hit=new Set(),out=[];
+  lines.forEach(([a,b,t])=>{const ax=wallAxis(a,b);if(ax<0)return;const c=a[ax],o=1-ax,lo=Math.min(a[o],b[o]),hi=Math.max(a[o],b[o]),tol=(t||T_WALL)/2+0.03;
+    P.floors.forEach(f=>{const keys=ax===0?['x0','x1']:['z0','z1'],olo=ax===0?f.z0:f.x0,ohi=ax===0?f.z1:f.x1;
+      if(Math.min(ohi,hi)-Math.max(olo,lo)<0.02)return;
+      keys.forEach(k=>{if(Math.abs(f[k]-c)<=tol){const id=f.id+k;if(!hit.has(id)){hit.add(id);out.push([f,k,ax]);}}});});});
+  return out;}
+function shiftFloorEdges(edges,d){edges.forEach(([f,k,ax])=>{f[k]+=d[ax];});P.floors.forEach(f=>{if(f.x0>f.x1)[f.x0,f.x1]=[f.x1,f.x0];if(f.z0>f.z1)[f.z0,f.z1]=[f.z1,f.z0];});}
+// ting som henger på eller står inntil veggen: TV, kjøkken, overskap, bokhylle og TV-benk
+const isWallItem=(t,o)=>{const T=TYPES[t];return !!T&&(T.tv||T.group==='kitchen'||t==='shelf'||t==='tvbench'||(t==='custom'&&!!CUSTOM[ck(o)].wall));};
+function wallItemsNear(lines){const out=[],bx=new THREE.Box3();
+  items.forEach(g=>{if(g.userData.locked||!isWallItem(g.userData.type,g.userData.opts))return;contentBox(g,bx);
+    const rx=[bx.min.x,bx.max.x],rz=[-bx.max.z,-bx.min.z];
+    if(lines.some(([a,b,t])=>{const ax=wallAxis(a,b);if(ax<0)return false;const c=a[ax],h=(t||T_WALL)/2,o=1-ax,lo=Math.min(a[o],b[o]),hi=Math.max(a[o],b[o]);
+      const ra=ax===0?rx:rz,ro=ax===0?rz:rx,gap=Math.max(ra[0]-(c+h),(c-h)-ra[1],0);return gap<=0.15&&Math.min(ro[1],hi)-Math.max(ro[0],lo)>0.05;}))out.push(g);});
+  return out;}
+// endre bredde (høyre kant) eller dybde (øvre kant) på et gulv; veggene på kanten følger med
+function resizeFloor(f,axis,delta){if(Math.abs(delta)<0.001)return;
+  const ax=axis==='x'?0:1,key=ax?'z1':'x1',E=f[key],o=1-ax,lo=ax?f.x0:f.z0,hi=ax?f.x1:f.z1,lines=[];
+  P.walls.forEach(w=>{if(w.kind||wallAxis(w.a,w.b)!==ax)return;const tol=(w.t||T_WALL)/2+0.03;if(Math.abs(w.a[ax]-E)>tol)return;
+    const wl=Math.min(w.a[o],w.b[o]),wh=Math.max(w.a[o],w.b[o]);if(Math.min(wh,hi)-Math.max(wl,lo)>0.02)lines.push([w.a.slice(),w.b.slice(),w.t]);});
+  const d=ax?[0,delta]:[delta,0];
+  if(lines.length){const edges=floorEdgesNear(lines),its=wallItemsNear(lines);movePointsOnly(lines.flatMap(l=>[l[0],l[1]]),d);shiftFloorEdges(edges,d);its.forEach(g=>{g.position.x+=d[0];g.position.z+=d[1];});
+    if(!edges.some(([ff,k])=>ff===f&&k===key))f[key]+=delta;}
+  else f[key]+=delta;
+}
+function angleSnap(a,p){const dx=p[0]-a[0],dz=p[1]-a[1],L=Math.hypot(dx,dz);if(L<1e-6)return p;const ang=Math.round(Math.atan2(dz,dx)/(Math.PI/4))*(Math.PI/4),l=snapF(L);return [a[0]+Math.cos(ang)*l,a[1]+Math.sin(ang)*l];}
+
+/* --- tegning --- */
+let prevLabel=null;
+function clearPreview(){disposeGroup(prevGroup);prevLabel=null;}
+function prevWall(a,b,t){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<0.01)return;const g=new THREE.Group();g.position.set(a[0],0,a[1]);g.rotation.y=Math.atan2(-dz,dx);prevGroup.add(g);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(L+t,H,t),PREV);m.position.set(L/2,H/2,0);g.add(m);}
+function prevText(txt,x,z){const l=label(txt,'#1f7a6b');l.scale.set(0.7,0.24,1);l.position.set(x,H+0.4,z);prevGroup.add(l);}
+function addWall(a,b){
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.1)return null;
+  for(const w of P.walls){if(w.kind)continue;const wl=wallLen(w);if(wl<0.01)continue;const ux=(w.b[0]-w.a[0])/wl,uz=(w.b[1]-w.a[1])/wl;
+    const off=p=>Math.abs((p[0]-w.a[0])*uz-(p[1]-w.a[1])*ux),proj=p=>(p[0]-w.a[0])*ux+(p[1]-w.a[1])*uz;
+    if(off(a)<0.02&&off(b)<0.02){const ta=proj(a),tb=proj(b),lo=Math.min(ta,tb),hi=Math.max(ta,tb);
+      if(Math.min(hi,wl)-Math.max(lo,0)>0.02){ // overlapper: slå sammen til én vegg
+        const n0=Math.min(0,lo),n1=Math.max(wl,hi),a0=w.a.slice();w.a=[a0[0]+ux*n0,a0[1]+uz*n0];w.b=[a0[0]+ux*n1,a0[1]+uz*n1];(w.open||[]).forEach(o=>o.pos-=n0);return w;}}}
+  const w={id:nid(),a:[a[0],a[1]],b:[b[0],b[1]],t:T_WALL,h:H,open:[]};P.walls.push(w);return w;
+}
+function startDraw(p){const s=snapPoint(p);draw={tool,a:s.p,b:s.p};}
+function updateDraw(p){
+  if(!draw)return;clearPreview();
+  if(draw.tool==='wall'){const s=snapPoint(p,draw.a);let sh=s;
+    if(s.corner)draw.b=s.p;
+    else{const b=angleSnap(draw.a,p),g=[];
+      if(Math.abs(b[1]-draw.a[1])<1e-6){const a=alignCoord(0,b[0],[draw.a]);b[0]=a.v;if(a.g)g.push(['x',a.v]);}
+      else if(Math.abs(b[0]-draw.a[0])<1e-6){const a=alignCoord(1,b[1],[draw.a]);b[1]=a.v;if(a.g)g.push(['z',a.v]);}
+      draw.b=b;sh={p:b,snapped:g.length>0,corner:false,guides:g};}
+    showSnap(sh);
+    prevWall(draw.a,draw.b,T_WALL);const L=Math.hypot(draw.b[0]-draw.a[0],draw.b[1]-draw.a[1]);if(L>0.05)prevText(fmtCm(L),(draw.a[0]+draw.b[0])/2,(draw.a[1]+draw.b[1])/2);}
+  else{const s=snapPoint(p);draw.b=s.p;showSnap(s);const [x0,z0]=draw.a,[x1,z1]=draw.b,w=Math.abs(x1-x0),d=Math.abs(z1-z0);
+    if(draw.tool==='room'){prevWall([x0,z0],[x1,z0],T_WALL);prevWall([x1,z0],[x1,z1],T_WALL);prevWall([x1,z1],[x0,z1],T_WALL);prevWall([x0,z1],[x0,z0],T_WALL);}
+    else{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(w,0.01),0.02,Math.max(d,0.01)),PREV);m.position.set((x0+x1)/2,0.01,(z0+z1)/2);prevGroup.add(m);}
+    if(w>0.05&&d>0.05)prevText(`${Math.round(w*100)} × ${Math.round(d*100)} cm`,(x0+x1)/2,(z0+z1)/2);}
+}
+function finishDraw(){
+  if(!draw)return;const d=draw;draw=null;clearPreview();showSnap(null);
+  if(d.tool==='wall'){const w=addWall(d.a,d.b);if(!w){toast('Veggen ble for kort. Dra litt lenger.');return;}rebuild();commit();selectBuild({wall:w.id});return;}
+  const x0=Math.min(d.a[0],d.b[0]),x1=Math.max(d.a[0],d.b[0]),z0=Math.min(d.a[1],d.b[1]),z1=Math.max(d.a[1],d.b[1]);
+  if(x1-x0<0.4||z1-z0<0.4){toast('Dra et større rektangel (minst 40 × 40 cm).');return;}
+  if(d.tool==='room'){addWall([x0,z0],[x1,z0]);addWall([x1,z0],[x1,z1]);addWall([x1,z1],[x0,z1]);addWall([x0,z1],[x0,z0]);}
+  const def=(largestFloor()||{}).mat||'lys';const f={id:nid(),x0,z0,x1,z1,mat:def};P.floors.push(f);
+  rebuild();commit();if(d.tool==='floor')selectBuild({floor:f.id});
+}
+function placeOpening(hit){
+  const w=findWall(hit.wall);if(!w||w.kind)return;const ot=OPEN_TYPES[tool],L=wallLen(w);
+  if(L<ot.w+0.1){toast(`Veggen er for kort for ${ot.name.toLowerCase()} (${fmtCm(ot.w)}).`);return;}
+  const px=hit.point.x,pz=-hit.point.z,ux=(w.b[0]-w.a[0])/L,uz=(w.b[1]-w.a[1])/L,s=(px-w.a[0])*ux+(pz-w.a[1])*uz;
+  const pos=clamp(snapF(s-ot.w/2),0.05,L-ot.w-0.05);
+  if((w.open||[]).some(q=>pos<q.pos+q.w+0.02&&pos+ot.w>q.pos-0.02)){toast('Det er allerede en dør eller et vindu der.');return;}
+  const o={id:nid(),type:tool,pos,w:ot.w,h:ot.h,sill:ot.sill};(w.open=w.open||[]).push(o);rebuild();commit();selectBuild({open:o.id,wall:w.id});
+}
+
+/* --- modus og verktøy --- */
+function refreshModeUI(){
+  stage.classList.toggle('busy',moveMode||buildMode);stage.classList.toggle('drawing',buildMode&&tool!=='select');
+  hintEl.textContent=buildMode?(tool==='select'?'Klikk for å velge · høyreklikk og dra for å snu kameraet':'Dra for å tegne · høyreklikk og dra for å snu kameraet'):moveMode?'Dra et møbel for å flytte · dra i ringen for å snu det · mellomrom 90° (Shift = andre veien)':'Dra for å rotere · WASD eller piler for å gå · Q/E for å snu';
+  controls.mouseButtons.RIGHT=buildMode?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
+  if(!moveMode&&!buildMode)renderer.domElement.style.cursor='';
+}
+function setMoveMode(on){moveMode=on;moveToggle.checked=on;moveBar.hidden=!on;if(!on)select(null);else setupRing();refreshModeUI();}
+function setBuildMode(on){buildMode=on;showSnap(null);buildToggle.checked=on;buildBar.hidden=!on;labelGroup.visible=on;grid1.visible=grid2.visible=on;if(!on){bsel=null;draw=null;clearPreview();}refreshBuildSel();refreshModeUI();}
+function setTool(t){tool=t;showSnap(null);buildBar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t?'true':'false'));if(t!=='select')bsel=null;refreshBuildSel();refreshModeUI();}
+moveToggle.onchange=()=>setMoveMode(moveToggle.checked);
+buildToggle.onchange=()=>setBuildMode(buildToggle.checked);
+buildBar.querySelectorAll('button').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+renderer.domElement.addEventListener('contextmenu',e=>{if(buildMode)e.preventDefault();});
+
+/* ---------- telefon: verktøylinjene under bildet, og to fingre styrer kameraet ---------- */
+const barsEl=document.querySelector('.bars'),narrow=window.matchMedia('(max-width:700px)');
+function placeBars(){if(narrow.matches){if(barsEl.parentNode===stage){stage.after(barsEl);barsEl.classList.add('below');}}else if(barsEl.parentNode!==stage){stage.appendChild(barsEl);barsEl.classList.remove('below');}}
+placeBars();try{narrow.addEventListener('change',placeBars);}catch(_){narrow.addListener(placeBars);}
+function showStage(){if(narrow.matches){const r=stage.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)stage.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}}
+// ett finger tegner, flytter eller snur; kommer en finger nummer to, avbrytes det og to fingre snur (dra) og zoomer (klyp) kameraet
+const touches=new Map();let gesture=null;const _off=new THREE.Vector3(),_sph=new THREE.Spherical();
+function cancelOneFinger(){
+  if(draw){draw=null;clearPreview();showSnap(null);}
+  if(drag){drag.obj.position.copy(drag.pos0);drag=null;changed();}
+  if(rdrag&&sel){sel.rotation.y=rdrag.r0;rdrag=null;updateAngle();changed();toastEl.hidden=true;}
+  if(hdrag){const m=hdrag.moved;hdrag=null;showSnap(null);if(m)commit();}
+  if(wdrag){const m=wdrag.moved;wdrag=null;showSnap(null);toastEl.hidden=true;if(m){commit();refreshBuildSel();}}
+}
+function twoTouch(){const t=[...touches.values()];return {x:(t[0].x+t[1].x)/2,y:(t[0].y+t[1].y)/2,d:Math.hypot(t[0].x-t[1].x,t[0].y-t[1].y)};}
+stage.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||e.target!==renderer.domElement)return;
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(touches.size===2&&(draw||drag||rdrag||hdrag||wdrag||gesture===false)){cancelOneFinger();gesture=twoTouch();freeView();e.stopImmediatePropagation();e.preventDefault();}
+  else if(touches.size>=2&&gesture){e.stopImmediatePropagation();e.preventDefault();}
+},true);
+window.addEventListener('pointermove',e=>{
+  if(!touches.has(e.pointerId))return;touches.get(e.pointerId).x=e.clientX;touches.get(e.pointerId).y=e.clientY;
+  if(!gesture||touches.size<2)return;e.stopImmediatePropagation();
+  const g=twoTouch(),dx=g.x-gesture.x,dy=g.y-gesture.y,ratio=g.d>10&&gesture.d>10?gesture.d/g.d:1;gesture=g;
+  _off.copy(camera.position).sub(controls.target);_sph.setFromVector3(_off);
+  _sph.theta-=dx*0.008;_sph.phi=clamp(_sph.phi-dy*0.008,0.05,controls.maxPolarAngle);_sph.radius=clamp(_sph.radius*ratio,controls.minDistance,controls.maxDistance);
+  _off.setFromSpherical(_sph);camera.position.copy(controls.target).add(_off);camera.lookAt(controls.target);
+},true);
+const touchEnd=e=>{if(!touches.has(e.pointerId))return;touches.delete(e.pointerId);if(touches.size<2&&gesture){gesture=null;e.stopImmediatePropagation();}};
+window.addEventListener('pointerup',touchEnd,true);window.addEventListener('pointercancel',touchEnd,true);
+
+stage.addEventListener('pointerdown',e=>{
+  noMagnet=e.altKey;
+  if(e.pointerType==='touch'&&touches.size>1)return; // andre finger: la kamerastyringen ta den
+  if(e.button>0||e.target!==renderer.domElement)return;
+  if(buildMode&&(tool==='wall'||tool==='room'||tool==='floor')){const p=floorPoint(e);if(!p)return;e.stopPropagation();e.preventDefault();tween=null;startDraw(p);updateDraw(p);try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}draw.id=e.pointerId;return;}
+  if(buildMode&&OPEN_TYPES[tool]){setNdc(e);const hits=ray.intersectObjects(pickWalls,false).filter(h=>visibleChain(h.object));if(hits.length){e.stopPropagation();e.preventDefault();placeOpening({wall:hits[0].object.userData.wallId,point:hits[0].point});}return;}
+  if(!moveMode&&!(buildMode&&tool==='select'))return;
+  const hit=pick(e);if(!hit){if(buildMode&&bsel){selectBuild(null);}return;}
+  if(hit.rot){e.stopPropagation();e.preventDefault();tween=null;const p=floorPoint(e);if(!p||!sel)return;
+    rdrag={id:e.pointerId,r0:sel.rotation.y,a0:Math.atan2(p[1]-sel.position.z,p[0]-sel.position.x),moved:false};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}renderer.domElement.style.cursor='grabbing';return;}
+  if(hit.handle){e.stopPropagation();e.preventDefault();const w=findWall(bsel.wall);hdrag={from:w[hit.handle].slice(),cur:w[hit.handle].slice(),id:e.pointerId,moved:false};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}return;}
+  if(hit.open){e.stopPropagation();e.preventDefault();selectBuild({open:hit.open,wall:hit.wall});return;}
+  if(hit.wall){e.stopPropagation();e.preventDefault();selectBuild({wall:hit.wall});const w=findWall(hit.wall),p=floorPoint(e);
+    if(w&&!w.kind&&p){const L=wallLen(w);wdrag={a0:w.a.slice(),b0:w.b.slice(),n:[-(w.b[1]-w.a[1])/L,(w.b[0]-w.a[0])/L],start:p,orig:JSON.stringify({walls:P.walls,floors:P.floors}),s:0,moved:false,pid:e.pointerId};
+      const line=[[w.a.slice(),w.b.slice(),w.t]];wdrag.edges=floorEdgesNear(line).map(([f,k,ax])=>[P.floors.indexOf(f),k,ax]);wdrag.items=wallItemsNear(line).map(g=>[g,g.position.x,g.position.z]);try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}}
+    return;}
+  if(hit.floor){selectBuild({floor:hit.floor});return;} // kameraet kan fortsatt dras
+  if(hit.obj.userData.locked){select(hit.obj);return;}
+  e.stopPropagation();e.preventDefault();tween=null;select(hit.obj);
+  dragPlane.constant=-hit.point.y;const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
+  drag={obj:hit.obj,start:p,pos0:hit.obj.position.clone(),id:e.pointerId,moved:false};
+  try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
+  renderer.domElement.style.cursor='grabbing';
+},true);
+window.addEventListener('pointermove',e=>{
+  noMagnet=e.altKey;
+  if(draw&&e.pointerId===draw.id){const p=floorPoint(e);if(p)updateDraw(p);return;}
+  if(rdrag&&e.pointerId===rdrag.id&&sel){const p=floorPoint(e);if(!p)return;
+    let a=rdrag.r0-(Math.atan2(p[1]-sel.position.z,p[0]-sel.position.x)-rdrag.a0);
+    const free=!STEP||e.altKey,st=Math.PI/12;if(!free)a=Math.round(a/st)*st;
+    rdrag.moved=true;setAngle(a,false);updateRing();toastEl.textContent=String(degOf(sel)).replace('.',',')+'°'+(free?'':' · 15°-trinn (Alt = fritt)');toastEl.hidden=false;return;}
+  if(wdrag&&e.pointerId===wdrag.pid){const p=floorPoint(e);if(!p)return;
+    const d=(p[0]-wdrag.start[0])*wdrag.n[0]+(p[1]-wdrag.start[1])*wdrag.n[1];if(!wdrag.moved&&Math.abs(d)<0.06)return;
+    let s=snapF(d),guide=null;const ax=Math.abs(wdrag.n[0])>0.999?0:Math.abs(wdrag.n[1])>0.999?1:-1;
+    if(ax>=0&&!noMagnet){const o=JSON.parse(wdrag.orig),base=wdrag.a0[ax],target=base+wdrag.n[ax]*d;let best=null,bd=0.15;
+      o.walls.forEach(w=>{if(w.kind)return;[w.a,w.b].forEach(q=>{if(same(q,wdrag.a0)||same(q,wdrag.b0))return;const dd=Math.abs(q[ax]-target);if(dd<bd){bd=dd;best=q[ax];}});});
+      if(best!=null){s=(best-base)/wdrag.n[ax];guide=[ax?'z':'x',best];}}
+    if(wdrag.moved&&Math.abs(s-wdrag.s)<1e-6)return;wdrag.s=s;wdrag.moved=true;
+    const o=JSON.parse(wdrag.orig),D=[wdrag.n[0]*s,wdrag.n[1]*s];P.walls=o.walls;P.floors=o.floors;
+    if(ax>=0){movePointsOnly([wdrag.a0,wdrag.b0],D);shiftFloorEdges(wdrag.edges.map(([i,k,a])=>[P.floors[i],k,a]).filter(x=>x[0]),D);}
+    else movePoints([wdrag.a0,wdrag.b0],D);
+    wdrag.items.forEach(([g,x,z])=>{g.position.x=x+D[0];g.position.z=z+D[1];});rebuild();
+    const mid=[(wdrag.a0[0]+wdrag.b0[0])/2+wdrag.n[0]*s,(wdrag.a0[1]+wdrag.b0[1])/2+wdrag.n[1]*s];showSnap({p:mid,snapped:!!guide,guides:guide?[guide]:[]},false);
+    toastEl.textContent=(s>=0?'+':'')+(STEP&&STEP<0.05||!STEP?(s*100).toFixed(STEP?0:1).replace('.',','):Math.round(s*100))+' cm';toastEl.hidden=false;return;}
+  if(buildMode&&!draw&&(tool==='wall'||tool==='room'||tool==='floor')&&e.target===renderer.domElement&&!e.buttons){const p=floorPoint(e);showSnap(p?snapPoint(p):null);}
+  if(hdrag&&e.pointerId===hdrag.id){const p=floorPoint(e);if(!p)return;const s=snapPoint(p,hdrag.cur);showSnap(s);if(same(s.p,hdrag.cur,0.001))return;
+    moveEndpoint(hdrag.cur,s.p);hdrag.cur=s.p.slice();hdrag.moved=true;rebuild();return;}
+  if(drag&&e.pointerId===drag.id){setNdc(e);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
+    drag.obj.position.x=snapF(drag.pos0.x+(p.x-drag.start.x));drag.obj.position.z=snapF(drag.pos0.z-(p.z-drag.start.z));drag.moved=true;changed();return;}
+  if((moveMode||buildMode&&tool==='select')&&e.target===renderer.domElement&&e.pointerType==='mouse'&&!e.buttons){const h=pick(e);
+    renderer.domElement.style.cursor=h?(h.rot||h.handle?'grab':h.obj?(h.obj.userData.locked?'pointer':'move'):(h.wall&&!h.open)?'move':'pointer'):'';}
+});
+const endPointer=e=>{
+  if(rdrag&&e.pointerId===rdrag.id){const m=rdrag.moved;rdrag=null;toastEl.hidden=true;renderer.domElement.style.cursor='';if(m){commit();setupRing();}return;}
+  if(draw&&e.pointerId===draw.id){finishDraw();return;}
+  if(wdrag&&e.pointerId===wdrag.pid){const m=wdrag.moved;wdrag=null;showSnap(null);toastEl.hidden=true;if(m){commit();refreshBuildSel();}return;}
+  if(hdrag&&e.pointerId===hdrag.id){const m=hdrag.moved;hdrag=null;showSnap(null);if(m)commit();return;}
+  if(drag&&e.pointerId===drag.id){if(drag.moved)commit();drag=null;renderer.domElement.style.cursor='move';}
+};
+window.addEventListener('pointerup',endPointer);window.addEventListener('pointercancel',endPointer);
+
+// bare tekst- og tallfelt skal få tastene selv
+function isTyping(el){return !!el&&(el.isContentEditable||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||(el.tagName==='INPUT'&&/^(text|number|search|email|tel|url|password)$/i.test(el.type)));}
+stage.addEventListener('pointerdown',()=>{const a=document.activeElement;if(isTyping(a))a.blur();},true);
+window.addEventListener('keydown',e=>{
+  if(editorEl.hidden||!codeBox.hidden)return;
+  // Ctrl+Z angrer i hele programmet, også fra tallfeltene; bare tekstfelt beholder sin egen angring
+  const textField=e.target.tagName==='TEXTAREA'||(e.target.tagName==='INPUT'&&e.target.type==='text');
+  if((e.ctrlKey||e.metaKey)&&!textField&&(e.code==='KeyZ'||e.code==='KeyY')){e.preventDefault();if(e.code==='KeyY'||e.shiftKey)redo();else undo();if(isTyping(e.target))e.target.blur();return;}
+  if(isTyping(e.target))return;
+  if(e.code==='Space'&&(sel||moveMode)){e.preventDefault();const a=document.activeElement;if(a&&a!==document.body)a.blur();if(sel)rotateSel(e.shiftKey?-1:1);else toast('Velg et møbel først, så snur mellomrom det 90°.');return;}
+  if(e.key==='Escape'){if(draw){draw=null;clearPreview();}else if(bsel)selectBuild(null);else select(null);return;}
+  if(e.key==='Delete'||e.key==='Backspace'){
+    if(sel&&moveMode){e.preventDefault();deleteSel();return;}
+    if(bsel&&buildMode){e.preventDefault();const b=document.getElementById('bpDel');if(b)b.click();return;}}
+  if(!moveMode)return;
+  if(e.code==='KeyR')rotateSel(e.shiftKey?-1:1);else if(e.code==='KeyL')toggleLock();
+});
+
+/* ================= farger i rommet ================= */
+let rcWall,rcFloor,rcFront;
+function initRoomColors(){
+  ['rcWall','rcFloor','rcFront'].forEach(id=>document.getElementById(id).innerHTML='');
+  rcWall=colorRow(document.getElementById('rcWall'),PAINT,P.colors.wall,(k,live)=>{P.colors.wall=k;rebuildWallsOnly();if(!live)commit();},true,'sq');
+  const lf=largestFloor();
+  rcFloor=colorRow(document.getElementById('rcFloor'),INDOORSET,lf?lf.mat:'lys',k=>{P.floors.forEach(f=>{if(!FLOORMATS[f.mat].outdoor)f.mat=k;});rebuild();commit();},false,'sq');
+  rcFront=colorRow(document.getElementById('rcFront'),FRONTS,P.colors.front,(k,live)=>{P.colors.front=k;M.kitchen.color.set(k).convertSRGBToLinear();if(!live)commit();},true,'sq');
+}
+document.getElementById('rcReset').onclick=()=>{P.colors={wall:'#f2f0eb',front:'#f4f4f2'};P.walls.forEach(w=>delete w.color);P.floors.forEach(f=>{if(!FLOORMATS[f.mat].outdoor)f.mat='lys';});rebuild();commit();initRoomColors();};
+
+/* ================= katalog ================= */
+let newColor='mork',newLeg='roykt';try{const c=localStorage.getItem('stua-farge-v1');if(c&&COLORS[c])newColor=c;const l=localStorage.getItem('stua-ben-v1');if(l&&LEGS[l])newLeg=l;}catch(_){}
+const markNew=makeSwatches(document.getElementById('newSwatches'),COLORS,k=>{newColor=k;markNew(k);try{localStorage.setItem('stua-farge-v1',k);}catch(_){}});markNew(newColor);
+const markNewLeg=makeSwatches(document.getElementById('newLegs'),LEGS,k=>{newLeg=k;markNewLeg(k);try{localStorage.setItem('stua-ben-v1',k);}catch(_){}},'leg');markNewLeg(newLeg);
+const catList=document.getElementById('catList');let lastGroup=null,grpBox=null;
+Object.keys(TYPES).filter(t=>t!=='custom').forEach(t=>{const T=TYPES[t];
+  const key=T.group||'andre',grp={hanami:'Hanami sofa',sofa2:'Andre sofaer',kitchen:'Kjøkken'}[T.group]||'Andre møbler';
+  if(grp!==lastGroup){lastGroup=grp;const d=document.createElement('details');d.className='cat-grp';d.dataset.key=key;
+    d.innerHTML='<summary><span></span><span class="n"></span></summary><div class="cat-items"></div>';d.querySelector('summary span').textContent=grp;catList.appendChild(d);grpBox=d.querySelector('.cat-items');}
+  const b=document.createElement('button');b.type='button';b.className='cat-item';b.id='cat-'+t;
+  b.innerHTML=`<span><b></b><small></small></span><span class="plus" aria-hidden="true">+</span>`;
+  b.querySelector('b').textContent=T.name;b.querySelector('small').textContent=T.size;b.setAttribute('aria-label','Legg til '+T.name);
+  b.onclick=()=>{const g=addItem(t,T.colors?{c:newColor,l:newLeg}:undefined,null,true);setMoveMode(true);select(g);changed();commit();showStage();};
+  grpBox.appendChild(b);});
+// åpne/lukkede kategorier huskes; på telefon er bare Hanami åpen fra start
+catList.querySelectorAll('.cat-grp').forEach(d=>{const n=d.querySelectorAll('.cat-item').length;if(n)d.querySelector('.n').textContent=n;});
+(function(){let st={};try{st=JSON.parse(localStorage.getItem('stua-kategorier-v1')||'{}')||{};}catch(_){}
+  const small=window.matchMedia('(max-width:700px)').matches;
+  document.querySelectorAll('.catalog .cat-grp').forEach(d=>{const k=d.dataset.key;
+    d.open=k in st?!!st[k]:(small?k==='hanami':k!=='kitchen');
+    d.addEventListener('toggle',()=>{st[k]=d.open;try{localStorage.setItem('stua-kategorier-v1',JSON.stringify(st));}catch(_){}});});
+  // visning (kameravinkler, vegger, trinn) og katalogen kan skjules
+  const vb=document.getElementById('viewBtn'),vo=document.getElementById('viewOpts'),ct=document.getElementById('catToggle'),work=document.querySelector('.work');
+  const setView=open=>{vo.hidden=!open;vb.setAttribute('aria-expanded',open?'true':'false');vb.textContent=open?'Skjul visning':'Visning';};
+  const setCat=on=>{ct.checked=on;work.classList.toggle('nocat',!on);requestAnimationFrame(resize);};
+  setView('visning' in st?!!st.visning:!small);setCat('katalog' in st?!!st.katalog:true);
+  vb.onclick=()=>{const o=vo.hidden;setView(o);st.visning=o;try{localStorage.setItem('stua-kategorier-v1',JSON.stringify(st));}catch(_){}};
+  ct.onchange=()=>{setCat(ct.checked);st.katalog=ct.checked;try{localStorage.setItem('stua-kategorier-v1',JSON.stringify(st));}catch(_){}};})();
+const cKind=document.getElementById('cKind'),cName=document.getElementById('cName');let cNameTouched=false;
+Object.entries(CUSTOM).forEach(([k,v])=>{const op=document.createElement('option');op.value=k;op.textContent=v.name;cKind.appendChild(op);});
+try{const k=localStorage.getItem('stua-egen-type-v1');if(CUSTOM[k])cKind.value=k;}catch(_){}
+function fillCustom(){const v=CUSTOM[cKind.value];
+  document.getElementById('cW').value=v.w;document.getElementById('cD').value=v.d;document.getElementById('cH').value=v.h;
+  document.getElementById('cWL').textContent=v.round?'Diameter':v.tv?'Skjermbredde':'Bredde';document.getElementById('cHL').textContent=v.tv?'Skjermhøyde':'Høyde';
+  document.getElementById('cDBox').hidden=!!(v.round||v.noD);document.getElementById('cHBox').hidden=!!v.noH;
+  if(!cNameTouched)cName.value=v.name;document.getElementById('cErr').textContent='';}
+cKind.addEventListener('change',()=>{try{localStorage.setItem('stua-egen-type-v1',cKind.value);}catch(_){}fillCustom();});
+cName.addEventListener('input',()=>{cNameTouched=cName.value.trim()!=='';});
+fillCustom();
+document.getElementById('customForm').addEventListener('submit',e=>{e.preventDefault();
+  const k=cKind.value,v=CUSTOM[k],n=(cName.value.trim()||v.name).slice(0,30);
+  let w=+document.getElementById('cW').value,d=v.round?w:v.noD?v.d:+document.getElementById('cD').value,h=v.noH?v.h:+document.getElementById('cH').value;const err=document.getElementById('cErr');
+  if(!(w>=5&&w<=600&&d>=2&&d<=600&&h>=1&&h<=250)){err.textContent='Bredde og dybde må være 5–600 cm, høyde 1–250 cm.';return;}
+  err.textContent='';const o={k,n,w,d,h};if(v.colors){o.c=newColor;o.l=newLeg;}
+  const g=addItem('custom',o,null,true);setMoveMode(true);select(g);changed();commit();showStage();
+  cNameTouched=false;cName.value=v.name;});
+
+/* ================= gå med tastene ================= */
+// W/↑ fram, S/↓ bak, A/← og D/→ sidelengs, Q/E snur deg
+const held={};const KEYMAP={ArrowUp:'fwd',KeyW:'fwd',ArrowDown:'back',KeyS:'back',ArrowLeft:'sl',KeyA:'sl',ArrowRight:'sr',KeyD:'sr',KeyQ:'tl',KeyE:'tr'};
+window.addEventListener('keydown',e=>{const k=KEYMAP[e.code];if(!k||editorEl.hidden||e.ctrlKey||e.metaKey||e.altKey||isTyping(e.target))return;e.preventDefault();held[k]=true;});
+window.addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)held[k]=false;});
+window.addEventListener('blur',()=>{for(const k in held)held[k]=false;});
+document.querySelectorAll('.pad button').forEach(b=>{const d=b.dataset.dir;
+  const on=e=>{e.preventDefault();e.stopPropagation();held[d]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}};
+  const off=()=>{held[d]=false;b.classList.remove('on');};
+  b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));});
+const UPV=new THREE.Vector3(0,1,0),_fw=new THREE.Vector3(),_st=new THREE.Vector3();
+function walk(dt){
+  const f=(held.fwd?1:0)-(held.back?1:0),sd=(held.sr?1:0)-(held.sl?1:0),t=(held.tr?1:0)-(held.tl?1:0);if(!f&&!sd&&!t)return false;
+  tween=null;_fw.subVectors(controls.target,camera.position);_fw.y=0;if(_fw.lengthSq()<1e-8)_fw.set(0,0,-1);_fw.normalize();
+  const sp=1.6*dt;
+  if(f){_st.copy(_fw).multiplyScalar(f*sp);camera.position.add(_st);controls.target.add(_st);}
+  if(sd){_st.set(-_fw.z,0,_fw.x).multiplyScalar(sd*sp);camera.position.add(_st);controls.target.add(_st);}
+  if(t){_st.subVectors(controls.target,camera.position).applyAxisAngle(UPV,-t*1.3*dt);controls.target.copy(camera.position).add(_st);}
+  return true;
+}
+
+/* ================= prosjekter, lagring og angre ================= */
+const KEY='stua-prosjekter-v1',homeEl=document.getElementById('home'),editorEl=document.getElementById('editor');
+let projects=[];
+function readProjects(){try{const a=JSON.parse(localStorage.getItem(KEY)||'null');return Array.isArray(a)?a:null;}catch(_){return null;}}
+function writeProjects(){try{localStorage.setItem(KEY,JSON.stringify(projects));}catch(_){toast('Klarte ikke å lagre i nettleseren.');}}
+function snapshot(){return JSON.stringify({walls:P.walls,floors:P.floors,colors:P.colors,items:serItems()});}
+let undoStack=[],lastSnap=null,saveT=0;
+const undoBtn=document.getElementById('undoBtn');
+function persist(){if(!P)return;P.items=serItems();P.updated=Date.now();const i=projects.findIndex(p=>p.id===P.id);if(i>=0)projects[i]=P;else projects.unshift(P);
+  clearTimeout(saveT);saveT=setTimeout(writeProjects,250);}
+function commit(){if(!P)return;redoStack=[];if(lastSnap){undoStack.push(lastSnap);if(undoStack.length>60)undoStack.shift();}lastSnap=snapshot();undoBtn.disabled=!undoStack.length;persist();}
+let redoStack=[];
+function restore(snap){const s=JSON.parse(snap);Object.assign(P,s);lastSnap=snap;loadScene(false);persist();undoBtn.disabled=!undoStack.length;}
+function undo(){if(!undoStack.length){toast('Ingenting å angre');return;}redoStack.push(lastSnap);restore(undoStack.pop());toast('Angret · Ctrl+Y gjør om igjen');}
+function redo(){if(!redoStack.length)return;undoStack.push(lastSnap);restore(redoStack.pop());toast('Gjort om igjen');}
+undoBtn.onclick=undo;
+function migrateOld(){
+  let R=Object.assign({},R0);try{const sv=JSON.parse(localStorage.getItem('stua-rom-v1')||'null');if(sv&&sv.D)Object.assign(R,sv);}catch(_){}
+  const p=templateProject(R,'Min leilighet');
+  try{const old=JSON.parse(localStorage.getItem('stua-mobler-v1')||'null');
+    if(Array.isArray(old)){p.items=old.filter(s=>TYPES[s.t]).concat(kitchenItems(R));if(!old.some(s=>/^tv/.test(s.t)))p.items.push({t:'tv55'});}}catch(_){}
+  try{const c=JSON.parse(localStorage.getItem('stua-farger-v1')||'null');
+    if(c){p.colors.wall=c.wall||p.colors.wall;p.colors.front=c.front||p.colors.front;Object.entries(c.walls||{}).forEach(([id,hex])=>{const w=p.walls.find(x=>x.id===id);if(w)w.color=hex;});
+      if(c.floor&&FLOORMATS[c.floor])p.floors.forEach(f=>{if(f.mat!=='betong')f.mat=c.floor;});}}catch(_){}
+  return p;
+}
+function loadScene(resetCam){
+  select(null);bsel=null;draw=null;clearPreview();
+  items.slice().forEach(removeItem);lastDim='';
+  buildGeometry();
+  (P.items||[]).forEach(s=>{if(TYPES[s.t])addItem(s.t,s.o,s.x!=null?{x:s.x,z:s.z,r:s.r,k:s.k}:null,false);});
+  document.getElementById('projTitle').textContent=P.name;initRoomColors();changed();refreshBuildSel();
+  if(resetCam)goTo(views[0],true);
+}
+function openProject(p){
+  P=p;homeEl.hidden=true;editorEl.hidden=false;undoStack=[];redoStack=[];undoBtn.disabled=true;
+  setMoveMode(false);setBuildMode(false);
+  requestAnimationFrame(()=>{resize();loadScene(true);if(!P.walls.length){setBuildMode(true);setTool('room');goTo(views[1],true);toast('Dra et rektangel for å lage det første rommet.');}
+    lastSnap=snapshot();persist();window.scrollTo(0,0);});
+}
+document.getElementById('homeBtn').onclick=()=>{persist();writeProjects();editorEl.hidden=true;homeEl.hidden=false;renderHome();window.scrollTo(0,0);};
+
+/* --- forside --- */
+const fmtDate=t=>new Date(t).toLocaleString('nb-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function projMeta(p){let a=0;(p.floors||[]).forEach(f=>{if(!(FLOORMATS[f.mat]||{}).outdoor)a+=(f.x1-f.x0)*(f.z1-f.z0);});
+  const n=(p.items||[]).filter(s=>TYPES[s.t]&&TYPES[s.t].group!=='kitchen').length;
+  return `Endret ${fmtDate(p.updated)} · ${a?a.toFixed(1).replace('.',',')+' m² · ':''}${n} møbler`;}
+function renderHome(){
+  projects.sort((a,b)=>b.updated-a.updated);
+  const cont=document.getElementById('contSec');cont.hidden=!projects.length;
+  if(projects.length){document.getElementById('contName').textContent=projects[0].name;document.getElementById('contMeta').textContent=projMeta(projects[0]);}
+  const list=document.getElementById('projList');list.innerHTML='';
+  if(!projects.length){list.innerHTML='<p class="empty">Ingen prosjekter ennå. Lag et nytt til venstre.</p>';return;}
+  projects.forEach(p=>{const row=document.createElement('div');row.className='proj';
+    row.innerHTML=`<div><b></b><small></small></div><div class="acts"><button class="btn primary" data-a="open">Åpne</button><button class="btn" data-a="ren">Gi nytt navn</button><button class="btn" data-a="dup">Kopier</button><button class="btn" data-a="share">Del</button><button class="btn danger" data-a="del">Slett</button></div>`;
+    row.querySelector('b').textContent=p.name;row.querySelector('small').textContent=projMeta(p);
+    row.querySelector('[data-a=open]').onclick=()=>openProject(p);
+    row.querySelector('[data-a=share]').onclick=()=>showCode(p);
+    row.querySelector('[data-a=dup]').onclick=()=>{const c=JSON.parse(JSON.stringify(p));c.id=nid();c.name=p.name+' (kopi)';c.updated=Date.now();projects.unshift(c);writeProjects();renderHome();};
+    const del=row.querySelector('[data-a=del]');del.onclick=()=>{if(del.dataset.sure){projects=projects.filter(x=>x!==p);writeProjects();renderHome();}else{del.dataset.sure='1';del.textContent='Slett for godt?';setTimeout(()=>{if(del.isConnected){delete del.dataset.sure;del.textContent='Slett';}},3500);}};
+    row.querySelector('[data-a=ren]').onclick=()=>{if(row.querySelector('.ren'))return;const r=document.createElement('div');r.className='ren';
+      r.innerHTML='<input class="panel-in" type="text" maxlength="40" aria-label="Nytt navn"><button class="btn primary">Lagre</button>';const inp=r.querySelector('input');inp.value=p.name;row.appendChild(r);inp.focus();inp.select();
+      const save=()=>{const v=inp.value.trim();if(v){p.name=v.slice(0,40);writeProjects();}renderHome();};r.querySelector('button').onclick=save;inp.addEventListener('keydown',e=>{if(e.key==='Enter')save();if(e.key==='Escape')renderHome();});};
+    list.appendChild(row);});
+}
+document.getElementById('contBtn').onclick=()=>{if(projects[0])openProject(projects[0]);};
+const newNameEl=document.getElementById('newName');
+document.getElementById('newTemplate').onclick=()=>{const p=templateProject(R0,newNameEl.value.trim()||'Leiligheten');newNameEl.value='';projects.unshift(p);writeProjects();openProject(p);};
+document.getElementById('newBlank').onclick=()=>{const p=blankProject(newNameEl.value.trim()||'Nytt prosjekt');newNameEl.value='';projects.unshift(p);writeProjects();openProject(p);};
+
+/* --- deling med kode --- */
+const toB64=s=>btoa(unescape(encodeURIComponent(s))),fromB64=s=>decodeURIComponent(escape(atob(s)));
+function projectCode(p){const d={name:p.name,walls:p.walls,floors:p.floors,colors:p.colors,items:p===P?serItems():p.items};return 'STUA1:'+toB64(JSON.stringify(d));}
+const codeBox=document.getElementById('codeBox'),codeText=document.getElementById('codeText'),codeMsg=document.getElementById('codeMsg');
+function showCode(p){if(p===P)persist();codeText.value=projectCode(p);codeMsg.textContent='';codeBox.hidden=false;codeText.focus();codeText.select();}
+document.getElementById('shareBtn').onclick=()=>showCode(P);
+document.getElementById('codeClose').onclick=()=>{codeBox.hidden=true;};
+codeBox.addEventListener('click',e=>{if(e.target===codeBox)codeBox.hidden=true;});
+document.getElementById('codeCopy').onclick=()=>{codeText.focus();codeText.select();
+  const ok=()=>codeMsg.textContent='Kopiert. Lim den inn i en melding sammen med fila eller lenken.';
+  const fail=()=>codeMsg.textContent='Kopier markert tekst selv med Ctrl+C (eller hold inne på mobil).';
+  try{navigator.clipboard.writeText(codeText.value).then(ok,fail);}catch(_){fail();}};
+document.getElementById('importBtn').onclick=()=>{const err=document.getElementById('importErr');err.textContent='';
+  try{const raw=document.getElementById('importCode').value.trim().replace(/\s+/g,'');if(!raw.startsWith('STUA1:'))throw 0;
+    const d=JSON.parse(fromB64(raw.slice(6)));if(!Array.isArray(d.walls)||!Array.isArray(d.floors))throw 0;
+    const p={id:nid(),name:(d.name||'Delt prosjekt').slice(0,40),updated:Date.now(),walls:d.walls,floors:d.floors,colors:Object.assign({wall:'#f2f0eb',front:'#f4f4f2'},d.colors||{}),items:Array.isArray(d.items)?d.items:[]};
+    projects.unshift(p);writeProjects();document.getElementById('importCode').value='';openProject(p);}
+  catch(_){err.textContent='Koden ser ikke riktig ut. Den skal starte med STUA1: – sjekk at du fikk med hele.';}};
+
+/* ================= størrelse, løkke og oppstart ================= */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;
+  camera.fov=w/h<1?72:58;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);
+let lastT=performance.now(),walking=false;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function loop(now){
+  requestAnimationFrame(loop);
+  if(editorEl.hidden||!P)return;
+  const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const w=walk(dt);if(w&&!walking)freeView();walking=w;
+  if(tween){const t=Math.min(1,(now-tween.start)/tween.dur),e=ease(t);
+    camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);if(t>=1)tween=null;}
+  controls.update();
+  applyCutaway();
+  if(sel)contentBox(sel,selBox);else if(bsel)computeBuildBox();
+  if(rotRing.visible)updateRing();
+  if(buildMode)labelGroup.children.forEach(l=>{const v=l.userData.view;l.visible=!v||v.full.visible;});
+  renderer.render(stageScene,camera);
+}
+projects=readProjects();
+if(!projects){projects=[migrateOld()];writeProjects();}
+renderHome();
+requestAnimationFrame(loop);
+})();
+</script>
