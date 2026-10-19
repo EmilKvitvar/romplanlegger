@@ -17,6 +17,7 @@ import { toast, toastEl } from './toast.js';
 import { codeBox } from './ui/share.js';
 import { colorRow, makeSwatches } from './ui/swatches.js';
 import { H, clamp, esc, fmtCm, isTyping, nid, same, wallLen } from './util.js';
+import { moveAgainstWalls, startWallDrag } from './collide.js';
 import { addWall, findFloor, findOpen, findWall, floorEdgesNear, moveEndpoint, movePoints, movePointsOnly, resizeFloor, resizeWall, shiftFloorEdges, wallItemsNear } from './wallops.js';
 
 /* ================= valg, flytting og bygging ================= */
@@ -243,7 +244,7 @@ stage.addEventListener('pointerdown',e=>{
   if(hit.obj.userData.locked){select(hit.obj);return;}
   e.stopPropagation();e.preventDefault();stopTween();select(hit.obj);
   dragPlane.constant=-hit.point.y;const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
-  drag={obj:hit.obj,start:p,pos0:hit.obj.position.clone(),id:e.pointerId,moved:false};
+  drag={obj:hit.obj,start:p,pos0:hit.obj.position.clone(),id:e.pointerId,moved:false,walls:startWallDrag(hit.obj)};
   try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
   renderer.domElement.style.cursor='grabbing';
 },true);
@@ -271,7 +272,9 @@ window.addEventListener('pointermove',e=>{
   if(hdrag&&e.pointerId===hdrag.id){const p=floorPoint(e);if(!p)return;const s=snapPoint(p,hdrag.cur);showSnap(s);if(same(s.p,hdrag.cur,0.001))return;
     moveEndpoint(hdrag.cur,s.p);hdrag.cur=s.p.slice();hdrag.moved=true;rebuild();return;}
   if(drag&&e.pointerId===drag.id){setNdc(e);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
-    drag.obj.position.x=snapF(drag.pos0.x+(p.x-drag.start.x));drag.obj.position.z=snapF(drag.pos0.z-(p.z-drag.start.z));drag.moved=true;changed();return;}
+    // vegger stopper møbelet, og nær en vegg legger det seg inntil (Alt slår av magneten)
+    const o=drag.obj,[x,z]=moveAgainstWalls(drag.walls,o.position.x,o.position.z,snapF(drag.pos0.x+(p.x-drag.start.x)),snapF(drag.pos0.z-(p.z-drag.start.z)),!noMagnet);
+    o.position.x=x;o.position.z=z;drag.moved=true;changed();return;}
   if((moveMode||buildMode&&tool==='select')&&e.target===renderer.domElement&&e.pointerType==='mouse'&&!e.buttons){const h=pick(e);
     renderer.domElement.style.cursor=h?(h.rot||h.handle?'grab':h.obj?(h.obj.userData.locked?'pointer':'move'):(h.wall&&!h.open)?'move':'pointer'):'';}
 });
