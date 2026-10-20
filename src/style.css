@@ -420,3 +420,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+/* lydmodusen (sound.js): sjekklisten med fargede prikker */
+.sound-panel{max-width:380px;justify-self:end;text-align:left} /* nederst til høyre, over zoom */
+.sound-list{display:grid;gap:6px;flex-basis:100%;font-size:13px}
+.srow{display:flex;gap:8px;align-items:flex-start;line-height:1.35}
+.sdot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:4px;background:var(--chrome-muted)}
+.sdot.good{background:#4f9d63}.sdot.ok{background:#e0a43a}.sdot.bad{background:#d0553f}.sdot.ideal{background:#6f86c9}

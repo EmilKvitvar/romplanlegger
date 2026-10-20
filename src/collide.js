@@ -91,6 +91,9 @@ function pushOutAfterRotate(g, rBefore) {
   return [px, pz];
 }
 
+// får møbelet plass akkurat her (uten å stikke inn i en vegg)?
+const fits=(st,x,z)=>!st.obs.some(o=>overlaps(rectAt(st.fp,x,z),o));
+
 // ny posisjon for et møbel som dras fra (cx, cz) mot (tx, tz): først langs x, så langs z, så det glir langs veggene
 function moveAgainstWalls(st, cx, cz, tx, tz, magnet) {
   const { fp, obs } = st, prev = rectAt(fp, cx, cz);
@@ -189,4 +192,4 @@ function centreSnap(ct, x, z) {
   return w.ax ? { x, z: mid, hit: true, ax: 1 } : { x: mid, z, hit: true, ax: 0 };
 }
 
-export { startWallDrag, startBody, pushOutAfterRotate, moveAgainstWalls, centreTargets, centreSnap, wallSegments };
+export { startWallDrag, startBody, pushOutAfterRotate, fits, moveAgainstWalls, centreTargets, centreSnap, wallSegments };

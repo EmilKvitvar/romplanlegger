@@ -137,6 +137,10 @@
   "sel.rotL": "Snu 90° mot klokka",
   "sel.rotR": "Snu 90° med klokka",
 
+  "toast.placing": "Klikk for å sette det ned · Esc avbryter",
+  "toast.floorAdded": "Veggene lukker et rom, så det fikk gulv",
+  "toast.wallsJoin": "Legger seg inntil veggen · slipp for å slå sammen",
+  "toast.wallsJoined": "Veggene ble slått sammen til én",
   "toast.centred": "Midt på veggen",
   "toast.drawRoomFirst": "Tegn et rom først.",
   "toast.step": "Flytter i trinn på {cm} cm",
@@ -227,6 +231,10 @@
   "custom.rug": "Teppe",
   "custom.box": "Boks",
 
+  "type.spkfloor": "Gulvstående høyttaler",
+  "type.spkshelf": "Hyllehøyttaler",
+  "type.soundbar": "Lydplanke",
+  "type.subwoofer": "Subwoofer",
   "type.lounge": "Loungestol i skinn",
   "type.ottomanl": "Skinnpuff",
   "type.dchair2": "Polstret spisestol",
@@ -410,5 +418,14 @@
   "gfx.fast": "Rask",
   "gfx.pretty": "Pen",
   "gfx.shadows": "Skygger",
-  "gfx.shadowsTitle": "Solskygger og myk skygge under møblene"
+  "gfx.shadowsTitle": "Solskygger og myk skygge under møblene",
+  "rail.sound": "Lyd",
+  "sound.title": "Lydsjekk",
+  "sound.noSeat": "Velg hvor du sitter med Change seat, eller legg inn en sofa.",
+  "sound.addSpeakers": "Legg inn to høyttalere fra TV & media for å sjekke stereo.",
+  "sound.angle": "Vinkel mellom høyttalerne: {a}° (best rundt 60°)",
+  "sound.balance": "Avstand til deg: {l} m venstre · {r} m høyre (best like)",
+  "sound.toe": "Sikter: {l}° venstre · {r}° høyre unna deg (best under 15°)",
+  "sound.walls": "Plass til nærmeste vegg: {l} cm venstre · {r} cm høyre (best 50 eller mer)",
+  "sound.ideal": "De blå ringene på gulvet viser ideell plassering"
 }

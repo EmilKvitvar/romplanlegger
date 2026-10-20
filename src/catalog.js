@@ -1,5 +1,5 @@
 import { CUSTOM, buildChaise, buildChaise250, buildCoffee, buildCorner32, buildCustom, buildDining, buildHood, buildKBase, buildKTall, buildKUpper, buildLamp, buildNeck, buildOpenEnd, buildPall, buildPlant, buildRug, buildShelf, buildStraight, buildTV, buildTvBench, ck } from './furniture.js';
-import { buildDiningRect, buildOttoman, buildPlantSized, buildPouf, buildRoundRug, buildSideTable, buildSofa, buildStandTV, buildTableLamp } from './furniture-generic.js';
+import { buildSpeaker, buildDiningRect, buildOttoman, buildPlantSized, buildPouf, buildRoundRug, buildSideTable, buildSofa, buildStandTV, buildTableLamp } from './furniture-generic.js';
 import { t as tr } from './i18n.js';
 import { buildModel } from './models.js';
 
@@ -13,7 +13,8 @@ const sofa=(style,w,d,seats,extra)=>g=>buildSofa(g,Object.assign({style,w:w/100,
 /* group: kategorien i katalogen (sofas, chairs, tables, storage, beds, media, decor, kitchen).
    legacy: finnes bare så eldre prosjekter kan lastes (Hanami-modellene var eksempler), vises ikke i katalogen.
    stack: står oppå det møbelet som er under (TV på fot, bordlampe, liten plante); høyden finnes automatisk.
-   model: bygges av en ekte 3D-modell (models.js) i stedet for av bokser. */
+   model: bygges av en ekte 3D-modell (models.js) i stedet for av bokser.
+   speaker: høyttaler til lydmodusen (sound.js): main, bar eller sub. */
 const TYPES={
   // sofaer
   sofa2c:{group:'sofas',size:S(170,90),sofa:true,colors:true,build:sofa('classic',170,90,2)},
@@ -70,6 +71,11 @@ const TYPES={
   tvs65:{group:'media',size:S(146,84),tv:true,stack:true,build:g=>buildStandTV(g,{w:1.43,h:0.81})},
   tvs75:{group:'media',size:S(168,97),tv:true,stack:true,build:g=>buildStandTV(g,{w:1.66,h:0.94})},
   tv55:{group:'media',size:S(123,71),home:true,tv:true,build:g=>buildTV(g,1.21,0.68)},
+  // høyttalere (speaker: main = stereo, bar = soundbar, sub = subwoofer); fronten mot +x
+  spkfloor:{group:'media',size:S(22,30,100),speaker:'main',build:g=>buildSpeaker(g,{w:0.22,d:0.3,h:1.0,drivers:3})},
+  spkshelf:{group:'media',size:S(18,24,30),speaker:'main',stack:true,build:g=>buildSpeaker(g,{w:0.18,d:0.24,h:0.3,drivers:2})},
+  soundbar:{group:'media',size:S(100,10,7),speaker:'bar',stack:true,build:g=>buildSpeaker(g,{w:1.0,d:0.1,h:0.07,kind:'bar'})},
+  subwoofer:{group:'media',size:S(35,35,38),speaker:'sub',build:g=>buildSpeaker(g,{w:0.35,d:0.35,h:0.38,kind:'sub'})},
   tv65:{group:'media',size:S(146,84),home:true,tv:true,build:g=>buildTV(g,1.43,0.81)},
   // pynt
   plantp:{group:'decor',size:O(70),...MD('potted_plant_02',0.7,0.66,0.84)},

@@ -10,7 +10,7 @@ import { loadModel } from '../models.js';
 const W = 320, H = 224, FOV = 24;
 // hvilken vei fronten peker (plan-koordinater); de fleste møbler vender mot −x
 const FRONT = { shelf: [0, 1] };
-['tv55', 'tv65', 'tvs43', 'tvs55', 'tvs65', 'tvs75', 'tvbench', 'tvbenchl', 'shelflow', 'sideboard', 'dresser', 'bedside', 'wardrobe', 'wardrobe2']
+['spkfloor', 'spkshelf', 'soundbar', 'subwoofer', 'tv55', 'tv65', 'tvs43', 'tvs55', 'tvs65', 'tvs75', 'tvbench', 'tvbenchl', 'shelflow', 'sideboard', 'dresser', 'bedside', 'wardrobe', 'wardrobe2']
   .forEach(t => { FRONT[t] = [1, 0]; }); // skap, kommoder og TV-er har fronten mot +x
 let r = null, scene = null, root = null, cam = null;
 const cache = new Map(), queue = [];

@@ -9,6 +9,7 @@ import { refreshGraphics, setPlanRender } from './graphics.js';
 import { num } from './i18n.js';
 import { FLOORMATS } from './materials.js';
 import { label } from './meshes.js';
+import { dimToggle } from './items.js';
 import { P, T_WALL } from './project.js';
 import { bounds, labelGroup, roomGroup, setPlanWalls } from './room.js';
 import { camera, controls, resize, scene, stageScene, sun } from './scene.js';
@@ -21,13 +22,15 @@ const LABEL = 2.2; // etikettene (veggmål) er laget for 3D; i 2D trengs de stø
 const BG = new THREE.Color(0xf1ede6);
 let on = false, saved = null;
 const group = new THREE.Group(); group.visible = false; scene.add(group);
+const areas = new THREE.Group(); group.add(areas); // kvadratmeterne (følger Measure-knappen)
 const isPlan = () => on;
 
 /* ---------- vinduer som doble linjer, og kvadratmeter i hvert rom ---------- */
 let key = '';
 function rebuildMarks() {
   const k = JSON.stringify([P.walls, P.floors]); if (k === key) return; key = k;
-  group.children.slice().forEach(o => { group.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.isSprite) { m.material.map.dispose(); m.material.dispose(); } }); });
+  areas.children.slice().forEach(o => { areas.remove(o); o.material.map.dispose(); o.material.dispose(); });
+  group.children.slice().forEach(o => { if (o === areas) return; group.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.isSprite) { m.material.map.dispose(); m.material.dispose(); } }); });
   P.walls.forEach(w => {
     if (w.kind) return;
     const ax = w.a[0], az = w.a[1], dx = w.b[0] - ax, dz = w.b[1] - az, L = Math.hypot(dx, dz), t = w.t || T_WALL;
@@ -42,7 +45,7 @@ function rebuildMarks() {
   });
   P.floors.forEach(f => {
     const a = (f.x1 - f.x0) * (f.z1 - f.z0); if (a < 0.5) return;
-    const l = label(num(a, 1) + ' m²', '#6f675d'); l.position.set((f.x0 + f.x1) / 2, 0.3, (f.z0 + f.z1) / 2); l.scale.multiplyScalar(LABEL * 1.15); group.add(l);
+    const l = label(num(a, 1) + ' m²', '#6f675d'); l.position.set((f.x0 + f.x1) / 2, 0.3, (f.z0 + f.z1) / 2); l.scale.multiplyScalar(LABEL * 1.15); areas.add(l);
   });
 }
 
@@ -91,7 +94,8 @@ setFreeGuard(isPlan); // å panorere i 2D er ikke «fri vinkel»
 function planFrame() {
   if (!on) return;
   rebuildMarks(); dress();
-  labelGroup.visible = true;
+  // alle tall (veggmål og kvadratmeter) følger Measure-knappen
+  const show = dimToggle.checked; labelGroup.visible = show; areas.visible = show;
   labelGroup.children.forEach(l => { l.visible = true; if (!l.userData.planScale) { l.userData.planScale = l.scale.clone(); l.scale.multiplyScalar(LABEL); } });
 }
 

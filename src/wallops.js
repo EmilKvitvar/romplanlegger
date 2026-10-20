@@ -67,8 +67,65 @@ function roomWalls(f){const out=[];
     const keys=ax===0?['x0','x1']:['z0','z1'],lo=ax===0?f.z0:f.x0,hi=ax===0?f.z1:f.x1,wl=Math.min(w.a[o],w.b[o]),wh=Math.max(w.a[o],w.b[o]);
     if(keys.some(k=>Math.abs(f[k]-c)<=tol)&&Math.min(wh,hi)-Math.max(wl,lo)>0.02)out.push(w);});
   return out;}
-// flytt et helt rom: gulvet og veggene rundt (med dører og vinduer); vegger fra andre rom som møter hjørnene, strekkes
-function moveRoom(f,d){movePointsOnly(roomWalls(f).flatMap(w=>[w.a,w.b]),d);f.x0+=d[0];f.x1+=d[0];f.z0+=d[1];f.z1+=d[1];}
+// før et rom flyttes eller endres: vegger det deler med et annet rom får en egen kopi (bare langs dette rommets kant),
+// så naborommet beholder sin vegg. Gir id-ene til rommets egne vegger. Når draget er ferdig, slår mergeOverlaps dem sammen igjen.
+function detachRoom(f){const own=[];
+  roomWalls(f).forEach(w=>{const l=lineOf(w),tol=(w.t||T_WALL)/2+0.03,keys=l.ax===0?['x0','x1']:['z0','z1'],flo=l.ax===0?f.z0:f.x0,fhi=l.ax===0?f.z1:f.x1;
+    const shared=P.floors.some(g=>g!==f&&keys.some(k=>Math.abs(g[k]-l.c)<=tol)&&Math.min(l.hi,l.ax===0?g.z1:g.x1)-Math.max(l.lo,l.ax===0?g.z0:g.x0)>0.05);
+    if(!shared){own.push(w.id);return;}
+    const lo=Math.max(l.lo,flo),hi=Math.min(l.hi,fhi);if(hi-lo<0.05)return;
+    const o=1-l.ax,a=[0,0],b=[0,0];a[l.ax]=b[l.ax]=l.c;a[o]=lo;b[o]=hi;
+    const c=Object.assign({},w,{id:nid(),a,b,open:[]});P.walls.push(c);own.push(c.id);});
+  return new Set(own);}
+// flytt et helt rom som en egen boks: gulvet og veggene i ids (med dører og vinduer)
+function moveRoom(f,d,ids){P.walls.forEach(w=>{if(!ids.has(w.id))return;w.a=[w.a[0]+d[0],w.a[1]+d[1]];w.b=[w.b[0]+d[0],w.b[1]+d[1]];});
+  f.x0+=d[0];f.x1+=d[0];f.z0+=d[1];f.z1+=d[1];}
+// flytt én kant av et rom (bare veggene i ids): veggene på kanten flyttes, rommets vegger på tvers strekkes, og ting på veggen følger
+function edgeShift(f,key,delta,ids){if(Math.abs(delta)<0.001)return;
+  const ax=key[0]==='z'?1:0,E=f[key],d=ax?[0,delta]:[delta,0],lines=[];
+  P.walls.forEach(w=>{if(!ids.has(w.id))return;const tol=(w.t||T_WALL)/2+0.03,wa=wallAxis(w.a,w.b);
+    if(wa===ax&&Math.abs(w.a[ax]-E)<=tol)lines.push(w);
+    else if(wa===1-ax)['a','b'].forEach(k=>{if(Math.abs(w[k][ax]-E)<=tol){const p=w[k].slice();p[ax]+=delta;w[k]=p;}});});
+  const its=wallItemsNear(lines.map(w=>[w.a.slice(),w.b.slice(),w.t]));
+  lines.forEach(w=>{w.a=[w.a[0]+d[0],w.a[1]+d[1]];w.b=[w.b[0]+d[0],w.b[1]+d[1]];});its.forEach(g=>{g.position.x+=d[0];g.position.z+=d[1];});
+  f[key]+=delta;if(f.x0>f.x1)[f.x0,f.x1]=[f.x1,f.x0];if(f.z0>f.z1)[f.z0,f.z1]=[f.z1,f.z0];}
+/* ---------- vegger oppå hverandre: når to rom møtes ---------- */
+// rette vegger som linjer: akse (0 = står på x, 1 = på z), koordinat c, og strekningen lo..hi langs den andre aksen
+const lineOf=w=>{const ax=wallAxis(w.a,w.b);if(ax<0)return null;const o=1-ax;return{w,ax,c:w.a[ax],lo:Math.min(w.a[o],w.b[o]),hi:Math.max(w.a[o],w.b[o])};};
+// magnet: forskyvningen d (for veggene i ids) justeres så en vegg legger seg nøyaktig oppå en vegg i et annet rom
+// som går samme vei, når den er nærmere enn lim. Gir den nye d og hvilke akser som smatt.
+function wallMagnet(ids,d,lim=0.25){
+  const mine=[],other=[];P.walls.forEach(w=>{if(w.kind)return;const l=lineOf(w);if(l)(ids.has(w.id)?mine:other).push(l);});
+  const out=d.slice(),hit=[false,false];
+  [0,1].forEach(ax=>{const o=1-ax;let best=null;
+    mine.forEach(m=>{if(m.ax!==ax)return;const c=m.c+d[ax],lo=m.lo+d[o],hi=m.hi+d[o];
+      other.forEach(q=>{if(q.ax!==ax||Math.min(hi,q.hi)-Math.max(lo,q.lo)<0.05)return;const g=q.c-c;if(Math.abs(g)<lim&&(best===null||Math.abs(g)<Math.abs(best)))best=g;});});
+    if(best!==null){out[ax]+=best;hit[ax]=true;}});
+  return {d:out,hit};}
+// slå sammen vegger som ligger oppå hverandre: veggen som kan kortes (i trim, ellers den korteste) mister biten som
+// overlapper, og dører/vinduer i den biten flyttes over til veggen som blir stående (hvis det er plass). Gir antall endringer.
+function mergeOverlaps(trim=new Set()){let changes=0;
+  for(let guard=0;guard<40;guard++){let done=true;
+    const ls=P.walls.filter(w=>!w.kind).map(lineOf).filter(Boolean);
+    outer:for(let i=0;i<ls.length;i++)for(let j=i+1;j<ls.length;j++){const A=ls[i],B=ls[j];
+      if(A.ax!==B.ax||Math.abs(A.c-B.c)>0.03)continue;const lo=Math.max(A.lo,B.lo),hi=Math.min(A.hi,B.hi);if(hi-lo<0.05)continue;
+      // K blir stående, T kortes
+      let K=A,T=B;if(trim.has(A.w.id)&&!trim.has(B.w.id)){K=B;T=A;}else if(trim.has(A.w.id)===trim.has(B.w.id)&&A.hi-A.lo<B.hi-B.lo){K=B;T=A;}
+      cutWall(T,K,lo,hi);changes++;done=false;break outer;}
+    if(done)break;}
+  return changes;}
+function cutWall(T,K,lo,hi){const w=T.w,ax=T.ax,o=1-ax,s=Math.sign(w.b[o]-w.a[o])||1,start=w.a[o];
+  // åpninger som strekninger langs aksen
+  const abs=op=>s>0?[start+op.pos,start+op.pos+op.w]:[start-op.pos-op.w,start-op.pos];
+  const ks=Math.sign(K.w.b[o]-K.w.a[o])||1,kstart=K.w.a[o],toK=(a0,a1)=>ks>0?a0-kstart:kstart-a1;
+  const keep=[],move=[];(w.open||[]).forEach(op=>{const [a0,a1]=abs(op);(a0>=lo-0.01&&a1<=hi+0.01?move:keep).push([op,a0,a1]);});
+  move.forEach(([op,a0,a1])=>{const kl=K.w.open||(K.w.open=[]);const busy=kl.some(q=>{const ka=ks>0?[kstart+q.pos,kstart+q.pos+q.w]:[kstart-q.pos-q.w,kstart-q.pos];return Math.min(a1,ka[1])-Math.max(a0,ka[0])>0.01;});
+    if(!busy)kl.push(Object.assign({},op,{pos:toK(a0,a1)}));});
+  const pieces=[[T.lo,lo],[hi,T.hi]].filter(([p0,p1])=>p1-p0>0.05);
+  const make=([p0,p1],first)=>{const a=[0,0],b=[0,0];a[ax]=b[ax]=T.c;if(s>0){a[o]=p0;b[o]=p1;}else{a[o]=p1;b[o]=p0;}
+    const nw=Object.assign({},w,{id:first?w.id:nid(),a,b});const st=a[o];
+    nw.open=keep.filter(([,a0,a1])=>a0>=p0-0.01&&a1<=p1+0.01).map(([op,a0,a1])=>Object.assign({},op,{pos:s>0?a0-st:st-a1}));return nw;};
+  const idx=P.walls.indexOf(w);P.walls.splice(idx,1,...pieces.map((pc,i)=>make(pc,i===0)));}
 function addWall(a,b){
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.1)return null;
   for(const w of P.walls){if(w.kind)continue;const wl=wallLen(w);if(wl<0.01)continue;const ux=(w.b[0]-w.a[0])/wl,uz=(w.b[1]-w.a[1])/wl;
@@ -80,4 +137,4 @@ function addWall(a,b){
   const w={id:nid(),a:[a[0],a[1]],b:[b[0],b[1]],t:T_WALL,h:hh,open:[]};P.walls.push(w);return w;
 }
 
-export { findWall, findFloor, findOpen, moveEndpoint, moveFloorEdges, resizeWall, uniqPts, movePoints, movePointsOnly, wallAxis, floorEdgesNear, shiftFloorEdges, wallItemsNear, resizeFloor, shiftFloorEdge, roomWalls, moveRoom, addWall };
+export { findWall, findFloor, findOpen, moveEndpoint, moveFloorEdges, resizeWall, uniqPts, movePoints, movePointsOnly, wallAxis, floorEdgesNear, shiftFloorEdges, wallItemsNear, resizeFloor, shiftFloorEdge, roomWalls, detachRoom, moveRoom, edgeShift, wallMagnet, mergeOverlaps, addWall };

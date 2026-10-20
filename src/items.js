@@ -16,7 +16,7 @@ function makeItem(t,o){
   contentBox(outer,_box);const c=_box.getCenter(new THREE.Vector3());inner.position.set(-c.x,0,-c.z);
   if(itemColors(t,o)){o=Object.assign({},o||{});o.c=COLORS[o.c]?o.c:'mork';o.l=LEGS[o.l]?o.l:'roykt';paintItem(outer,o.c,o.l);}
   if(T.vh&&o&&o.f)mir.scale.z=-1;
-  outer.userData={movable:true,type:t,name:(o&&o.n)||T.name,sofa:!!T.sofa||(t==='custom'&&!!CUSTOM[ck(o)].sofa),tv:!!T.tv||(t==='custom'&&!!CUSTOM[ck(o)].tv),mir,opts:o||null,home:{x:c.x,z:c.z},id:++uid};
+  outer.userData={movable:true,type:t,name:(o&&o.n)||T.name,sofa:!!T.sofa||(t==='custom'&&!!CUSTOM[ck(o)].sofa),tv:!!T.tv||(t==='custom'&&!!CUSTOM[ck(o)].tv),speaker:T.speaker||null,mir,opts:o||null,home:{x:c.x,z:c.z},id:++uid};
   return outer;
 }
 function addItem(t,o,place,atView){

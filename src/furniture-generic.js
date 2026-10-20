@@ -162,6 +162,28 @@ function buildStandTV(g, o) {
   const p = new THREE.Object3D(); p.position.set(0.03, yc, 0); p.userData.screen = true; g.add(p);
 }
 
+/* ---------- høyttalere (fronten mot +x, som TV-ene) ---------- */
+// o: { w (bredde), d (dybde), h, drivers: elementer under hverandre (eller kind: 'bar' / 'sub') }
+const SPK = new THREE.MeshStandardMaterial({ color: 0x2a2826, roughness: 0.55 }), CONE = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.8 }), RIM = new THREE.MeshStandardMaterial({ color: 0x8c8a86, roughness: 0.35, metalness: 0.6 });
+function driver(g, x, y, z, r) { // et høyttalerelement på fronten: kant og membran
+  const rim = cyl(r, r, 0.01, x, y, z, RIM, g, 28); rim.rotation.z = Math.PI / 2;
+  const c = cyl(r * 0.82, r * 0.82, 0.012, x + 0.002, y, z, CONE, g, 28); c.rotation.z = Math.PI / 2;
+}
+function buildSpeaker(g, o) {
+  const w = o.w, d = o.d, h = o.h, x = d / 2;
+  if (o.kind === 'bar') { // soundbar: lang og lav, med stoff foran
+    boxR(-d / 2, d / 2, 0, h, -w / 2, w / 2, SPK, g, 0.02);
+    boxR(x - 0.004, x + 0.002, 0.01, h - 0.01, -w / 2 + 0.03, w / 2 - 0.03, M.fabricDark, g, 0.004); return;
+  }
+  const lift = o.kind === 'sub' ? 0.02 : h > 0.6 ? 0.03 : 0;
+  if (lift) [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b]) => cyl(0.012, 0.012, lift, a * (d / 2 - 0.04), lift / 2, b * (w / 2 - 0.04), RIM, g, 10));
+  boxR(-d / 2, d / 2, lift, h, -w / 2, w / 2, SPK, g, 0.012);
+  if (o.kind === 'sub') { driver(g, x + 0.004, lift + (h - lift) / 2, 0, Math.min(w, h) * 0.38); return; }
+  const n = o.drivers || 2, top = h - 0.06;
+  driver(g, x + 0.004, top - 0.02, 0, 0.022); // diskant øverst
+  for (let i = 1; i < n; i++) driver(g, x + 0.004, top - 0.03 - i * Math.min(0.2, (h - lift - 0.12) / n), 0, Math.min(w * 0.36, 0.075));
+}
+
 /* ---------- pynt ---------- */
 function buildTableLamp(g) {
   cyl(0.07, 0.08, 0.025, 0, 0.0125, 0, M.ceramic, g, 32);
@@ -205,4 +227,4 @@ function buildDiningRect(g, o) { // o.w langs z, o.d langs x; stoler langs langs
   if (o.n >= 6) { chairAt(g, 0, -w / 2 - 0.12, Math.PI); chairAt(g, 0, w / 2 + 0.12, 0); }
 }
 
-export { buildSofa, buildPouf, buildOttoman, buildStandTV, buildTableLamp, buildPlantSized, buildRoundRug, buildSideTable, buildDiningRect };
+export { buildSpeaker, buildSofa, buildPouf, buildOttoman, buildStandTV, buildTableLamp, buildPlantSized, buildRoundRug, buildSideTable, buildDiningRect };

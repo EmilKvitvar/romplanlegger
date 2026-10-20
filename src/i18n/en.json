@@ -137,6 +137,10 @@
   "sel.rotL": "Turn 90° anticlockwise",
   "sel.rotR": "Turn 90° clockwise",
 
+  "toast.placing": "Click to place it · Esc to cancel",
+  "toast.floorAdded": "The walls close in a room, so it got a floor",
+  "toast.wallsJoin": "Lines up with the wall · release to join",
+  "toast.wallsJoined": "The walls were joined into one",
   "toast.centred": "Centred on the wall",
   "toast.drawRoomFirst": "Draw a room first.",
   "toast.step": "Moving in {cm} cm steps",
@@ -227,6 +231,10 @@
   "custom.rug": "Rug",
   "custom.box": "Box",
 
+  "type.spkfloor": "Floor-standing speaker",
+  "type.spkshelf": "Bookshelf speaker",
+  "type.soundbar": "Soundbar",
+  "type.subwoofer": "Subwoofer",
   "type.lounge": "Lounge chair, leather",
   "type.ottomanl": "Leather ottoman",
   "type.dchair2": "Upholstered dining chair",
@@ -410,5 +418,14 @@
   "gfx.fast": "Fast",
   "gfx.pretty": "Pretty",
   "gfx.shadows": "Shadows",
-  "gfx.shadowsTitle": "Sun shadows and soft shading under furniture"
+  "gfx.shadowsTitle": "Sun shadows and soft shading under furniture",
+  "rail.sound": "Sound",
+  "sound.title": "Sound check",
+  "sound.noSeat": "Choose where you sit with Change seat, or add a sofa.",
+  "sound.addSpeakers": "Add two speakers from TV & media to check the stereo.",
+  "sound.angle": "Angle between the speakers: {a}° (best about 60°)",
+  "sound.balance": "Distance to you: {l} m left · {r} m right (best the same)",
+  "sound.toe": "Aim: {l}° left · {r}° right away from you (best under 15°)",
+  "sound.walls": "Space to the nearest wall: {l} cm left · {r} cm right (best 50 or more)",
+  "sound.ideal": "The blue rings on the floor show the ideal spots"
 }

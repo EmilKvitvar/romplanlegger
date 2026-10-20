@@ -21,6 +21,7 @@ import './ui/chrome.js';
 import { freeView, updateTween, walk } from './camera.js';
 import { bsel, buildMode, computeBuildBox, rotRing, sel, selBox, updateRing } from './editor.js';
 import { contentBox } from './meshes.js';
+import { dimToggle } from './items.js';
 import { P } from './project.js';
 import { applyCutaway, labelGroup } from './room.js';
 import { controls } from './scene.js';
@@ -30,6 +31,7 @@ import { renderHome } from './ui/home.js';
 import { walkFrame } from './walkmode.js';
 import { gfxFrame, renderFrame } from './graphics.js';
 import { planFrame } from './plan2d.js';
+import { soundFrame } from './sound.js';
 import { appearanceFrame } from './appearance.js';
 
 let lastT=performance.now(),walking=false;
@@ -46,7 +48,9 @@ function loop(now){
   if(rotRing.visible)updateRing();
   gfxFrame(dt);
   appearanceFrame();
+  labelGroup.visible=buildMode&&dimToggle.checked; // veggmålene i byggemodus følger Measure-knappen
   if(buildMode)labelGroup.children.forEach(l=>{const v=l.userData.view;l.visible=!v||v.full.visible;});
+  soundFrame(); // lydmodusen: trekanten og sjekklisten
   planFrame(); // 2D-planen: farger, merker og veggmål
   renderFrame(); // Pen: med GTAO (graphics.js)
 }
