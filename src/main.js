@@ -28,13 +28,14 @@ import { migrateOld, projects, readProjects, setProjects, writeProjects } from '
 import { renderHome } from './ui/home.js';
 import { walkFrame } from './walkmode.js';
 import { gfxFrame } from './graphics.js';
+import { appearanceFrame } from './appearance.js';
 
 let lastT=performance.now(),walking=false;
 function loop(now){
   requestAnimationFrame(loop);
   if(editorEl.hidden||!P)return;
   const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
-  if(!walkFrame(dt)){ // i gåmodus styrer walkmode.js kameraet; ellers orbit-kameraet som før
+  if(!walkFrame(dt)){
     const w=walk(dt);if(w&&!walking)freeView();walking=w;
     updateTween(now);
     controls.update();}
@@ -42,11 +43,12 @@ function loop(now){
   if(sel)contentBox(sel,selBox);else if(bsel)computeBuildBox();
   if(rotRing.visible)updateRing();
   gfxFrame(dt);
+  appearanceFrame();
   if(buildMode)labelGroup.children.forEach(l=>{const v=l.userData.view;l.visible=!v||v.full.visible;});
   renderer.render(stageScene,camera);
 }
 applyBrand();
-registerSW({ immediate: true }); // service worker: installerbar app som virker uten nett
+registerSW({ immediate: true });
 setProjects(readProjects());
 if(!projects){setProjects([migrateOld()]);writeProjects();}
 renderHome();
