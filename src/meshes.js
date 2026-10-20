@@ -45,7 +45,7 @@ function label(text,col){
   let fs=52;g.font=`600 ${fs}px "Figtree", system-ui, sans-serif`;
   while(g.measureText(text).width>280&&fs>24){fs-=2;g.font=`600 ${fs}px "Figtree", system-ui, sans-serif`;}
   g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,57);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(0.42,0.145,1);s.renderOrder=10;return s;
 }
 function dimLine(group,a,b,y,text){

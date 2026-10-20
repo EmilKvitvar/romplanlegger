@@ -2,7 +2,7 @@
 // bordlampe, planter, runde tepper og spisebord med stoler. Samme regler som i furniture.js:
 // bygd rundt origo, bredde langs z og dybde langs x; sofaer har fronten mot −x, TV-er mot +x.
 import * as THREE from 'three';
-import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { M, fabricTexLight } from './materials.js';
 import { boxR, cyl, mesh, softBox } from './meshes.js';
 import { seatPoint } from './furniture.js';
@@ -21,7 +21,7 @@ const rnd = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
 // glatte normaler: slå sammen hjørnepunktene (uten uv), regn normaler, og legg til en tom uv (appearance.js regner uv i meter)
 function smooth(g) {
   g.deleteAttribute('uv'); g.deleteAttribute('normal');
-  const m = BufferGeometryUtils.mergeVertices(g); m.computeVertexNormals();
+  const m = mergeVertices(g); m.computeVertexNormals();
   m.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(m.attributes.position.count * 2), 2));
   return m;
 }

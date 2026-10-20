@@ -1,3 +1,4 @@
+import './three-setup.js'; // først: fargehåndtering som i r128
 import './style.css';
 import { applyBrand } from './brand.js';
 import { registerSW } from 'virtual:pwa-register';
@@ -22,12 +23,13 @@ import { bsel, buildMode, computeBuildBox, rotRing, sel, selBox, updateRing } fr
 import { contentBox } from './meshes.js';
 import { P } from './project.js';
 import { applyCutaway, labelGroup } from './room.js';
-import { camera, controls, renderer, stageScene } from './scene.js';
+import { controls } from './scene.js';
 import { editorEl } from './session.js';
 import { migrateOld, projects, readProjects, setProjects, writeProjects } from './storage.js';
 import { renderHome } from './ui/home.js';
 import { walkFrame } from './walkmode.js';
-import { gfxFrame } from './graphics.js';
+import { gfxFrame, renderFrame } from './graphics.js';
+import './photo.js';
 import { appearanceFrame } from './appearance.js';
 
 let lastT=performance.now(),walking=false;
@@ -45,7 +47,7 @@ function loop(now){
   gfxFrame(dt);
   appearanceFrame();
   if(buildMode)labelGroup.children.forEach(l=>{const v=l.userData.view;l.visible=!v||v.full.visible;});
-  renderer.render(stageScene,camera);
+  renderFrame(); // Pen: med GTAO (graphics.js)
 }
 applyBrand();
 registerSW({ immediate: true });

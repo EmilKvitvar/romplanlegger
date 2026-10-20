@@ -10,7 +10,7 @@ function canvasTex(w,h,draw,rep){
   draw(c.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(c);
   t.wrapS=t.wrapT=THREE.RepeatWrapping; if(rep)t.repeat.set(rep[0],rep[1]);
-  t.encoding=THREE.sRGBEncoding; t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=renderer.capabilities.getMaxAnisotropy();
   return t;
 }
 const floorTex=canvasTex(512,1024,(g,w,h)=>{
@@ -100,7 +100,7 @@ function paintItem(g,c,l){
 floorTex.repeat.set(1,1);
 /* ---------- fototeksturer (CC0 fra Poly Haven, i public/textures) ---------- */
 const TEX=(import.meta.env.BASE_URL||'/')+'textures/',texLoader=new THREE.TextureLoader();
-function photo(name,srgb){const t=texLoader.load(TEX+name+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
+function photo(name,srgb){const t=texLoader.load(TEX+name+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
 // tregulvet: et foto av laminat (1,7 × 1,7 m) erstatter det tegnede bildet i floorTex. Fargen jevnes til snittet av det tegnede,
 // så fargevalgene (lys eik, valnøtt …) blir som før. Plankene i fotoet går på tvers, så teksturen roteres (gjelder alle kartene).
 const FLOOR_UV=[1.7,1.7];

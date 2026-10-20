@@ -4,11 +4,16 @@
 // Rask slår alt dette av og tegner med vanlig oppløsning, for eldre telefoner. Valget huskes i settle-gfx-v1.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { fabricTex, fabricTexLight, floorNor, floorRough, floorTex, linenNor, parquetNor, parquetRough, parquetTex, rugTex, woolNor } from './materials.js';
 import { items } from './items.js';
 import { contentBox } from './meshes.js';
 import { P, T_WALL } from './project.js';
-import { renderer, resize, scene, stageScene, sun } from './scene.js';
+import { shadowProxies } from './room.js';
+import { camera, renderer, resize, scene, stageScene, sun } from './scene.js';
 
 const KEY = 'settle-gfx-v1';
 let mode = 'pretty';
@@ -133,7 +138,8 @@ function apply() {
   if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   renderer.setPixelRatio(p ? Math.min(window.devicePixelRatio || 1, 2) : 1); resize();
   // skygger: solskygger og de myke flekkene under møbler og langs veggene
-  sun.castShadow = shadows; aoGroup.visible = shadows;
+  // med Pen gir GTAO ekte skygge i kroker, så de falske flekkene trengs bare med Rask
+  sun.castShadow = shadows; aoGroup.visible = shadows && !p;
   if (shadowBtn) shadowBtn.setAttribute('aria-pressed', shadows ? 'true' : 'false');
   dressMaterials();
   document.querySelectorAll('#gfxSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === mode ? 'true' : 'false'));
@@ -144,6 +150,33 @@ if (shadowBtn) shadowBtn.onclick = () => { shadows = !shadows; try { localStorag
 
 // én gang per bilde: skyggene følger møblene; størrelser, vegger og nye materialer sjekkes et par ganger i sekundet
 let t = 0;
+/* ---------- GTAO (Pen): skygge i kroker, fuger og der møbler møter gulv og vegg ----------
+   Bildet tegnes via en EffectComposer: vanlig bilde, så GTAO, så OutputPass (tonemapping og sRGB som renderer-en ellers gjør). */
+let composer = null, gtao = null;
+const _sz = new THREE.Vector2();
+let paused = false;
+const setRenderPaused = v => { paused = v; }; // «Ta bilde» (photo.js) tegner selv mens bildet regnes ut
+function renderFrame() {
+  if (paused) return;
+  if (!pretty()) { renderer.render(stageScene, camera); return; }
+  renderer.getSize(_sz); const pr = renderer.getPixelRatio();
+  if (!composer) {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(stageScene, camera));
+    gtao = new GTAOPass(stageScene, camera, _sz.x, _sz.y);
+    gtao.updateGtaoMaterial({ radius: 0.4, distanceExponent: 1, thickness: 1, scale: 1.1, samples: 16 });
+    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    gtao.blendIntensity = 0.9;
+    // skyggeveggene (usynlige, men tegnes i dybde/normaler) skal ikke gi AO: skjul dem mens GTAO tegner
+    const r0 = gtao.render.bind(gtao);
+    gtao.render = (...a) => { shadowProxies.forEach(o => { o.visible = false; }); r0(...a); shadowProxies.forEach(o => { o.visible = true; }); };
+    composer.addPass(gtao); composer.addPass(new OutputPass());
+    composer._w = 0;
+  }
+  if (composer._w !== _sz.x || composer._h !== _sz.y || composer._pr !== pr) { composer.setPixelRatio(pr); composer.setSize(_sz.x, _sz.y); composer._w = _sz.x; composer._h = _sz.y; composer._pr = pr; }
+  composer.render();
+}
+
 function gfxFrame(dt) {
   if (!P) return;
   t += dt; const slow = t > 0.4; if (slow) t = 0;
@@ -152,4 +185,4 @@ function gfxFrame(dt) {
 }
 apply();
 
-export { gfxFrame, setMode as setGfxMode };
+export { gfxFrame, renderFrame, setRenderPaused, setMode as setGfxMode };

@@ -1,6 +1,7 @@
 // Bilder av møblene i katalogen, tegnet av appen selv med en egen liten renderer.
 // Hvert møbel bygges, fotograferes forfra på skrå og kastes igjen; bildene lages ett og ett når nettleseren har tid.
 import * as THREE from 'three';
+import { LIGHT } from '../three-setup.js';
 import { TYPES } from '../catalog.js';
 import { makeItem } from '../items.js';
 import { contentBox } from '../meshes.js';
@@ -18,10 +19,10 @@ let busy = false;
 function setup() {
   r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setPixelRatio(1); r.setSize(W, H, false);
-  r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1;
+  r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1;
   scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xf4f7fb, 0xb39b80, 0.85));
-  const sun = new THREE.DirectionalLight(0xfff1dc, 0.9); sun.position.set(-4, 7, 5); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xf4f7fb, 0xb39b80, 0.85 * LIGHT));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 0.9 * LIGHT); sun.position.set(-4, 7, 5); scene.add(sun);
   root = new THREE.Group(); root.scale.z = -1; scene.add(root); // samme speiling som i rommet
   cam = new THREE.PerspectiveCamera(FOV, W / H, 0.02, 100);
 }

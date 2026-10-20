@@ -46,10 +46,12 @@ function buildOpening(o,s,en,t,parent,w,wallH){
   const gl=mesh(new THREE.PlaneGeometry(en-s-2*f,y1-y0-2*f),M.glass,parent,false,false);gl.position.set((s+en)/2,(y0+y1)/2,0);tag(gl);
   if(o.type==='glassdoor')tag(boxR(en-0.12,en-0.1,1.0,1.2,-0.05,0.05,M.steel,parent));
 }
-// skyggevegger og tak: står alltid fullt oppe og kaster skygge, men vises ikke (colorWrite av). Da blir lyset i rommet
+// skyggevegger og tak: står alltid fullt oppe og kaster skygge, men vises ikke (colorWrite av).
+// shadowProxies: listen over dem, så GTAO og path tracing kan skjule dem mens de tegner (graphics.js, photo.js). Da blir lyset i rommet
 // det samme om veggene er oppe, kuttet eller nede, og sola kommer bare inn gjennom vinduer, dører og åpninger.
+let shadowProxies=[];
 const SHADOW_ONLY=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
-function shadowBox(x0,x1,y0,y1,z0,z1,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),SHADOW_ONLY);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.castShadow=true;m.receiveShadow=false;m.userData.shadowOnly=true;parent.add(m);return m;}
+function shadowBox(x0,x1,y0,y1,z0,z1,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),SHADOW_ONLY);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.castShadow=true;m.receiveShadow=false;m.userData.shadowOnly=true;shadowProxies.push(m);parent.add(m);return m;}
 function buildWall(w){
   const ax=w.a[0],az=w.a[1],dx=w.b[0]-ax,dz=w.b[1]-az,L=Math.hypot(dx,dz);if(L<0.05)return;
   const t=w.t||T_WALL,hh=w.h||H,rail=w.kind==='rail';
@@ -91,7 +93,7 @@ function bounds(){
 }
 function buildGeometry(){
   disposeGroup(roomGroup);disposeGroup(labelGroup);
-  wallViews=[];pickWalls=[];pickFloors=[];pickOpens=[];
+  wallViews=[];pickWalls=[];shadowProxies=[];pickFloors=[];pickOpens=[];
   const ceil=Math.max(0,...P.walls.filter(w=>!w.kind).map(w=>w.h||H))||H; // taket ligger på høyden til den høyeste veggen
   P.floors.forEach(f=>{const m=floorMesh(f,0.001,false);if(m){m.userData.floorId=f.id;pickFloors.push(m);}
     if(!(FLOORMATS[f.mat]||{}).outdoor){floorMesh(f,ceil,true);shadowBox(f.x0-0.1,f.x1+0.1,ceil,ceil+0.06,f.z0-0.1,f.z1+0.1,roomGroup);}});
@@ -133,4 +135,4 @@ document.querySelectorAll('#wallSeg button').forEach(b=>b.onclick=()=>{wallMode=
 function rebuild(){buildGeometry();changed();}
 function rebuildWallsOnly(){buildGeometry();}
 
-export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, largestFloor, rebuild, rebuildWallsOnly };
+export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, largestFloor, rebuild, rebuildWallsOnly, shadowProxies };

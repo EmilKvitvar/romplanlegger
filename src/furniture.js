@@ -1,3 +1,4 @@
+import { LIGHT } from './three-setup.js';
 import * as THREE from 'three';
 import { BOOKS, M } from './materials.js';
 import { boxR, cyl, dimGroup, dimLine, label, mesh } from './meshes.js';
@@ -108,7 +109,7 @@ function buildDining(g){
   });
   cyl(0.004,0.004,0.75,tx,H-0.375,tz,M.black,g,6);
   const sh=mesh(new THREE.ConeGeometry(0.2,0.18,48,1,true),M.pendant,g,false,false);sh.position.set(tx,1.66,tz);
-  const bulb=new THREE.PointLight(0xffd7a6,0.55,6,2);bulb.position.set(tx,1.58,tz);g.add(bulb);
+  const bulb=new THREE.PointLight(0xffd7a6,0.55*LIGHT,6,2);bulb.position.set(tx,1.58,tz);g.add(bulb);
 }
 function buildPlant(g){
   const x=0.25,z=4.82;

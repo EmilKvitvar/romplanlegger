@@ -5,7 +5,7 @@ import { BRAND } from './src/brand.js';
 const sand = '#EFE6D6';
 
 export default defineConfig({
-  build: { chunkSizeWarningLimit: 800 }, // three.js er ~600 kB; det er greit
+  build: { chunkSizeWarningLimit: 900 }, // three.js r167 er ~700 kB; det er greit (path tracing lastes separat)
   plugins: [
     VitePWA({
       registerType: 'autoUpdate', // ny versjon tas i bruk ved neste åpning, uten å spørre

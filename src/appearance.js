@@ -25,7 +25,7 @@ function texture(draw, srgb = false) {
   draw(c.getContext('2d'), 256);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  if (srgb) t.encoding = THREE.sRGBEncoding;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 function fabricTexture(type) {
@@ -33,7 +33,7 @@ function fabricTexture(type) {
   const spec = fabrics[type], rep = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / spec.tile, 1 / spec.tile); t.anisotropy = 8; return t; };
   // fargekartet: lysstyrken fra fotoet rundt et lyst snitt, uten fotoets egen farge (contrast demper mønsteret)
   const c = document.createElement('canvas'); c.width = c.height = 512;
-  const colour = rep(new THREE.CanvasTexture(c)); colour.encoding = THREE.sRGBEncoding;
+  const colour = rep(new THREE.CanvasTexture(c)); colour.colorSpace = THREE.SRGBColorSpace;
   const g = c.getContext('2d'); g.fillStyle = '#e6e6e6'; g.fillRect(0, 0, 512, 512);
   const img = new Image();
   img.onload = () => {
@@ -75,7 +75,7 @@ function upholstery(o, role) {
     if (role === 'dark') mat.color.multiplyScalar(0.82);
   }
   mat.normalScale.set(spec.nor, spec.nor);
-  if (spec.sheen) mat.sheen = mat.color.clone().lerp(new THREE.Color(1, 1, 1), 0.4).multiplyScalar(spec.sheen); // lysere glans i fargen til stoffet
+  if (spec.sheen) { mat.sheen = spec.sheen; mat.sheenRoughness = 0.8; mat.sheenColor = mat.color.clone().lerp(new THREE.Color(1, 1, 1), 0.4); } // lysere glans i fargen til stoffet
   if (spec.clearcoat) { mat.clearcoat = spec.clearcoat; mat.clearcoatRoughness = 0.5; }
   mat.userData = {}; materials.set(key, mat); return mat;
 }

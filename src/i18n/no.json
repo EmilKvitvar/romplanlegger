@@ -409,6 +409,15 @@
   "gfx.title": "Pen gir myke refleksjoner, skygger og struktur; Rask er lettere for eldre telefoner",
   "gfx.fast": "Rask",
   "gfx.pretty": "Pen",
+  "photo.btn": "Ta bilde",
+  "photo.hint": "Ta et fotorealistisk bilde av det du ser",
+  "photo.title": "Bilde",
+  "photo.preparing": "Gjør klar…",
+  "photo.working": "Regner ut… {n} av {total}",
+  "photo.done": "Ferdig. Lys, skygger og refleksjoner er regnet ut som i et ekte foto.",
+  "photo.stop": "Stopp her",
+  "photo.save": "Lagre bildet",
+  "photo.failed": "Klarte ikke å lage bilde på denne enheten",
   "gfx.shadows": "Skygger",
   "gfx.shadowsTitle": "Solskygger og myk skygge under møblene"
 }
