@@ -67,7 +67,7 @@
   "tool.wall": "Vegg",
   "tool.room": "Rom",
   "tool.floor": "Gulv",
-  "tool.hint.select": "Dra en vegg for å flytte den, rommet følger med. Klikk på en dør, et vindu eller et gulv for å endre det.",
+  "tool.hint.select": "Klikk på et rom for å velge det, og dra det for å flytte det eller dra i hjørnene for å endre størrelsen. Dra en vegg for å flytte den, så følger rommet med. Klikk på en dør eller et vindu for å endre det.",
   "tool.hint.wall": "Dra for å tegne en vegg. Den fester seg til hjørner og går i 45°-steg.",
   "tool.hint.room": "Dra et rektangel for å lage et rom med fire vegger og gulv.",
   "tool.hint.floor": "Dra et rektangel for å legge gulv.",

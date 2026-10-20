@@ -50,8 +50,10 @@ function wallItemsNear(lines){const out=[],bx=new THREE.Box3();
       const ra=ax===0?rx:rz,ro=ax===0?rz:rx,gap=Math.max(ra[0]-(c+h),(c-h)-ra[1],0);return gap<=0.15&&Math.min(ro[1],hi)-Math.max(ro[0],lo)>0.05;}))out.push(g);});
   return out;}
 // endre bredde (høyre kant) eller dybde (øvre kant) på et gulv; veggene på kanten følger med
-function resizeFloor(f,axis,delta){if(Math.abs(delta)<0.001)return;
-  const ax=axis==='x'?0:1,key=ax?'z1':'x1',E=f[key],o=1-ax,lo=ax?f.x0:f.z0,hi=ax?f.x1:f.z1,lines=[];
+function resizeFloor(f,axis,delta){shiftFloorEdge(f,axis==='x'?'x1':'z1',delta);}
+// flytt én kant av et gulv (x0, x1, z0 eller z1); veggene på kanten flyttes med, og veggene på tvers strekkes
+function shiftFloorEdge(f,key,delta){if(Math.abs(delta)<0.001)return;
+  const ax=key[0]==='z'?1:0,E=f[key],o=1-ax,lo=ax?f.x0:f.z0,hi=ax?f.x1:f.z1,lines=[];
   P.walls.forEach(w=>{if(w.kind||wallAxis(w.a,w.b)!==ax)return;const tol=(w.t||T_WALL)/2+0.03;if(Math.abs(w.a[ax]-E)>tol)return;
     const wl=Math.min(w.a[o],w.b[o]),wh=Math.max(w.a[o],w.b[o]);if(Math.min(wh,hi)-Math.max(wl,lo)>0.02)lines.push([w.a.slice(),w.b.slice(),w.t]);});
   const d=ax?[0,delta]:[delta,0];
@@ -59,6 +61,14 @@ function resizeFloor(f,axis,delta){if(Math.abs(delta)<0.001)return;
     if(!edges.some(([ff,k])=>ff===f&&k===key))f[key]+=delta;}
   else f[key]+=delta;
 }
+// veggene som står langs kantene til et gulv (rette vegger på kanten, som overlapper gulvet)
+function roomWalls(f){const out=[];
+  P.walls.forEach(w=>{if(w.kind)return;const ax=wallAxis(w.a,w.b);if(ax<0)return;const tol=(w.t||T_WALL)/2+0.03,o=1-ax,c=w.a[ax];
+    const keys=ax===0?['x0','x1']:['z0','z1'],lo=ax===0?f.z0:f.x0,hi=ax===0?f.z1:f.x1,wl=Math.min(w.a[o],w.b[o]),wh=Math.max(w.a[o],w.b[o]);
+    if(keys.some(k=>Math.abs(f[k]-c)<=tol)&&Math.min(wh,hi)-Math.max(wl,lo)>0.02)out.push(w);});
+  return out;}
+// flytt et helt rom: gulvet og veggene rundt (med dører og vinduer); vegger fra andre rom som møter hjørnene, strekkes
+function moveRoom(f,d){movePointsOnly(roomWalls(f).flatMap(w=>[w.a,w.b]),d);f.x0+=d[0];f.x1+=d[0];f.z0+=d[1];f.z1+=d[1];}
 function addWall(a,b){
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.1)return null;
   for(const w of P.walls){if(w.kind)continue;const wl=wallLen(w);if(wl<0.01)continue;const ux=(w.b[0]-w.a[0])/wl,uz=(w.b[1]-w.a[1])/wl;
@@ -70,4 +80,4 @@ function addWall(a,b){
   const w={id:nid(),a:[a[0],a[1]],b:[b[0],b[1]],t:T_WALL,h:hh,open:[]};P.walls.push(w);return w;
 }
 
-export { findWall, findFloor, findOpen, moveEndpoint, moveFloorEdges, resizeWall, uniqPts, movePoints, movePointsOnly, wallAxis, floorEdgesNear, shiftFloorEdges, wallItemsNear, resizeFloor, addWall };
+export { findWall, findFloor, findOpen, moveEndpoint, moveFloorEdges, resizeWall, uniqPts, movePoints, movePointsOnly, wallAxis, floorEdgesNear, shiftFloorEdges, wallItemsNear, resizeFloor, shiftFloorEdge, roomWalls, moveRoom, addWall };

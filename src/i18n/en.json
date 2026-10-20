@@ -67,7 +67,7 @@
   "tool.wall": "Wall",
   "tool.room": "Room",
   "tool.floor": "Floor",
-  "tool.hint.select": "Drag a wall to move it and the room follows. Click a door, a window or a floor to change it.",
+  "tool.hint.select": "Click a room to select it, then drag it to move it or drag its corners to resize it. Drag a wall to move it and the room follows. Click a door or a window to change it.",
   "tool.hint.wall": "Drag to draw a wall. It snaps to corners and goes in 45° steps.",
   "tool.hint.room": "Drag a rectangle to make a room with four walls and a floor.",
   "tool.hint.floor": "Drag a rectangle to lay a floor.",
