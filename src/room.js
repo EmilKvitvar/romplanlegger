@@ -46,6 +46,12 @@ function buildOpening(o,s,en,t,parent,w,wallH){
   const gl=mesh(new THREE.PlaneGeometry(en-s-2*f,y1-y0-2*f),M.glass,parent,false,false);gl.position.set((s+en)/2,(y0+y1)/2,0);tag(gl);
   if(o.type==='glassdoor')tag(boxR(en-0.12,en-0.1,1.0,1.2,-0.05,0.05,M.steel,parent));
 }
+// skyggevegger: usynlige kopier av veggene (colorWrite av) som alltid står fullt oppe og kaster skygge. Da slipper ikke
+// sola gjennom en vegg bare fordi den er kuttet eller senket i visningen. Taket kaster ikke skygge, så sola når inn over
+// veggene (med tak ble rommet bare lyst av det flate miljølyset). shadowProxies: listen, så GTAO kan skjule dem.
+let shadowProxies=[];
+const SHADOW_ONLY=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
+function shadowBox(x0,x1,y0,y1,z0,z1,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),SHADOW_ONLY);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.castShadow=true;m.receiveShadow=false;m.userData.shadowOnly=true;shadowProxies.push(m);parent.add(m);return m;}
 function buildWall(w){
   const ax=w.a[0],az=w.a[1],dx=w.b[0]-ax,dz=w.b[1]-az,L=Math.hypot(dx,dz);if(L<0.05)return;
   const t=w.t||T_WALL,hh=w.h||H,rail=w.kind==='rail';
@@ -58,7 +64,7 @@ function buildWall(w){
     const top=boxR(-0.02,L+0.02,0.95,1.0,-0.025,0.025,M.frame,full);top.userData.wallId=w.id;pickWalls.push(top);
     for(let x=0;x<=L+0.001;x+=Math.max(0.3,L/Math.max(1,Math.round(L/1.2))))boxR(x-0.02,x+0.02,0,0.95,-0.02,0.02,M.frame,full);
   }else{
-    const mat=wallMatFor(w.color||P.colors.wall),seg=(x0,x1,y0,y1)=>{if(x1-x0<0.005||y1-y0<0.005)return;const m=boxR(x0,x1,y0,y1,-t/2,t/2,mat,full);m.userData.wallId=w.id;pickWalls.push(m);};
+    const mat=wallMatFor(w.color||P.colors.wall),seg=(x0,x1,y0,y1)=>{if(x1-x0<0.005||y1-y0<0.005)return;const m=boxR(x0,x1,y0,y1,-t/2,t/2,mat,full);m.castShadow=false;m.userData.wallId=w.id;pickWalls.push(m);shadowBox(x0,x1,y0,y1,-t/2,t/2,g);};
     let x=-e0;
     (w.open||[]).slice().sort((p,q)=>p.pos-q.pos).forEach(o=>{
       const s=clamp(o.pos,0,L),en=clamp(o.pos+o.w,0,L);if(en-s<0.05)return;
@@ -87,7 +93,7 @@ function bounds(){
 }
 function buildGeometry(){
   disposeGroup(roomGroup);disposeGroup(labelGroup);
-  wallViews=[];pickWalls=[];pickFloors=[];pickOpens=[];
+  wallViews=[];pickWalls=[];shadowProxies=[];pickFloors=[];pickOpens=[];
   const ceil=Math.max(0,...P.walls.filter(w=>!w.kind).map(w=>w.h||H))||H; // taket ligger på høyden til den høyeste veggen
   P.floors.forEach(f=>{const m=floorMesh(f,0.001,false);if(m){m.userData.floorId=f.id;pickFloors.push(m);}
     if(!(FLOORMATS[f.mat]||{}).outdoor)floorMesh(f,ceil,true);});
@@ -105,7 +111,10 @@ function segX(ax,az,bx,bz,cx,cz,dx,dz){const d=(bx-ax)*(dz-cz)-(bz-az)*(dx-cx);i
   const t=((cx-ax)*(dz-cz)-(cz-az)*(dx-cx))/d,u=((cx-ax)*(bz-az)-(cz-az)*(bx-ax))/d;return t>0&&t<1&&u>=0&&u<=1;}
 // i gåmodus står alle veggene oppe (ellers ville veggen foran deg bli senket)
 let wallsUp=false;function setWallsUp(on){wallsUp=on;}
+// i 2D-planen (plan2d.js) vises alle vegger som lave stubber, med åpninger og dørbuer som på en plantegning
+let planWalls=false;function setPlanWalls(on){planWalls=on;applyCutaway();}
 function applyCutaway(){
+  if(planWalls){wallViews.forEach(v=>{if(v.stub){v.full.visible=false;v.stub.visible=true;}});return;}
   if(wallsUp){wallViews.forEach(v=>{if(v.stub){v.full.visible=true;v.stub.visible=false;}});return;}
   const cx=camera.position.x,cz=-camera.position.z,tx=controls.target.x,tz=-controls.target.z;
   const dx=tx-cx,dz=tz-cz,len=Math.hypot(dx,dz)||1,px=-dz/len,pz=dx/len;
@@ -122,4 +131,4 @@ document.querySelectorAll('#wallSeg button').forEach(b=>b.onclick=()=>{wallMode=
 function rebuild(){buildGeometry();changed();}
 function rebuildWallsOnly(){buildGeometry();}
 
-export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, largestFloor, rebuild, rebuildWallsOnly };
+export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, setPlanWalls, largestFloor, rebuild, rebuildWallsOnly, shadowProxies };

@@ -420,13 +420,3 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* «Ta bilde» (photo.js): mens bildet regnes ut, en liten boks nederst så du ser det bli til; etterpå en vanlig dialog med bildet */
-.photo-box.working{background:transparent;pointer-events:none;place-items:end center;padding-bottom:110px}
-.photo-box.working .card{pointer-events:auto;width:min(360px,100%)}
-.photo-box.working h2{font-size:18px;margin:0 0 6px}
-.photo-img{display:block;width:100%;border-radius:10px;margin:8px 0}
-.photo-box .card{width:min(900px,100%)}
-.photo-status{margin:6px 0;font-size:14px}
-.photo-bar{height:6px;border-radius:3px;background:rgba(59,47,42,.15);overflow:hidden;margin-bottom:12px}
-.photo-bar i{display:block;height:100%;width:0;background:#C2643F;transition:width .2s}
-.photo-box:not(.working) .photo-bar{display:none}

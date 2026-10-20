@@ -29,7 +29,7 @@ import { migrateOld, projects, readProjects, setProjects, writeProjects } from '
 import { renderHome } from './ui/home.js';
 import { walkFrame } from './walkmode.js';
 import { gfxFrame, renderFrame } from './graphics.js';
-import './photo.js';
+import { planFrame } from './plan2d.js';
 import { appearanceFrame } from './appearance.js';
 
 let lastT=performance.now(),walking=false;
@@ -47,6 +47,7 @@ function loop(now){
   gfxFrame(dt);
   appearanceFrame();
   if(buildMode)labelGroup.children.forEach(l=>{const v=l.userData.view;l.visible=!v||v.full.visible;});
+  planFrame(); // 2D-planen: farger, merker og veggmål
   renderFrame(); // Pen: med GTAO (graphics.js)
 }
 applyBrand();

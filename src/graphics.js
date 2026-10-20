@@ -12,6 +12,7 @@ import { fabricTex, fabricTexLight, floorNor, floorRough, floorTex, linenNor, pa
 import { items } from './items.js';
 import { contentBox } from './meshes.js';
 import { P, T_WALL } from './project.js';
+import { shadowProxies } from './room.js';
 import { camera, renderer, resize, scene, stageScene, sun } from './scene.js';
 import { LIGHT } from './three-setup.js';
 
@@ -155,11 +156,10 @@ let t = 0;
    Bildet tegnes via en EffectComposer: vanlig bilde, så GTAO, så OutputPass (tonemapping og sRGB som renderer-en ellers gjør). */
 let composer = null, gtao = null;
 const _sz = new THREE.Vector2();
-let paused = false;
-const setRenderPaused = v => { paused = v; }; // «Ta bilde» (photo.js) tegner selv mens bildet regnes ut
+let plan = false;
+const setPlanRender = v => { plan = v; }; // 2D-planen tegnes uten GTAO
 function renderFrame() {
-  if (paused) return;
-  if (!pretty()) { renderer.render(stageScene, camera); return; }
+  if (!pretty() || plan) { renderer.render(stageScene, camera); return; }
   renderer.getSize(_sz); const pr = renderer.getPixelRatio();
   if (!composer) {
     composer = new EffectComposer(renderer);
@@ -168,6 +168,9 @@ function renderFrame() {
     gtao.updateGtaoMaterial({ radius: 0.4, distanceExponent: 1, thickness: 1, scale: 1.1, samples: 16 });
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
     gtao.blendIntensity = 0.9;
+    // skyggeveggene (usynlige, men med i dybde/normaler) skal ikke gi AO: skjul dem mens GTAO tegner
+    const r0 = gtao.render.bind(gtao);
+    gtao.render = (...a) => { shadowProxies.forEach(o => { o.visible = false; }); r0(...a); shadowProxies.forEach(o => { o.visible = true; }); };
     composer.addPass(gtao); composer.addPass(new OutputPass());
     composer._w = 0;
   }
@@ -183,4 +186,4 @@ function gfxFrame(dt) {
 }
 apply();
 
-export { gfxFrame, renderFrame, setRenderPaused, setMode as setGfxMode };
+export { gfxFrame, renderFrame, setPlanRender, apply as refreshGraphics, setMode as setGfxMode };

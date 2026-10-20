@@ -58,7 +58,7 @@
   "ed.help.label": "Help and shortcuts",
 
   "view.dukke": "Dollhouse",
-  "view.oven": "Top view",
+  "view.oven": "2D plan",
   "view.inne": "Walk",
   "view.free": "Free view",
 
@@ -409,15 +409,6 @@
   "gfx.title": "Pretty adds soft reflections, shading and texture; Fast is lighter for older phones",
   "gfx.fast": "Fast",
   "gfx.pretty": "Pretty",
-  "photo.btn": "Photo",
-  "photo.hint": "Take a photorealistic picture of what you see",
-  "photo.title": "Photo",
-  "photo.preparing": "Getting ready…",
-  "photo.working": "Rendering… {n} of {total}",
-  "photo.done": "Done. Light, shadows and reflections are calculated like a real photo.",
-  "photo.stop": "Stop here",
-  "photo.save": "Save picture",
-  "photo.failed": "Could not make a photo on this device",
   "gfx.shadows": "Shadows",
   "gfx.shadowsTitle": "Sun shadows and soft shading under furniture"
 }
