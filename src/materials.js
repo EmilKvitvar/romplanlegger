@@ -52,9 +52,9 @@ const rugTex=canvasTex(512,512,(g,w,h)=>{
 
 /* ---------- materialer ---------- */
 const M={
-  wall:new THREE.MeshStandardMaterial({color:0xf2f0eb,roughness:0.92}),
+  wall:new THREE.MeshStandardMaterial({color:0xf0ece3,roughness:0.92}),
   floor:new THREE.MeshStandardMaterial({map:floorTex,roughness:0.55}),
-  ceil:new THREE.MeshStandardMaterial({color:0xf7f6f3,roughness:1}),
+  ceil:new THREE.MeshStandardMaterial({color:0xf4f0e8,roughness:1}),
   fabric:new THREE.MeshStandardMaterial({color:0x6c6d71,map:fabricTex,roughness:0.97}),
   fabricDark:new THREE.MeshStandardMaterial({color:0x58595d,map:fabricTex,roughness:0.97}),
   oak:new THREE.MeshStandardMaterial({color:0xc9a57a,roughness:0.55}),

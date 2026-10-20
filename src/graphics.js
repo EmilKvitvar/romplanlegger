@@ -15,11 +15,11 @@ let mode = 'pretty';
 try { if (localStorage.getItem(KEY) === 'fast') mode = 'fast'; } catch (_) {}
 const pretty = () => mode === 'pretty';
 const SKEY = 'settle-shadows-v1';
-let shadows = false;
-try { shadows = localStorage.getItem(SKEY) === 'on'; } catch (_) {}
+let shadows = true;
+try { shadows = localStorage.getItem(SKEY) !== 'off'; } catch (_) {}
 const shadowBtn = document.getElementById('shadowBtn');
 
-const hemi = stageScene.children.find(o => o.isHemisphereLight), HEMI = hemi ? hemi.intensity : 0.6, SUN = sun.intensity, EXPO = renderer.toneMappingExposure;
+const hemi = stageScene.children.find(o => o.isHemisphereLight), HEMI = hemi ? hemi.intensity : 0.5, SUN = sun.intensity, EXPO = renderer.toneMappingExposure;
 let env = null;
 function envMap() {
   if (!env) { const pm = new THREE.PMREMGenerator(renderer); env = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
@@ -43,8 +43,8 @@ const edgeTex = shadowTex(4, 64, (g, w, h) => {
   const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#595959'); gr.addColorStop(1, '#000');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
 });
-const blobMat = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: blobTex, transparent: true, opacity: 0.38, depthWrite: false });
-const edgeMat = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: edgeTex, transparent: true, opacity: 0.16, depthWrite: false });
+const blobMat = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: blobTex, transparent: true, opacity: 0.48, depthWrite: false });
+const edgeMat = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: edgeTex, transparent: true, opacity: 0.22, depthWrite: false });
 const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const aoGroup = new THREE.Group(); aoGroup.name = 'ao'; scene.add(aoGroup);
 const blobs = new Map();
