@@ -2,8 +2,9 @@
 // bordlampe, planter, runde tepper og spisebord med stoler. Samme regler som i furniture.js:
 // bygd rundt origo, bredde langs z og dybde langs x; sofaer har fronten mot −x, TV-er mot +x.
 import * as THREE from 'three';
-import { M } from './materials.js';
-import { boxR, cyl, mesh } from './meshes.js';
+import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { M, fabricTexLight } from './materials.js';
+import { boxR, cyl, mesh, softBox } from './meshes.js';
 import { seatPoint } from './furniture.js';
 
 /* ---------- sofaer ---------- */
@@ -15,8 +16,104 @@ const STYLE = {
 };
 function sofaLegs(g, pts, h) { if (h > 0.001) pts.forEach(([x, z]) => boxR(x - 0.022, x + 0.022, 0, h, z - 0.022, z + 0.022, M.sofaLeg, g)); }
 
+/* ---------- myke puter (den moderne sofaen) ---------- */
+const rnd = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+// glatte normaler: slå sammen hjørnepunktene (uten uv), regn normaler, og legg til en tom uv (appearance.js regner uv i meter)
+function smooth(g) {
+  g.deleteAttribute('uv'); g.deleteAttribute('normal');
+  const m = BufferGeometryUtils.mergeVertices(g); m.computeVertexNormals();
+  m.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(m.attributes.position.count * 2), 2));
+  return m;
+}
+// pute: avrundet boks (dybde w langs x, høyde h, bredde d langs z) som buler på toppen og foran, synker litt der man sitter,
+// og har små tilfeldige ujevnheter så ikke alle putene er like
+function cushionGeo(w, h, d, o = {}) {
+  const r = o.r ?? 0.04, g = smooth(softBox(w, h, d, r, 0)), p = g.attributes.position, R = rnd(o.seed || 7), ph = [R() * 9, R() * 9, R() * 9];
+  const hx = w / 2, hy = h / 2, hz = d / 2;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i);
+    const z = p.getZ(i);
+    const fx = Math.max(0, 1 - (x / hx) ** 2), fy = Math.max(0, 1 - (y / hy) ** 2), fz = Math.max(0, 1 - (z / hz) ** 2);
+    if (y > 0) y += (y / hy) * fx * fz * (o.top || 0) - (y / hy) * (o.sag || 0) * Math.exp(-(((x / hx) + 0.15) ** 2 + (z / hz) ** 2) * 2.5);
+    if (x < 0) x -= (-x / hx) * fy * fz * (o.front || 0);
+    if (x > 0) x += (x / hx) * fy * fz * (o.back || 0);
+    const n = 0.0025 * Math.sin(x * 9 + ph[0]) * Math.sin(z * 7 + ph[1]) + 0.0015 * Math.sin(y * 11 + z * 5 + ph[2]);
+    const l = Math.hypot(x / hx, y / hy, z / hz) || 1;
+    p.setXYZ(i, x + n * (x / hx) / l, y + n * (y / hy) / l, z + n * (z / hz) / l);
+  }
+  g.computeVertexNormals(); return g;
+}
+// kanting (piping) langs sømmen der toppen eller bunnen møter siden
+function pipingGeo(w, d, r, y) {
+  const ex = w / 2 - r + r * 0.72, ez = d / 2 - r + r * 0.72, cr = r * 0.72, pts = [];
+  [[ex - cr, ez - cr, 0], [-(ex - cr), ez - cr, Math.PI / 2], [-(ex - cr), -(ez - cr), Math.PI], [ex - cr, -(ez - cr), Math.PI * 1.5]].forEach(([cx, cz, a0]) => {
+    for (let k = 0; k <= 4; k++) { const a = a0 + (k / 4) * Math.PI / 2; pts.push(new THREE.Vector3(cx + Math.cos(a) * cr, y, cz + Math.sin(a) * cr)); }
+  });
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true, 'centripetal'), 160, 0.0055, 6, true);
+}
+// ett putestykke på plass: x0..x1, y0..y1, z0..z1, med kanting oppe og nede når pipe er satt
+function cushion(x0, x1, y0, y1, z0, z1, mat, g, o = {}) {
+  const w = x1 - x0, h = y1 - y0, d = z1 - z0, r = o.r ?? 0.04;
+  const m = mesh(cushionGeo(w, h, d, o), mat, g); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  if (o.pipe) [h / 2 - r * 0.28, -h / 2 + r * 0.28].forEach(y => mesh(pipingGeo(w, d, r, y), M.fabricDark, m, false, true));
+  return m;
+}
+// pynteputer: firkantet pute med «klemte» hjørner, fyllig på midten. Egen lys linfarge (følger ikke sofafargen)
+const PILLOW = new THREE.MeshStandardMaterial({ color: 0xcdbba0, map: fabricTexLight, roughness: 1 });
+function pillowGeo(sz, t) {
+  const g = smooth(new THREE.BoxGeometry(t, sz, sz, 2, 18, 18)), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const u = (2 * p.getY(i)) / sz, v = (2 * p.getZ(i)) / sz, f = Math.sqrt(Math.max(0, (1 - u ** 4) * (1 - v ** 4)));
+    p.setXYZ(i, Math.sign(p.getX(i)) * (t / 2) * (0.05 + 0.95 * Math.pow(f, 0.7)), p.getY(i) * (1 - 0.09 * v * v), p.getZ(i) * (1 - 0.09 * u * u));
+    uv.setXY(i, u / 2 + 0.5, v / 2 + 0.5);
+  }
+  g.computeVertexNormals(); return g;
+}
+function pillow(x, y, z, sz, lean, turn, g) {
+  const m = mesh(pillowGeo(sz, 0.19), PILLOW, g); m.position.set(x, y, z);
+  m.rotation.set(0, turn, lean, 'YZX'); return m;
+}
+
+// den moderne sofaen, laget for å se ekte ut: tynne armlener, avsmalnende trebein, myke puter med kanting og pynteputer
+function buildSofaModern(g, o) {
+  const w = o.w, d = o.d, h = o.h || 0.8, L = 0.12, sh = 0.45, a = Math.min(0.12, w * 0.2), bt = Math.min(0.22, d * 0.3), ah = sh + 0.16;
+  const ch = o.chaise, zi0 = -w / 2 + a, zi1 = ch ? w / 2 - ch.cw : w / 2 - a, zEnd = ch ? w / 2 : zi1, R = rnd(Math.round(w * 1000 + d * 7));
+  // avsmalnende rundbein i tre
+  const lp = [[-d / 2 + 0.07, -w / 2 + 0.06], [d / 2 - 0.07, -w / 2 + 0.06], [d / 2 - 0.07, w / 2 - 0.06], [-d / 2 + 0.07, ch ? zi1 - 0.03 : w / 2 - 0.06]];
+  if (ch) lp.push([d / 2 - ch.cl + 0.07, w / 2 - 0.06], [d / 2 - ch.cl + 0.07, zi1 + 0.06]);
+  lp.forEach(([x, z]) => cyl(0.021, 0.013, L, x, L / 2, z, M.sofaLeg, g, 16));
+  // sokkel (litt tilbaketrukket foran, så det blir en skyggefuge under putene), lav ryggramme og armlener
+  boxR(-d / 2 + 0.02, d / 2, L, sh - 0.15, zi0, zEnd, M.fabricDark, g, 0.02);
+  boxR(d / 2 - 0.1, d / 2, L, sh + 0.14, zi0, zEnd, M.fabricDark, g, 0.03);
+  const arm = z0 => cushion(-d / 2, d / 2, L, ah, z0, z0 + a, M.fabricDark, g, { r: 0.035, top: 0.006, front: 0.004, seed: 3 + Math.round(z0 * 10) });
+  arm(-w / 2); if (!ch) arm(zi1);
+  // seteputer og ryggputer, ett par per sitteplass
+  const n = o.seats || Math.max(1, Math.round((zi1 - zi0) / 0.85)), cw = (zi1 - zi0) / n;
+  const seat = (x0, x1, z0, z1) => cushion(x0, x1, sh - 0.15, sh + 0.005, z0, z1, M.fabric, g, { r: 0.045, top: 0.022, front: 0.014, sag: 0.012, pipe: true, seed: Math.floor(R() * 1e6) });
+  const back = (z0, z1) => {
+    const m = cushion(d / 2 - bt - 0.04, d / 2 - 0.03, sh - 0.01, h + 0.02, z0, z1, M.fabric, g, { r: 0.07, top: 0.035, front: 0.035, back: 0.012, pipe: true, seed: Math.floor(R() * 1e6) });
+    m.rotation.z = -0.1 - R() * 0.04; m.rotation.x = (R() - 0.5) * 0.03; return m;
+  };
+  for (let i = 0; i < n; i++) {
+    const z0 = zi0 + i * cw + 0.004, z1 = zi0 + (i + 1) * cw - 0.004;
+    seat(-d / 2 + 0.005, d / 2 - bt + 0.02, z0, z1); back(z0, z1);
+  }
+  if (ch) { // sjeselongen: sokkel som stikker fram, lang setepute og ryggpute
+    boxR(d / 2 - ch.cl + 0.02, -d / 2 + 0.02, L, sh - 0.15, zi1, w / 2, M.fabricDark, g, 0.02);
+    seat(d / 2 - ch.cl + 0.005, d / 2 - bt + 0.02, zi1 + 0.004, w / 2 - 0.004); back(zi1 + 0.004, w / 2 - 0.004);
+  }
+  // pynteputer: én lener seg mot ryggen i hver ende
+  const ps = 0.45, py = sh + ps / 2 - 0.03, px = d / 2 - bt - 0.17;
+  if (zi1 - zi0 > 1.0) {
+    pillow(px, py, zi0 + 0.24, ps, -0.28, 0.3, g);
+    pillow(px, py, (ch ? w / 2 : zi1) - 0.24, ps, -0.24, -0.35, g);
+  }
+  if (o.sofa !== false) seatPoint(g, -d / 2 + Math.min(0.5, (d - bt) * 0.8), (zi0 + zi1) / 2);
+}
+
 // o: { w, d (m), style, seats (antall puter), chaise: { cl (total dybde), cw (bredde) } }  — sjeselongen ligger på +z-siden
 function buildSofa(g, o) {
+  if (o.style === 'modern') { buildSofaModern(g, o); return; }
   const s = STYLE[o.style] || STYLE.classic, w = o.w, d = o.d, h = o.h || s.h, L = s.leg, sh = s.seatH;
   const a = Math.min(s.arm, w * 0.2), bt = Math.min(s.back, d * 0.3), ah = Math.min(h - 0.05, sh + s.armH);
   const ch = o.chaise, zi0 = -w / 2 + a, zi1 = ch ? w / 2 - ch.cw : w / 2 - a;

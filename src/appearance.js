@@ -6,13 +6,17 @@ import { COLORS, LEGS, M, paintItem } from './materials.js';
 import { commit } from './history.js';
 import { editorEl } from './session.js';
 
+// hver stofftype er et foto (CC0 fra Poly Haven, i public/textures) med ekte størrelse i meter (tile), relieff (nor) og
+// ruhet. Fargebildet gjøres grått (bare mønsteret) så fargevalget styrer fargen. sheen: den myke glansen stoff får i kantene.
 const fabrics = {
-  woven: { name: 'Woven textile', roughness: 0.93, bump: 0.0007 },
-  linen: { name: 'Linen', roughness: 0.96, bump: 0.0012 },
-  boucle: { name: 'Boucle', roughness: 1, bump: 0.0028 },
-  velvet: { name: 'Velvet', roughness: 0.72, bump: 0.0003 },
-  leather: { name: 'Leather', roughness: 0.4, bump: 0.0007 },
+  woven: { name: 'Woven textile', photo: 'poly_wool_herringbone', tile: 0.27, roughness: 1, nor: 0.9, sheen: 0.35, contrast: 0.7 },
+  linen: { name: 'Linen', photo: 'rough_linen', tile: 0.27, roughness: 1, nor: 1, sheen: 0.25, contrast: 0.6 },
+  boucle: { name: 'Boucle', photo: 'curly_teddy_natural', tile: 0.33, roughness: 1, nor: 1.4, sheen: 0.5, contrast: 0.8 },
+  check: { name: 'Checked wool', photo: 'wool_boucle', tile: 0.33, roughness: 1, nor: 1, sheen: 0.35, contrast: 0.9 },
+  velvet: { name: 'Velvet', photo: 'velour_velvet', tile: 0.28, roughness: 0.85, nor: 0.6, sheen: 0.9, contrast: 0.5 },
+  leather: { name: 'Leather', photo: 'leather_white', tile: 0.3, roughness: 0.7, nor: 1, sheen: 0, contrast: 0.5, clearcoat: 0.25, roughMap: true },
 };
+const TEX = (import.meta.env.BASE_URL || '/') + 'textures/', loader = new THREE.TextureLoader();
 const textures = new Map(), materials = new Map(), applied = new WeakMap();
 let panel, title, fabricInput, colourInput, tintInput, legInput, tvInput, sofaFields, tvFields, panelKey = '';
 let screenOn, screenOff;
@@ -26,29 +30,37 @@ function texture(draw, srgb = false) {
 }
 function fabricTexture(type) {
   if (textures.has(type)) return textures.get(type);
-  let seed = 619;
-  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-  const bump = texture((g, n) => {
-    const image = g.createImageData(n, n);
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      let v = 128 + (random() - 0.5) * 26;
-      if (type === 'woven') v += (x % 6 < 2 ? 32 : -12) + (y % 6 < 2 ? 24 : -10);
-      if (type === 'linen') v += Math.sin(x * 1.3 + Math.sin(y * 0.05)) * 29 + Math.sin(y * 1.1) * 20;
-      if (type === 'boucle') v += Math.sin(x * 0.55) * Math.sin(y * 0.55) * 85;
-      if (type === 'velvet') v = 128 + (random() - 0.5) * 12;
-      if (type === 'leather') v += Math.sin(x * 0.7 + Math.sin(y * 0.3)) * 20;
-      const i = (y * n + x) * 4;
-      image.data[i] = image.data[i + 1] = image.data[i + 2] = Math.max(0, Math.min(255, v)); image.data[i + 3] = 255;
+  const spec = fabrics[type], rep = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / spec.tile, 1 / spec.tile); t.anisotropy = 8; return t; };
+  // fargekartet: lysstyrken fra fotoet rundt et lyst snitt, uten fotoets egen farge (contrast demper mønsteret)
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const colour = rep(new THREE.CanvasTexture(c)); colour.encoding = THREE.sRGBEncoding;
+  const g = c.getContext('2d'); g.fillStyle = '#e6e6e6'; g.fillRect(0, 0, 512, 512);
+  const img = new Image();
+  img.onload = () => {
+    g.drawImage(img, 0, 0, 512, 512);
+    const d = g.getImageData(0, 0, 512, 512), px = d.data; let sum = 0;
+    for (let i = 0; i < px.length; i += 4) sum += px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11;
+    const mean = sum / (px.length / 4);
+    for (let i = 0; i < px.length; i += 4) {
+      const l = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11, v = Math.max(0, Math.min(255, 228 + (l - mean) * spec.contrast));
+      px[i] = px[i + 1] = px[i + 2] = v;
     }
-    g.putImageData(image, 0, 0);
-  });
-  bump.repeat.set(type === 'boucle' ? 4 : 7, type === 'boucle' ? 4 : 7);
-  const colour = texture((g, n) => {
-    g.fillStyle = '#f8f8f8'; g.fillRect(0, 0, n, n);
-    g.globalAlpha = type === 'boucle' ? 0.16 : 0.07; g.drawImage(bump.image, 0, 0);
-  }, true);
-  colour.repeat.copy(bump.repeat);
-  const result = { bump, colour }; textures.set(type, result); return result;
+    g.putImageData(d, 0, 0); colour.needsUpdate = true;
+  };
+  img.src = TEX + spec.photo + '_diff.jpg';
+  // ruhetskart bare for skinn; stoff er matt overalt (ruhetskartene til stoffene gjør dem blanke i flekker)
+  const normal = rep(loader.load(TEX + spec.photo + '_nor.jpg')), rough = spec.roughMap ? rep(loader.load(TEX + spec.photo + '_rough.jpg')) : null;
+  const result = { colour, normal, rough }; textures.set(type, result); return result;
+}
+// uv i meter, projisert fra den siden flaten vender mot (ellers strekkes stoffet ulikt på hver side av puta)
+function metricUV(geo) {
+  if (geo.userData.metricUV || !geo.attributes.normal || !geo.attributes.uv) return;
+  const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const ax = Math.abs(nor.getX(i)), ay = Math.abs(nor.getY(i)), az = Math.abs(nor.getZ(i)), x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (ay >= ax && ay >= az) uv.setXY(i, x, z); else if (ax >= az) uv.setXY(i, z, y); else uv.setXY(i, x, y);
+  }
+  uv.needsUpdate = true; geo.userData.metricUV = true;
 }
 function upholstery(o, role) {
   const type = fabrics[o.fabricType] ? o.fabricType : 'woven';
@@ -56,14 +68,15 @@ function upholstery(o, role) {
   const tint = /^#[0-9a-f]{6}$/i.test(o.upholsteryColor || '') ? o.upholsteryColor : '';
   const key = [type, colourKey, tint, role].join('|');
   if (materials.has(key)) return materials.get(key);
-  const mat = COLORS[colourKey][role].clone(), spec = fabrics[type], maps = fabricTexture(type);
+  const spec = fabrics[type], maps = fabricTexture(type), base = COLORS[colourKey][role];
+  const mat = new THREE.MeshPhysicalMaterial({ color: base.color.clone(), map: maps.colour, normalMap: maps.normal, roughnessMap: maps.rough, roughness: spec.roughness, metalness: 0 });
   if (tint) {
     mat.color.set(tint).convertSRGBToLinear();
     if (role === 'dark') mat.color.multiplyScalar(0.82);
   }
-  mat.map = maps.colour; mat.normalMap = null; mat.roughnessMap = null;
-  mat.bumpMap = maps.bump; mat.bumpScale = spec.bump;
-  mat.roughness = spec.roughness; mat.metalness = 0; mat.envMapIntensity = 0.5;
+  mat.normalScale.set(spec.nor, spec.nor);
+  if (spec.sheen) mat.sheen = mat.color.clone().lerp(new THREE.Color(1, 1, 1), 0.4).multiplyScalar(spec.sheen); // lysere glans i fargen til stoffet
+  if (spec.clearcoat) { mat.clearcoat = spec.clearcoat; mat.clearcoatRoughness = 0.5; }
   mat.userData = {}; materials.set(key, mat); return mat;
 }
 function tvMaterials() {
@@ -92,7 +105,7 @@ function apply(g) {
   if (canDress(g)) {
     paintItem(g, o.c, o.l);
     g.traverse(m => {
-      if (m.isMesh && (m.userData.fab === 'main' || m.userData.fab === 'dark')) m.material = upholstery(o, m.userData.fab);
+      if (m.isMesh && (m.userData.fab === 'main' || m.userData.fab === 'dark')) { metricUV(m.geometry); m.material = upholstery(o, m.userData.fab); }
     });
   }
   if (g.userData.tv) {

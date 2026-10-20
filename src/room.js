@@ -46,6 +46,10 @@ function buildOpening(o,s,en,t,parent,w,wallH){
   const gl=mesh(new THREE.PlaneGeometry(en-s-2*f,y1-y0-2*f),M.glass,parent,false,false);gl.position.set((s+en)/2,(y0+y1)/2,0);tag(gl);
   if(o.type==='glassdoor')tag(boxR(en-0.12,en-0.1,1.0,1.2,-0.05,0.05,M.steel,parent));
 }
+// skyggevegger og tak: står alltid fullt oppe og kaster skygge, men vises ikke (colorWrite av). Da blir lyset i rommet
+// det samme om veggene er oppe, kuttet eller nede, og sola kommer bare inn gjennom vinduer, dører og åpninger.
+const SHADOW_ONLY=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
+function shadowBox(x0,x1,y0,y1,z0,z1,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),SHADOW_ONLY);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.castShadow=true;m.receiveShadow=false;m.userData.shadowOnly=true;parent.add(m);return m;}
 function buildWall(w){
   const ax=w.a[0],az=w.a[1],dx=w.b[0]-ax,dz=w.b[1]-az,L=Math.hypot(dx,dz);if(L<0.05)return;
   const t=w.t||T_WALL,hh=w.h||H,rail=w.kind==='rail';
@@ -58,7 +62,7 @@ function buildWall(w){
     const top=boxR(-0.02,L+0.02,0.95,1.0,-0.025,0.025,M.frame,full);top.userData.wallId=w.id;pickWalls.push(top);
     for(let x=0;x<=L+0.001;x+=Math.max(0.3,L/Math.max(1,Math.round(L/1.2))))boxR(x-0.02,x+0.02,0,0.95,-0.02,0.02,M.frame,full);
   }else{
-    const mat=wallMatFor(w.color||P.colors.wall),seg=(x0,x1,y0,y1)=>{if(x1-x0<0.005||y1-y0<0.005)return;const m=boxR(x0,x1,y0,y1,-t/2,t/2,mat,full);m.userData.wallId=w.id;pickWalls.push(m);};
+    const mat=wallMatFor(w.color||P.colors.wall),seg=(x0,x1,y0,y1)=>{if(x1-x0<0.005||y1-y0<0.005)return;const m=boxR(x0,x1,y0,y1,-t/2,t/2,mat,full);m.castShadow=false;m.userData.wallId=w.id;pickWalls.push(m);shadowBox(x0,x1,y0,y1,-t/2,t/2,g);};
     let x=-e0;
     (w.open||[]).slice().sort((p,q)=>p.pos-q.pos).forEach(o=>{
       const s=clamp(o.pos,0,L),en=clamp(o.pos+o.w,0,L);if(en-s<0.05)return;
@@ -90,11 +94,18 @@ function buildGeometry(){
   wallViews=[];pickWalls=[];pickFloors=[];pickOpens=[];
   const ceil=Math.max(0,...P.walls.filter(w=>!w.kind).map(w=>w.h||H))||H; // taket ligger på høyden til den høyeste veggen
   P.floors.forEach(f=>{const m=floorMesh(f,0.001,false);if(m){m.userData.floorId=f.id;pickFloors.push(m);}
-    if(!(FLOORMATS[f.mat]||{}).outdoor)floorMesh(f,ceil,true);});
+    if(!(FLOORMATS[f.mat]||{}).outdoor){floorMesh(f,ceil,true);shadowBox(f.x0-0.1,f.x1+0.1,ceil,ceil+0.06,f.z0-0.1,f.z1+0.1,roomGroup);}});
   P.walls.forEach(buildWall);
   M.kitchen.color.set(P.colors.front).convertSRGBToLinear();
   const b=bounds(),k=Math.max(1,b.s/6);curBounds=b;
   sun.target.position.set(b.cx,0,b.cz);sun.position.set(b.cx-1.6*k,5*k,b.cz+8.1*k);
+  // sola skinner inn gjennom det største vinduet (eller balkongdøra): fra utsiden, 35° over horisonten og litt på skrå,
+  // så det blir et solfelt på gulvet. Uten vinduer: fast sol som før.
+  let best=null;P.walls.forEach(w=>{if(w.kind)return;(w.open||[]).forEach(o=>{if(!/window|bigwin|glassdoor/.test(o.type))return;const a=o.w*o.h;if(!best||a>best.a)best={w,o,a};});});
+  if(best){const {w,o}=best,L=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1])||1,ux=(w.b[0]-w.a[0])/L,uz=(w.b[1]-w.a[1])/L,mid=o.pos+o.w/2;
+    const px=w.a[0]+ux*mid,pz=w.a[1]+uz*mid;let nx=-uz,nz=ux;if((b.cx-px)*nx+(b.cz-pz)*nz>0){nx=-nx;nz=-nz;} // normalen ut av rommet
+    const az=0.45,dx=nx*Math.cos(az)-nz*Math.sin(az),dz=nx*Math.sin(az)+nz*Math.cos(az),el=0.6,D=12*k; // litt på skrå, 35° høyde
+    sun.target.position.set(px-nx*1.5,0,pz-nz*1.5);sun.position.set(sun.target.position.x+dx*Math.cos(el)*D,Math.sin(el)*D,sun.target.position.z+dz*Math.cos(el)*D);}
   const sc=sun.shadow.camera,r=b.s/2+3;sc.left=-r;sc.right=r;sc.top=r;sc.bottom=-r;sc.far=30*k;sc.updateProjectionMatrix();
   grid1.position.set(Math.round(b.cx),0.004,-Math.round(b.cz));grid2.position.copy(grid1.position);
   applyCutaway(true);refreshBuildSel();
