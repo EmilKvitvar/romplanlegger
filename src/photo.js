@@ -1,7 +1,7 @@
 // «Ta bilde»: et fotorealistisk bilde av det kameraet ser, regnet ut med path tracing (three-gpu-pathtracer).
 // Lyset følges mens det spretter mellom vegger, gulv og møbler, så skygger og lys blir som i et foto. Bildet blir
 // skarpere for hver runde («sample»); etter SAMPLES runder (eller Stopp) vises det med en Lagre-knapp.
-// Biblioteket lastes først når knappen brukes. Hjelpere (mål, rutenett, ring, merker, skyggevegger) skjules imens.
+// Biblioteket lastes først når knappen brukes. Hjelpere (mål, rutenett, ring, merker) skjules imens.
 import { setRenderPaused } from './graphics.js';
 import { t as tr } from './i18n.js';
 import { renderer, stageScene, camera } from './scene.js';
@@ -14,13 +14,13 @@ let run = null;
 // neste runde: ved neste skjermbilde, eller etter 100 ms hvis fanen er i bakgrunnen (da fortsetter bildet å bli til)
 const next = f => { let go = true; const once = () => { if (go) { go = false; f(); } }; requestAnimationFrame(once); setTimeout(once, 100); };
 
-// alt som ikke hører hjemme i et foto: mål og etiketter (sprites/linjer), rutenett, skyggevegger og flate merker
+// alt som ikke hører hjemme i et foto: mål og etiketter (sprites/linjer), rutenett og flate merker
 function hideHelpers() {
   const hidden = [];
   stageScene.traverse(o => {
     if (!o.visible) return;
     const m = o.material, basic = m && !Array.isArray(m) && m.isMeshBasicMaterial;
-    if (o.isSprite || o.isLine || o.isPoints || o.userData.dim || o.userData.shadowOnly || o.name === 'ao' || (basic && (m.transparent || m.depthTest === false))) { o.visible = false; hidden.push(o); }
+    if (o.isSprite || o.isLine || o.isPoints || o.userData.dim || o.name === 'ao' || (basic && (m.transparent || m.depthTest === false))) { o.visible = false; hidden.push(o); }
   });
   return () => hidden.forEach(o => { o.visible = true; });
 }

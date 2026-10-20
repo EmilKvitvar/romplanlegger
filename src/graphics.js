@@ -12,8 +12,8 @@ import { fabricTex, fabricTexLight, floorNor, floorRough, floorTex, linenNor, pa
 import { items } from './items.js';
 import { contentBox } from './meshes.js';
 import { P, T_WALL } from './project.js';
-import { shadowProxies } from './room.js';
 import { camera, renderer, resize, scene, stageScene, sun } from './scene.js';
+import { LIGHT } from './three-setup.js';
 
 const KEY = 'settle-gfx-v1';
 let mode = 'pretty';
@@ -131,6 +131,7 @@ function dressMaterials() {
 function apply() {
   const p = pretty();
   stageScene.environment = p ? envMap() : null;
+  stageScene.environmentIntensity = 1 / LIGHT; // RoomEnvironment ble sterkere i r155+ (fysiske lys); dette gir samme nivå som i r128
   if (hemi) hemi.intensity = p ? HEMI * 0.25 : HEMI;
   sun.intensity = p ? SUN * 1.1 : SUN;
   renderer.toneMappingExposure = p ? EXPO * 0.93 : EXPO;
@@ -167,9 +168,6 @@ function renderFrame() {
     gtao.updateGtaoMaterial({ radius: 0.4, distanceExponent: 1, thickness: 1, scale: 1.1, samples: 16 });
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
     gtao.blendIntensity = 0.9;
-    // skyggeveggene (usynlige, men tegnes i dybde/normaler) skal ikke gi AO: skjul dem mens GTAO tegner
-    const r0 = gtao.render.bind(gtao);
-    gtao.render = (...a) => { shadowProxies.forEach(o => { o.visible = false; }); r0(...a); shadowProxies.forEach(o => { o.visible = true; }); };
     composer.addPass(gtao); composer.addPass(new OutputPass());
     composer._w = 0;
   }
