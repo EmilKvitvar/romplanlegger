@@ -359,9 +359,10 @@ window.addEventListener('pointermove',e=>{
     // veggene smetter inntil veggene i et annet rom (Alt slår av magneten)
     const mg=noMagnet?{d,hit:[false,false]}:wallMagnet(fdrag.ids,d);d=mg.d;fdrag.joins=mg.hit[0]||mg.hit[1];
     toastEl.hidden=!fdrag.joins;if(fdrag.joins)toastEl.textContent=tr('toast.wallsJoin');
-    if(fdrag.moved&&same(d,fdrag.d||[NaN,NaN],1e-6))return;fdrag.d=d;fdrag.moved=true;
+    // flytt alltid på nytt etter restoreRoom (ellers blir rommet liggende tilbake når pekeren står i samme trinn); tegn bare på nytt når noe endret seg
+    const same0=fdrag.moved&&same(d,fdrag.d||[NaN,NaN],1e-6);fdrag.d=d;fdrag.moved=true;
     const f=findFloor(fdrag.fid);moveRoom(f,d,fdrag.ids);
-    fdrag.inside.forEach(([g,x,z])=>{g.position.x=x+d[0];g.position.z=z+d[1];});rebuild();changed();return;}
+    fdrag.inside.forEach(([g,x,z])=>{g.position.x=x+d[0];g.position.z=z+d[1];});if(!same0){rebuild();changed();}return;}
   if(cdrag&&e.pointerId===cdrag.id){const p=floorPoint(e);if(!p)return;
     const [xk,zk]=cdrag.c,F=cdrag.f0,MIN=0.4;
     // hjørnet følger pekeren (i trinn), men rommet blir aldri smalere enn 40 cm
@@ -371,7 +372,7 @@ window.addEventListener('pointermove',e=>{
     cdrag.cjoin=false;
     if(!noMagnet){const mx=wallMagnet(cdrag.xIds,[nx-F[xk],0]),mz=wallMagnet(cdrag.zIds,[0,nz-F[zk]]);nx=F[xk]+mx.d[0];nz=F[zk]+mz.d[1];cdrag.cjoin=mx.hit[0]||mz.hit[1];}
     nx=xk==='x0'?Math.min(nx,F.x1-MIN):Math.max(nx,F.x0+MIN);nz=zk==='z0'?Math.min(nz,F.z1-MIN):Math.max(nz,F.z0+MIN);
-    if(cdrag.moved&&same([nx,nz],cdrag.last,1e-6))return;cdrag.last=[nx,nz];cdrag.moved=true;const f=findFloor(cdrag.fid);edgeShift(f,xk,nx-F[xk],cdrag.ids);edgeShift(f,zk,nz-F[zk],cdrag.ids);rebuild();
+    const same0=cdrag.moved&&same([nx,nz],cdrag.last,1e-6);cdrag.last=[nx,nz];cdrag.moved=true;const f=findFloor(cdrag.fid);edgeShift(f,xk,nx-F[xk],cdrag.ids);edgeShift(f,zk,nz-F[zk],cdrag.ids);if(!same0)rebuild();
     toastEl.textContent=Math.round((f.x1-f.x0)*100)+' × '+fmtCm(f.z1-f.z0);toastEl.hidden=false;return;}
   if(hdrag&&e.pointerId===hdrag.id){const p=floorPoint(e);if(!p)return;const s=snapPoint(p,hdrag.cur);showSnap(s);if(same(s.p,hdrag.cur,0.001))return;
     moveEndpoint(hdrag.cur,s.p);hdrag.cur=s.p.slice();hdrag.moved=true;rebuild();return;}
