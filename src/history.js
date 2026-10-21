@@ -1,7 +1,7 @@
 import { t as tr } from './i18n.js';
 import { serItems } from './items.js';
 import { P } from './project.js';
-import { loadScene } from './session.js';
+import { loadScene, sceneOf } from './session.js';
 import { projects, writeProjects } from './storage.js';
 import { toast } from './toast.js';
 
@@ -10,7 +10,8 @@ function snapshot(){return JSON.stringify({walls:P.walls,floors:P.floors,colors:
 let undoStack=[],lastSnap=null,saveT=0;
 const undoBtn=document.getElementById('undoBtn'),redoBtn=document.getElementById('redoBtn');
 function syncBtns(){undoBtn.disabled=!undoStack.length;redoBtn.disabled=!redoStack.length;}
-function persist(){if(!P)return;P.items=serItems();P.updated=Date.now();const i=projects.findIndex(p=>p.id===P.id);if(i>=0)projects[i]=P;else projects.unshift(P);
+// møblene hentes fra scenen bare når den viser dette prosjektet (rett etter openProject er den ikke lastet ennå)
+function persist(){if(!P)return;if(sceneOf()===P)P.items=serItems();P.updated=Date.now();const i=projects.findIndex(p=>p.id===P.id);if(i>=0)projects[i]=P;else projects.unshift(P);
   clearTimeout(saveT);saveT=setTimeout(writeProjects,250);}
 function commit(){if(!P)return;redoStack=[];if(lastSnap){undoStack.push(lastSnap);if(undoStack.length>60)undoStack.shift();}lastSnap=snapshot();syncBtns();persist();}
 let redoStack=[];

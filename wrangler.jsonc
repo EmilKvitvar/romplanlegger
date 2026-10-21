@@ -1,9 +1,13 @@
-// Cloudflare Workers: serverer det ferdige bygget i dist/ som statiske filer.
+// Cloudflare Workers: serverer det ferdige bygget i dist/ som statiske filer, og worker/index.js tar imot delte rom (/api/rooms).
 // «name» må være likt prosjektnavnet i Cloudflare-dashbordet.
+// Korte delingslenker trenger et KV-lager: lag det i dashbordet (Storage & Databases → KV → Create, f.eks. «settle-rooms»)
+// og legg inn id-en her som "kv_namespaces": [{ "binding": "ROOMS", "id": "<id>" }]. Uten lageret bruker appen den lange koden.
 {
   "name": "roomplanner",
+  "main": "worker/index.js",
   "compatibility_date": "2026-10-01",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
   }
 }

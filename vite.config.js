@@ -31,6 +31,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,json}'],
         globIgnores: ['models/**', 'textures/**'], // lastes når de trengs, og lagres da (under)
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallbackDenylist: [/^\/api\//], // delte rom hentes fra serveren (worker/index.js), ikke fra appen
         // Google-fontene lagres første gang, så skriften er der også uten nett
         runtimeCaching: [
           {

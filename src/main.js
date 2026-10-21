@@ -18,6 +18,7 @@ import './history.js';
 import './ui/share.js';
 import './ui/theme.js';
 import './ui/chrome.js';
+import './ui/wheel.js';
 import { freeView, updateTween, walk } from './camera.js';
 import { bsel, buildMode, computeBuildBox, rotRing, sel, selBox, updateRing } from './editor.js';
 import { contentBox } from './meshes.js';

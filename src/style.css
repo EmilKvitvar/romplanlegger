@@ -315,6 +315,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .codebox[hidden]{display:none}
 .codebox .card{width:min(560px,100%);box-shadow:0 12px 40px rgba(59,47,42,.25)}
 .codebox .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+/* deling: kort lenke øverst, den lange koden under en «vis mer» */
+.share-status{margin:0;color:var(--muted);font-size:14px}
+.share-status:empty{display:none}
+.share-short{display:grid;gap:10px}
+.share-short[hidden]{display:none}
+.share-note{margin:0;color:var(--muted);font-size:14px}
+.share-link{display:flex;gap:8px}
+.share-link input{flex:1;min-width:0;box-sizing:border-box;border:1px solid var(--line);background:var(--raised);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 14px var(--f-body)}
+.share-id{margin:0;font-size:14px;color:var(--muted)}
+.share-id b{font:600 18px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;color:var(--ink);user-select:all}
+#shareNative{justify-self:start}
+#shareNative[hidden]{display:none}
+.share-long{border-top:1px solid var(--line);padding-top:10px}
+.share-long>summary{cursor:pointer;color:var(--muted);font:500 14px var(--f-body)}
+.share-long[open]{display:grid;gap:10px}
 @media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero-art{max-width:640px}}
 @media (max-width:700px){
   .wrap{gap:12px;padding-block:12px 24px}
@@ -457,6 +472,44 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+/* hjulmenyen (ui/wheel.js): oppsettet «Wheel» tar bort verktøykanten, verktøylinja, vinkelknappene, zoom/hjelp og møbelkortet;
+   byggeverktøyene, katalogen og panelene som hører til bygging og plassering, vises som før */
+.editor.wheel-ui .ed-rail,.editor.wheel-ui .ed-tools,.editor.wheel-ui .ed-views,.editor.wheel-ui .corner-row,.editor.wheel-ui .hint,.editor.wheel-ui #moveBar{display:none!important}
+.editor.wheel-ui:not(.wheel-look) .appearance-panel{display:none!important} /* stoff/skjerm: bare etter «Material» i hjulet */
+.editor.wheel-ui .buildbar{left:14px}
+.editor .icon-btn#uiBtn[aria-pressed="true"]{color:var(--hot)}
+.wheel-fab{display:none;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);place-items:center;width:58px;height:58px;border:0;border-radius:50%;background:var(--chrome);color:var(--chrome-ink);box-shadow:var(--shadow);cursor:pointer;z-index:4}
+.wheel-fab:hover{color:var(--hot)}
+.editor.wheel-ui .wheel-fab{display:grid}
+.editor.wheel-ui.panel-open .wheel-fab{left:calc(50% - 183px)}
+.wheel{position:fixed;transform:translate(-50%,-50%);z-index:40;pointer-events:none}
+.wheel[hidden]{display:none}
+.wheel::before{content:"";position:absolute;inset:6px;border-radius:50%;pointer-events:none;
+  /* en ring, ikke en skive: midten er åpen, så du ser møbelet og kan dra det rett gjennom hullet */
+  background:radial-gradient(circle,transparent calc(var(--r) - 36px),rgba(42,33,29,.9) calc(var(--r) - 35px));filter:drop-shadow(0 8px 20px rgba(30,20,14,.3))}
+.wheel-centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;max-width:120px;padding:0;border:0;background:transparent;color:var(--chrome-ink);font:600 13px/1.25 var(--f-body);text-align:center;pointer-events:none}
+.wheel-centre span{background:rgba(42,33,29,.92);padding:5px 11px;border-radius:999px;box-shadow:var(--shadow)}
+.wheel-centre:not(:disabled){pointer-events:auto;cursor:pointer;color:var(--hot)}
+.wheel-centre:not(:disabled) svg{background:rgba(42,33,29,.92);border-radius:50%;padding:4px}
+.wheel-centre:not(:disabled):hover span{background:var(--chrome-2)}
+.wheel-item{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:50%;background:var(--chrome-2);color:var(--chrome-ink);cursor:pointer;pointer-events:auto;transition:background .12s,transform .12s}
+.wheel-item:hover,.wheel-item:focus-visible{background:var(--chrome-3);transform:translate(-50%,-50%) scale(1.08)}
+.wheel-item.on{background:var(--hot);color:var(--hot-ink)}
+.wheel-item.swatch{background:var(--sw);border:2px solid rgba(255,255,255,.2)}
+.wheel-item.swatch.on{box-shadow:0 0 0 3px var(--chrome),0 0 0 5px var(--hot)}
+.wheel.in::before{animation:wheel-in .16s ease-out}
+.wheel.in .wheel-item{animation:wheel-item .18s ease-out both;animation-delay:var(--d,0ms)}
+@keyframes wheel-in{from{opacity:0;transform:scale(.85)}}
+@keyframes wheel-item{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+@media (prefers-reduced-motion:reduce){.wheel.in::before,.wheel.in .wheel-item{animation:none}}
+@media (max-width:700px){
+  .editor.wheel-ui .bars{bottom:88px}
+  .editor.wheel-ui .ed-corner,.editor.wheel-ui .ed-help{top:66px}
+  .editor.wheel-ui .buildbar{top:66px}
+  .editor.wheel-ui.panel-open .wheel-fab{left:50%}
+  .wheel-item{width:48px;height:48px}
+}
 
 /* lydmodusen (sound.js): sjekklisten med fargede prikker */
 .sound-panel{max-width:380px;justify-self:end;text-align:left} /* nederst til høyre, over zoom */

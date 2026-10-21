@@ -85,6 +85,7 @@
     <button type="button" class="proj-name" id="projName" data-i18n-attr="title:ed.rename"><h1 id="projTitle"></h1><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <span class="saved" data-i18n="ed.saved"></span>
     <span class="grow"></span>
+    <button class="icon-btn" id="uiBtn" type="button" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.7"/><circle cx="19" cy="9.5" r="1.7"/><circle cx="16.5" cy="18.5" r="1.7"/><circle cx="7.5" cy="18.5" r="1.7"/><circle cx="5" cy="9.5" r="1.7"/></svg></button>
     <button class="icon-btn" id="undoBtn" type="button" disabled data-i18n-attr="title:ed.undoKey;aria-label:ed.undo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button class="icon-btn" id="redoBtn" type="button" disabled data-i18n-attr="title:ed.redoKey;aria-label:ed.redo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
     <button class="pill accent" id="shareBtn" type="button" data-i18n="ed.share"></button>
@@ -205,10 +206,23 @@
 <div class="codebox" id="codeBox" hidden role="dialog" aria-modal="true" aria-labelledby="codeTitle">
   <div class="card">
     <h2 id="codeTitle" data-i18n="share.title"></h2>
-    <p style="margin:0;color:var(--muted);font-size:14px" data-i18n="share.note"></p>
-    <label class="field"><span data-i18n="share.code"></span><textarea id="codeText" rows="6" readonly spellcheck="false"></textarea></label>
+    <p class="share-status" id="shareStatus" aria-live="polite"></p>
+    <!-- kort lenke og kode (lagret på serveren, worker/index.js) -->
+    <div class="share-short" id="shareShort" hidden>
+      <p class="share-note" data-i18n="share.linkNote"></p>
+      <div class="share-link"><input id="shareLink" type="text" readonly spellcheck="false" data-i18n-attr="aria-label:share.link"><button class="btn primary" id="linkCopy" type="button" data-i18n="share.copyLink"></button></div>
+      <p class="share-id"><span data-i18n="share.orCode"></span> <b id="shareId"></b></p>
+      <button class="btn" id="shareNative" type="button" hidden data-i18n="share.native"></button>
+    </div>
+    <!-- den lange koden: virker uten server -->
+    <details class="share-long" id="shareLong">
+      <summary data-i18n="share.longCode"></summary>
+      <p class="share-note" data-i18n="share.note"></p>
+      <label class="field"><span data-i18n="share.code"></span><textarea id="codeText" rows="5" readonly spellcheck="false"></textarea></label>
+      <div class="acts"><button class="btn" id="codeCopy" type="button" data-i18n="share.copy"></button></div>
+    </details>
     <span class="err" id="codeMsg" style="color:var(--accent)"></span>
-    <div class="acts"><button class="btn" id="codeClose" type="button" data-i18n="share.close"></button><button class="btn primary" id="codeCopy" type="button" data-i18n="share.copy"></button></div>
+    <div class="acts"><button class="btn" id="codeClose" type="button" data-i18n="share.close"></button></div>
   </div>
 </div>
 
