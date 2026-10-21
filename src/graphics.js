@@ -168,9 +168,14 @@ function renderFrame() {
     gtao.updateGtaoMaterial({ radius: 0.4, distanceExponent: 1, thickness: 1, scale: 1.1, samples: 16 });
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
     gtao.blendIntensity = 0.9;
-    // skyggeveggene (usynlige, men med i dybde/normaler) skal ikke gi AO: skjul dem mens GTAO tegner
-    const r0 = gtao.render.bind(gtao);
-    gtao.render = (...a) => { shadowProxies.forEach(o => { o.visible = false; }); r0(...a); shadowProxies.forEach(o => { o.visible = true; }); };
+    // skyggeveggene (usynlige, men med i dybde/normaler) og alt som tegnes oppå (måletall, mållinjer, lydstrekene)
+    // skal ikke gi AO, ellers får tallene en mørk skygge bak seg: skjul dem mens GTAO tegner
+    const r0 = gtao.render.bind(gtao), hid = [];
+    gtao.render = (...a) => {
+      stageScene.traverseVisible(o => { if (o.isSprite || (o.material && o.material.depthTest === false)) hid.push(o); });
+      shadowProxies.forEach(o => { if (o.visible) hid.push(o); });
+      hid.forEach(o => { o.visible = false; }); r0(...a); hid.forEach(o => { o.visible = true; }); hid.length = 0;
+    };
     composer.addPass(gtao); composer.addPass(new OutputPass());
     composer._w = 0;
   }
