@@ -35,7 +35,9 @@ let moveMode=false,buildMode=false,tool='select',sel=null,bsel=null,drag=null,dr
 let fdrag=null,cdrag=null;
 // et nytt møbel fra katalogen følger musa til du klikker (placing); PUSH: så langt forbi veggen må du dra før møbelet hopper over
 let placing=null;const PUSH=0.35,finePointer=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-let tapSel=null; // trykk på et annet møbel mens et er valgt: velges først når du slipper uten å ha dratt
+// trykk på et møbel som ikke er valgt (eller på et tomt sted): velges (eller valget fjernes) først når du slipper uten å ha
+// dratt; drar du, snur kameraet i stedet. Bare møbelet som allerede er valgt, kan dras, så kameradrag flytter ikke ting ved et uhell
+let tapSel=null;
 function visibleChain(o){for(;o;o=o.parent)if(!o.visible)return false;return true;}
 function setNdc(e){const r=renderer.domElement.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);}
 function floorPoint(e){setNdc(e);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(floorPlane,p))return null;return [p.x,-p.z];}
@@ -317,7 +319,7 @@ stage.addEventListener('pointerdown',e=>{
   if(buildMode&&(tool==='wall'||tool==='room'||tool==='floor')){const p=floorPoint(e);if(!p)return;e.stopPropagation();e.preventDefault();stopTween();startDraw(p);updateDraw(p);try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}draw.id=e.pointerId;return;}
   if(buildMode&&OPEN_TYPES[tool]){setNdc(e);const hits=ray.intersectObjects(pickWalls,false).filter(h=>visibleChain(h.object));if(hits.length){e.stopPropagation();e.preventDefault();placeOpening({wall:hits[0].object.userData.wallId,point:hits[0].point});}return;}
   if(!moveMode&&!(buildMode&&tool==='select'))return;
-  const hit=pick(e);if(!hit){if(buildMode&&bsel){selectBuild(null);}return;}
+  const hit=pick(e);if(!hit){if(buildMode&&bsel){selectBuild(null);}else if(sel&&moveMode)tapSel={obj:null,id:e.pointerId,x:e.clientX,y:e.clientY};return;} // kort trykk på et tomt sted: fjern valget
   if(hit.rot){e.stopPropagation();e.preventDefault();stopTween();const p=floorPoint(e);if(!p||!sel)return;
     rdrag={id:e.pointerId,r0:sel.rotation.y,x0:sel.position.x,z0:sel.position.z,a0:Math.atan2(p[1]-sel.position.z,p[0]-sel.position.x),moved:false};ringHot(true);try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}renderer.domElement.style.cursor='grabbing';return;}
   if(hit.handle&&hit.pt){e.stopPropagation();e.preventDefault();stopTween();hdrag={from:hit.pt.slice(),cur:hit.pt.slice(),id:e.pointerId,moved:false};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}return;}
@@ -334,7 +336,7 @@ stage.addEventListener('pointerdown',e=>{
     fdrag=Object.assign(roomSnapshot(f),{start:p,id:e.pointerId});try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}return;}
   // et annet møbel enn det som er valgt: velges bare med et trykk (uten å dra), så du ikke griper feil møbel
   // mens du jobber med et annet; drar du, snur kameraet i stedet
-  if(sel&&hit.obj!==sel){tapSel={obj:hit.obj,id:e.pointerId,x:e.clientX,y:e.clientY};return;}
+  if(hit.obj!==sel){tapSel={obj:hit.obj,id:e.pointerId,x:e.clientX,y:e.clientY};return;}
   if(hit.obj.userData.locked){select(hit.obj);return;}
   e.stopPropagation();e.preventDefault();stopTween();select(hit.obj);
   dragPlane.constant=-hit.point.y;const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
@@ -401,7 +403,7 @@ window.addEventListener('pointermove',e=>{
     drag.centred=centred;return;}
   if((moveMode||buildMode&&tool==='select')&&e.target===renderer.domElement&&e.pointerType==='mouse'&&!e.buttons){const h=pick(e);
     ringHot(!!(h&&h.rot)); // ringen skifter farge når du peker på den
-    renderer.domElement.style.cursor=h?(h.rot||h.handle||h.corner?'grab':h.floor&&bsel&&bsel.floor===h.floor?'move':h.obj?(h.obj.userData.locked||(sel&&h.obj!==sel)?'pointer':'move'):(h.wall&&!h.open)?'move':'pointer'):'';}
+    renderer.domElement.style.cursor=h?(h.rot||h.handle||h.corner?'grab':h.floor&&bsel&&bsel.floor===h.floor?'move':h.obj?(h.obj.userData.locked||h.obj!==sel?'pointer':'move'):(h.wall&&!h.open)?'move':'pointer'):'';}
 });
 const endPointer=e=>{
   if(tapSel&&e.pointerId===tapSel.id){const t=tapSel;tapSel=null;if(e.type==='pointerup')select(t.obj);return;}

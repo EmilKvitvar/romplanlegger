@@ -47,7 +47,7 @@
   "help.buildT": "Build",
   "help.build": "“Room” drags out four walls with a floor, “Wall” draws one wall and “Floor” lays floor only. Everything snaps to corners, onto walls and in line with other walls. Click doors and windows onto a wall. With “Select” you drag a wall to move it: the floor, the doors and windows and things on the wall follow along. Click a floor to select the room, then drag it to move it or drag the round handles to change a corner. Wall lengths are measured along the middle of the wall, like on architect drawings.",
   "help.moveT": "Furniture",
-  "help.move": "Add pieces from “Furniture”. With “Select” on, drag a piece to move it; walls stop it and it lines up against them. Drag the ring around it to turn it (15° steps), or type in the angle. “Snap” sets how far things jump when you drag: free, 1, 5 or 10 cm. Locked pieces stay put when you move walls.",
+  "help.move": "Add pieces from “Furniture”. With “Select” on, click a piece to select it and then drag it to move it; dragging anything else turns the camera. Walls stop a piece and it lines up against them. Drag the ring around it to turn it (15° steps), or type in the angle. “Snap” sets how far things jump when you drag: free, 1, 5 or 10 cm. Click an empty spot to let go. Locked pieces stay put when you move walls.",
   "help.viewT": "Looking around",
   "help.view": "“Dollhouse” shows the whole room, “2D plan” is a floor plan seen from above, and “Walk” puts you inside at eye height. Drag to turn the camera, scroll or pinch to zoom. “Measure” shows all the numbers.",
   "help.keysT": "Shortcuts",
@@ -135,7 +135,7 @@
 
   "hint.buildSelect": "Click to select · right-click and drag to turn the camera",
   "hint.buildDraw": "Drag to draw · right-click and drag to turn the camera",
-  "hint.move": "Drag a piece to move it · drag the ring to turn it · Space 90° (Shift = the other way)",
+  "hint.move": "Click a piece to select it, then drag it to move · drag the ring to turn it · Space 90° (Shift = the other way)",
   "hint.view": "Drag to rotate · WASD or arrows to walk · Q/E to turn",
 
   "sel.none": "Click a piece of furniture to move, turn or recolour it",

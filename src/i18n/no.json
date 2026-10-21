@@ -47,7 +47,7 @@
   "help.buildT": "Bygg",
   "help.build": "«Rom» drar opp fire vegger med gulv, «Vegg» tegner én vegg og «Gulv» legger bare gulv. Alt fester seg i hjørner, på vegger og på linje med andre vegger. Dører og vinduer klikker du inn på en vegg. Med «Velg» drar du en vegg for å flytte den: gulvet, dører og vinduer og ting på veggen følger med. Klikk på et gulv for å velge rommet, og dra det for å flytte det eller dra i de runde håndtakene for å endre et hjørne. Vegglengder er målt midt i veggen, som på arkitekttegninger.",
   "help.moveT": "Møbler",
-  "help.move": "Legg til møbler fra «Møbler». Med «Velg» på drar du et møbel for å flytte det; veggene stopper det, og det legger seg inntil dem. Dra i ringen rundt møbelet for å snu det (15°-trinn), eller skriv inn vinkelen. «Trinn» bestemmer hvor langt ting hopper når du drar: fritt, 1, 5 eller 10 cm. Låste møbler blir stående når du flytter vegger.",
+  "help.move": "Legg til møbler fra «Møbler». Med «Velg» på klikker du på et møbel for å velge det, og så drar du det for å flytte det; drar du noe annet, snur kameraet. Veggene stopper møbelet, og det legger seg inntil dem. Dra i ringen rundt møbelet for å snu det (15°-trinn), eller skriv inn vinkelen. «Trinn» bestemmer hvor langt ting hopper når du drar: fritt, 1, 5 eller 10 cm. Klikk på et tomt sted for å slippe valget. Låste møbler blir stående når du flytter vegger.",
   "help.viewT": "Se deg rundt",
   "help.view": "«Dukkehus» viser hele rommet, «2D-plan» er en plantegning sett ovenfra, og «Gå rundt» setter deg inne i rommet i øyehøyde. Dra for å snu kameraet, rull eller knip for å zoome. «Mål» viser alle tallene.",
   "help.keysT": "Hurtigtaster",
@@ -135,7 +135,7 @@
 
   "hint.buildSelect": "Klikk for å velge · høyreklikk og dra for å snu kameraet",
   "hint.buildDraw": "Dra for å tegne · høyreklikk og dra for å snu kameraet",
-  "hint.move": "Dra et møbel for å flytte · dra i ringen for å snu det · mellomrom 90° (Shift = andre veien)",
+  "hint.move": "Klikk på et møbel for å velge det, og dra det for å flytte · dra i ringen for å snu det · mellomrom 90° (Shift = andre veien)",
   "hint.view": "Dra for å rotere · WASD eller piler for å gå · Q/E for å snu",
 
   "sel.none": "Klikk på et møbel for å flytte, snu eller farge det",
