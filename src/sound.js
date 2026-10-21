@@ -21,6 +21,7 @@ let on = false, lastHtml = '';
 function setOn(v) {
   on = v; panel.hidden = !on; group.visible = on; railBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   if (on) { setBuildMode(false); setMoveMode(true); } // flytt høyttalerne mens du ser sjekken
+  document.dispatchEvent(new Event('settle:rail')); // verktøykanten: Lyd lyser, ikke Velg
 }
 railBtn.onclick = () => setOn(!on);
 document.addEventListener('settle:mode', () => { if (on && $('buildToggle').checked) setOn(false); });

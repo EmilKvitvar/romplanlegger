@@ -34,17 +34,20 @@ function showPanel(open, tab) {
 $('panelClose').onclick = () => showPanel(false);
 document.addEventListener('settle:showstage', () => { if (narrow.matches) showPanel(false); });
 
-/* --- verktøykanten --- */
+/* --- verktøykanten: moduser (Velg, Bygg, Lyd) øverst, panelene og Mål under streken --- */
+const soundOn = () => rail.sound.getAttribute('aria-pressed') === 'true';
 function syncRail() {
   const press = (k, on) => rail[k].setAttribute('aria-pressed', on ? 'true' : 'false');
-  press('select', moveToggle.checked && !buildToggle.checked);
+  press('select', moveToggle.checked && !buildToggle.checked && !soundOn()); // lydmodusen har Velg på under seg, men det er Lyd som lyser
   press('build', buildToggle.checked);
   press('furniture', state.open && state.tab === 'furniture');
   press('colours', state.open && state.tab === 'colours');
   press('measure', dimToggle.checked);
 }
 document.addEventListener('settle:mode', syncRail);
+document.addEventListener('settle:rail', syncRail);
 rail.select.onclick = () => {
+  if (soundOn()) { rail.sound.click(); return; } // fra lydmodus til vanlig Velg (flyttingen er allerede på)
   if (moveToggle.checked && !buildToggle.checked) setMoveMode(false); // av igjen: bare se og gå rundt
   else { setBuildMode(false); setMoveMode(true); }
 };
@@ -66,6 +69,31 @@ dds.forEach(d => {
   menu.addEventListener('click', e => { if (e.target.closest('button')) { syncDD(d); closeDDs(); } });
 });
 setTimeout(() => dds.forEach(syncDD), 0); // etter at vegg- og trinnknappene har fått startverdiene sine
+
+/* --- verktøylinja øverst viser bare det som virker der du er --- */
+// Vegger, grafikk og skygger: ikke i 2D-planen (der er veggene alltid stubber, og det er verken skygger eller GTAO).
+// Trinn: bare når du bygger eller flytter. Er ingenting igjen, skjules hele linja.
+const tools = document.querySelector('.ed-tools'), editorEl = $('editor');
+function syncTools() {
+  const plan = editorEl.classList.contains('plan2d'), edit = moveToggle.checked || buildToggle.checked;
+  const A = !plan, B = edit, C = !plan;
+  $('wallsDD').hidden = !A; $('snapDD').hidden = !B; $('gfxDD').hidden = !C; $('shadowBtn').hidden = !C;
+  $('toolsSep1').hidden = !(A && (B || C)); $('toolsSep2').hidden = !(B && C);
+  tools.hidden = !(A || B || C);
+  dds.forEach(d => { if (d.hidden || tools.hidden) { d.querySelector('.dd-menu').hidden = true; d.querySelector('.dd-btn').setAttribute('aria-expanded', 'false'); } });
+}
+document.addEventListener('settle:mode', syncTools);
+new MutationObserver(syncTools).observe(editorEl, { attributes: true, attributeFilter: ['class'] });
+
+/* --- meldingene øverst legger seg under byggeverktøyene når de vises (ellers dekker de Gulv, Dør og Vindu) --- */
+const buildBar = $('buildBar');
+function placeToast() {
+  const r = buildBar.hidden ? null : buildBar.getBoundingClientRect();
+  if (r && r.height) editorEl.style.setProperty('--toast-top', Math.round(r.bottom + 10) + 'px');
+  else editorEl.style.removeProperty('--toast-top');
+}
+new ResizeObserver(placeToast).observe(buildBar);
+window.addEventListener('resize', placeToast);
 
 /* --- zoom og hjelp --- */
 function zoom(f) {
@@ -129,4 +157,5 @@ new MutationObserver(() => {
 }).observe($('camChips'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
 
 showPanel(state.open, state.tab);
+syncTools();
 export { showPanel };

@@ -99,6 +99,7 @@ setTimeout(syncTvBtns,0); // etter at alle modulene er lastet
 function refreshMeasure(){itemMeasure(sel&&moveMode&&document.getElementById('dimToggle').checked?sel:null,P.walls);}
 onChanged(refreshMeasure);
 function select(o){if(align&&o!==align.obj)endAlign(false);sel=o;if(o)selectBuild(null,true);const lk=!!(o&&o.userData.locked);
+  moveBar.classList.toggle('empty',!o); // ingenting valgt: bare teksten, ikke grå knapper
   alignBtn.disabled=!o||lk;refreshMeasure();
   selName.textContent=o?o.userData.name+(lk?' · '+tr('sel.locked'):''):tr('sel.none');rotBtn.disabled=rotL.disabled=angIn.disabled=delBtn.disabled=!o||lk;updateAngle();setupRing();
   lockBtn.disabled=!o;lockBtn.textContent=lk?tr('sel.unlock'):tr('sel.lock');lockBtn.setAttribute('aria-pressed',lk?'true':'false');

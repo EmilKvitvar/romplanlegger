@@ -66,7 +66,7 @@
       <div class="movebar" id="buildPanel" hidden></div>
       <div class="alignbar" id="seatBar" hidden role="status"><span id="seatText" data-i18n="seat.pick"></span><button type="button" class="x" id="seatCancel" data-i18n-attr="aria-label:align.cancel;title:align.cancel">×</button><button type="button" class="go" id="seatAuto" data-i18n="seat.auto"></button></div>
       <div class="alignbar" id="alignBar" hidden role="status"><span id="alignText"></span><button type="button" class="x" id="alignCancel" data-i18n-attr="aria-label:align.cancel;title:align.cancel">×</button><button type="button" class="go" id="alignApply" data-i18n="align.apply"></button></div>
-      <div class="movebar selcard" id="moveBar" hidden>
+      <div class="movebar selcard empty" id="moveBar" hidden>
         <div class="row head"><b id="selName"></b><button id="flipBtn" class="ghost" hidden data-i18n="sel.flip"></button></div>
         <div class="row"><span class="swatches" id="selSwatches" hidden></span><span class="swatches" id="selLegs" hidden></span></div>
         <div class="row tools">
@@ -92,17 +92,17 @@
   </header>
 
   <div class="ed-tools" role="toolbar" data-i18n-attr="aria-label:ed.view">
-    <div class="dd">
+    <div class="dd" id="wallsDD">
       <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><span data-i18n="ed.walls"></span> <b class="dd-val"></b><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <div class="dd-menu seg" id="wallSeg" hidden><button data-m="opp" aria-pressed="false" data-i18n="ed.wallsUp"></button><button data-m="kuttet" aria-pressed="true" data-i18n="ed.wallsCut"></button><button data-m="nede" aria-pressed="false" data-i18n="ed.wallsDown"></button></div>
     </div>
-    <span class="vsep"></span>
-    <div class="dd">
+    <span class="vsep" id="toolsSep1"></span>
+    <div class="dd" id="snapDD">
       <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-i18n-attr="title:ed.stepTitle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4"/></svg><span data-i18n="ed.snap"></span> <b class="dd-val"></b><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <div class="dd-menu seg" id="stepSeg" hidden><button data-s="0" aria-pressed="false" data-i18n="ed.stepFree"></button><button data-s="0.01" aria-pressed="false">1 cm</button><button data-s="0.05" aria-pressed="true">5 cm</button><button data-s="0.1" aria-pressed="false">10 cm</button></div>
     </div>
-    <span class="vsep"></span>
-    <div class="dd">
+    <span class="vsep" id="toolsSep2"></span>
+    <div class="dd" id="gfxDD">
       <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-i18n-attr="title:gfx.title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span data-i18n="gfx.label"></span> <b class="dd-val"></b><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <div class="dd-menu seg" id="gfxSeg" hidden><button data-g="fast" aria-pressed="false" data-i18n="gfx.fast"></button><button data-g="pretty" aria-pressed="true" data-i18n="gfx.pretty"></button></div>
     </div>
@@ -112,10 +112,11 @@
   <nav class="ed-rail" data-i18n-attr="aria-label:ed.tools">
     <button type="button" class="rail-btn" data-rail="select" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 9-5.5 1L15 19l-2.5 1-2.5-6L6 17z" fill="currentColor"/></svg><span data-i18n="rail.select"></span></button>
     <button type="button" class="rail-btn" data-rail="build" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span data-i18n="rail.build"></span></button>
-    <button type="button" class="rail-btn" data-rail="furniture" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M5 17v2M19 17v2"/></svg><span data-i18n="rail.furniture"></span></button>
-    <button type="button" class="rail-btn" data-rail="measure" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span data-i18n="rail.measure"></span></button>
     <button type="button" class="rail-btn" data-rail="sound" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span data-i18n="rail.sound"></span></button>
-    <button type="button" class="rail-btn" data-rail="colours" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span data-i18n="rail.colours"></span></button>
+    <span class="rail-sep" aria-hidden="true"></span>
+    <button type="button" class="rail-btn panel" data-rail="furniture" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M5 17v2M19 17v2"/></svg><span data-i18n="rail.furniture"></span></button>
+    <button type="button" class="rail-btn panel" data-rail="colours" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span data-i18n="rail.colours"></span></button>
+    <button type="button" class="rail-btn panel" data-rail="measure" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span data-i18n="rail.measure"></span></button>
   </nav>
 
   <aside class="ed-panel catalog" id="edPanel" hidden data-i18n-attr="aria-label:cat.aside">
@@ -177,7 +178,21 @@
       <button type="button" class="help-btn" id="helpBtn" aria-expanded="false" data-i18n-attr="aria-label:ed.help.label;title:ed.help.label">?</button>
     </div>
   </div>
-  <div class="ed-help" id="helpBox" hidden><p class="note" data-i18n="ed.help"></p></div>
+  <div class="ed-help" id="helpBox" hidden>
+    <h3 data-i18n="help.buildT"></h3><p class="note" data-i18n="help.build"></p>
+    <h3 data-i18n="help.moveT"></h3><p class="note" data-i18n="help.move"></p>
+    <h3 data-i18n="help.viewT"></h3><p class="note" data-i18n="help.view"></p>
+    <h3 class="keys-h" data-i18n="help.keysT"></h3>
+    <dl class="keys">
+      <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>Q</kbd><kbd>E</kbd></dt><dd data-i18n="help.kWalk"></dd>
+      <dt><kbd>Space</kbd> <kbd>R</kbd></dt><dd data-i18n="help.kRotate"></dd>
+      <dt><kbd>L</kbd></dt><dd data-i18n="help.kLock"></dd>
+      <dt><kbd>Delete</kbd></dt><dd data-i18n="help.kDelete"></dd>
+      <dt><kbd>Alt</kbd></dt><dd data-i18n="help.kAlt"></dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>Z</kbd> <kbd>Ctrl</kbd>+<kbd>Y</kbd></dt><dd data-i18n="help.kUndo"></dd>
+      <dt><kbd>Esc</kbd></dt><dd data-i18n="help.kEsc"></dd>
+    </dl>
+  </div>
 
   <!-- tilstand som JS-en leser; styres fra verktøykanten -->
   <div hidden>
