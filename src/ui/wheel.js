@@ -1,12 +1,13 @@
-// Hjulmenyen (oppsettet «Wheel», valgfritt ved siden av det klassiske): det meste av knappene tas bort, og et hjul rundt
-// pekeren gir det du kan gjøre der. Høyreklikk (eller hold inne på telefon) utenfor møblene åpner hovedhjulet; på et møbel
-// åpner det kronen (ui/crown.js). Den runde knappen nederst åpner hovedhjulet også (for tastatur og for dem som ikke vet
-// om høyreklikket).
-// Hjulet trykker på de vanlige knappene i det klassiske oppsettet (de finnes fortsatt, bare skjult), så logikken er den samme.
-// Byggeverktøyene, møbelkatalogen og panelene som hører til bygging og plassering, vises som før når de er i bruk.
+// Hjulmenyen (oppsettet «Wheel», valgfritt ved siden av det klassiske): verktøykanten, vinkelknappene og møbelkortet tas
+// bort, og en kakemeny (som i Blender og The Sims) gir resten: Møbler, Bygg, Visning, Mål, Lyd og Farger. Hvert valg er et
+// kakestykke med ikon og tekst, alltid på samme plass, og retningen fra midten bestemmer valget, så hele stykket er
+// treffområdet. Åpnes med høyreklikk på et tomt sted (pek og klikk), ved å holde inne høyreknappen (pek og slipp), ved å
+// holde fingeren inne på telefon (dra og slipp), eller med den runde knappen nederst. På et møbel åpner høyreklikk kronen
+// (ui/crown.js). Vegger, trinn, grafikk og skygger står som knapper øverst som før. Hjulet trykker på de vanlige
+// (skjulte) knappene, så logikken er den samme.
 import { t as tr } from '../i18n.js';
 import { buildToggle, moveToggle, pick, sel, setBuildMode, setMoveMode } from '../editor.js';
-import { renderer } from '../scene.js';
+import { controls, renderer } from '../scene.js';
 import { toast } from '../toast.js';
 
 const $ = id => document.getElementById(id);
@@ -19,153 +20,154 @@ const I = {
   furniture: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M5 17v2M19 17v2"/>',
   build: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
   view: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  walls: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 14.5h18M9 5v5M15 10v4.5M9 14.5V19"/>',
   measure: '<path d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
   sound: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
   colours: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
-  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   dukke: '<path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 20v-6h6v6"/>',
   oven: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/>',
   inne: '<circle cx="12" cy="5" r="2"/><path d="M12 8v6l-3 6M12 14l3 6M8 11h8"/>',
-  opp: '<path d="M6 4h12v16H6z"/>',
-  kuttet: '<path d="M6 11h12v9H6z"/><path d="M6 4h12" stroke-dasharray="2 2.5"/>',
-  nede: '<path d="M6 16h12v4H6z"/><path d="M6 4h12" stroke-dasharray="2 2.5"/>',
-  rotR: '<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>',
-  rotL: '<path d="M4 12a8 8 0 1 0 2.34-5.66"/><path d="M4 4v5h5"/>',
-  legs: '<path d="M5 8h14M7 8v12M17 8v12M9 4h6"/>',
-  material: '<path d="M4 6c3-2 5 2 8 0s5-2 8 0v12c-3-2-5 2-8 0s-5-2-8 0z"/>',
-  flip: '<path d="M12 3v18"/><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/>',
-  align: '<path d="M12 3v18M7 8H4v8h3M17 8h3v8h-3"/>',
-  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-  snap: '<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4"/>',
-  gfx: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
-  classic: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="11" height="4" rx="1.5"/><rect x="10" y="16" width="11" height="4" rx="1.5"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
   wheel: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.7"/><circle cx="19" cy="9.5" r="1.7"/><circle cx="16.5" cy="18.5" r="1.7"/><circle cx="7.5" cy="18.5" r="1.7"/><circle cx="5" cy="9.5" r="1.7"/>',
 };
 const svg = p => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 
-/* ---------- selve hjulet ---------- */
+/* ---------- selve hjulet: kakestykker rundt et nav ---------- */
+const R = 112, R0 = 36, REACH = R * 1.9; // ytre og indre radius, og hvor langt ut retningen fortsatt gjelder
 const root = document.createElement('div'); root.className = 'wheel'; root.hidden = true; root.setAttribute('role', 'menu');
-const centre = document.createElement('button'); centre.type = 'button'; centre.className = 'wheel-centre';
-root.appendChild(centre); editorEl.appendChild(root);
-let stack = [], cx = 0, cy = 0, title = '';
-
-// en knapp per valg rundt en sirkel (første øverst, med klokka); sub åpner et nytt hjul, keep lar hjulet stå (f.eks. snu flere ganger)
-function render() {
-  const { items, label } = stack[stack.length - 1];
-  root.querySelectorAll('.wheel-item').forEach(b => b.remove());
-  const n = items.length, r = Math.max(78, (n * 58) / (2 * Math.PI)), size = 2 * r + 64;
-  root.style.width = root.style.height = size + 'px'; root.style.setProperty('--r', r + 'px');
-  const pad = 8, half = size / 2;
-  root.style.left = Math.min(Math.max(cx, half + pad), innerWidth - half - pad) + 'px';
-  root.style.top = Math.min(Math.max(cy, half + pad), innerHeight - half - pad) + 'px';
-  title = label;
-  setCentre(label, stack.length > 1);
-  items.forEach((it, i) => {
-    const a = -Math.PI / 2 + (i / n) * Math.PI * 2, b = document.createElement('button');
-    b.type = 'button'; b.className = 'wheel-item' + (it.active ? ' on' : '') + (it.swatch ? ' swatch' : '');
-    b.setAttribute('role', 'menuitem'); b.setAttribute('aria-label', it.label); b.title = it.label;
-    if (it.swatch) b.style.setProperty('--sw', it.swatch); else b.innerHTML = svg(it.icon);
-    if (it.active) b.setAttribute('aria-pressed', 'true');
-    b.style.left = half + Math.cos(a) * r + 'px'; b.style.top = half + Math.sin(a) * r + 'px';
-    b.style.setProperty('--d', i * 14 + 'ms');
-    const show = () => setCentre(it.label, false), hide = () => setCentre(title, stack.length > 1);
-    b.addEventListener('pointerenter', show); b.addEventListener('focus', show);
-    b.addEventListener('pointerleave', hide); b.addEventListener('blur', hide);
-    b.onclick = () => {
-      if (it.sub) { stack.push({ items: it.sub(), label: it.label, refresh: it.sub }); render(); focusFirst(); return; }
-      it.on();
-      if (it.keep) { const top = stack[stack.length - 1]; if (top.refresh) top.items = top.refresh(); render(); root.querySelectorAll('.wheel-item')[i]?.focus(); }
-      else close();
-    };
-    root.appendChild(b);
-  });
-}
-function setCentre(text, back) {
-  centre.innerHTML = back ? svg(I.back) + `<span>${esc(text)}</span>` : `<span>${esc(text)}</span>`;
-  centre.disabled = !back; centre.setAttribute('aria-label', back ? tr('wheel.back') : text);
-}
+editorEl.appendChild(root);
+let stack = [], ox = 0, oy = 0, cx = 0, cy = 0, hi = -1, held = null; // held: pekeren som holdes inne (dra og slipp)
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-centre.onclick = () => { if (stack.length > 1) { stack.pop(); render(); focusFirst(); } };
-const focusFirst = () => root.querySelector('.wheel-item')?.focus({ preventScroll: true });
-
-function open(x, y, items, label, refresh) {
-  cx = x; cy = y; stack = [{ items, label, refresh }];
-  root.hidden = false; root.classList.remove('in'); void root.offsetWidth; root.classList.add('in');
-  render(); focusFirst();
+// valget i retningen fra midten (-1 i navet eller langt utenfor)
+function dirIndex(x, y) {
+  const n = stack[stack.length - 1].items.length, dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+  if (d < R0 - 4 || d > REACH) return -1;
+  const a = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+  return ((Math.round(a / (360 / n)) % n) + n) % n;
 }
-function close() { if (root.hidden) return; root.hidden = true; stack = []; }
+function render() {
+  const { items, label } = stack[stack.length - 1], n = items.length, size = 2 * R + 12, half = size / 2, sub = stack.length > 1;
+  cx = clamp(ox, half + 8, innerWidth - half - 8); cy = clamp(oy, half + 8, innerHeight - half - 8);
+  root.style.left = cx + 'px'; root.style.top = cy + 'px'; root.style.width = root.style.height = size + 'px';
+  const P = (r, deg) => [half + r * Math.cos(deg * Math.PI / 180), half + r * Math.sin(deg * Math.PI / 180)];
+  let g = '';
+  items.forEach((it, i) => {
+    const c = -90 + i * 360 / n, a0 = c - 180 / n + 1, a1 = c + 180 / n - 1, big = a1 - a0 > 180 ? 1 : 0;
+    const [x0, y0] = P(R, a0), [x1, y1] = P(R, a1), [x2, y2] = P(R0, a1), [x3, y3] = P(R0, a0), [lx, ly] = P((R + R0) / 2 + 2, c);
+    g += `<g class="wg${it.active ? ' on' : ''}" data-i="${i}" role="menuitem" aria-label="${esc(it.label)}">`
+      + `<path class="wedge" d="M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${R0} ${R0} 0 ${big} 0 ${x3} ${y3}Z"/>`
+      + `<g class="wicon" transform="translate(${lx - 11} ${ly - 21})">${svg(it.icon)}</g>`
+      + `<text class="wlabel" x="${lx}" y="${ly + 16}">${esc(it.label)}</text></g>`;
+  });
+  const hub = sub
+    ? `<g class="hub back" role="button" aria-label="${esc(tr('wheel.back'))}"><circle cx="${half}" cy="${half}" r="${R0 - 3}"/><g class="wicon" transform="translate(${half - 11} ${half - 19})">${svg(I.back)}</g><text x="${half}" y="${half + 14}">${esc(label)}</text></g>`
+    : `<g class="hub"><circle cx="${half}" cy="${half}" r="${R0 - 3}"/><text x="${half}" y="${half + 4}">${esc(label)}</text></g>`;
+  root.innerHTML = `<svg class="pie" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><g class="spin">${g}${hub}</g></svg>`;
+  root.setAttribute('aria-label', label);
+  hi = -1;
+}
+function setHi(i) {
+  if (i === hi) return; hi = i;
+  root.querySelectorAll('.wg').forEach((w, k) => w.classList.toggle('hi', k === i));
+}
+function activate(i) {
+  const it = stack[stack.length - 1].items[i]; if (!it) return;
+  if (it.sub) { stack.push({ items: it.sub(), label: it.label }); render(); return; }
+  close(); it.on();
+}
+function back() { if (stack.length > 1) { stack.pop(); render(); } }
+
+function open(x, y, items, label, holdId) {
+  ox = x; oy = y; stack = [{ items, label }]; held = holdId == null ? null : holdId;
+  root.hidden = false; render();
+  root.classList.remove('in'); void root.offsetWidth; root.classList.add('in');
+}
+function close() { if (root.hidden) return; root.hidden = true; stack = []; held = null; hi = -1; }
 const isOpen = () => !root.hidden;
 
-// lukkes av et trykk utenfor (som går videre, så du kan dra med en gang), Esc, rulling og ny størrelse
+// mens hjulet er åpent: retningen fra midten lyser opp et stykke; et trykk innenfor rekkevidden velger det (navet går
+// tilbake fra et under-hjul), et trykk lenger ute eller på en annen knapp lukker hjulet og går videre
 let fabClose = false;
-window.addEventListener('pointerdown', e => { if (isOpen() && !root.contains(e.target)) { fabClose = !!e.target.closest?.('.wheel-fab'); close(); } }, true);
+window.addEventListener('pointermove', e => { if (isOpen()) setHi(dirIndex(e.clientX, e.clientY)); });
+window.addEventListener('pointerdown', e => {
+  if (!isOpen() || e.pointerId === held) return;
+  const d = Math.hypot(e.clientX - cx, e.clientY - cy), onFab = !!e.target.closest?.('.wheel-fab');
+  if (d > REACH || onFab || (e.target !== cv && !root.contains(e.target))) { fabClose = onFab; close(); return; }
+  e.preventDefault(); e.stopPropagation();
+  if (d < R0 - 4) { back(); return; }
+  const i = dirIndex(e.clientX, e.clientY); if (i >= 0) activate(i);
+}, true);
+// dra og slipp: når knappen eller fingeren som åpnet hjulet slippes over et stykke, velges det; ellers blir hjulet stående
+window.addEventListener('pointerup', e => {
+  if (!isOpen() || e.pointerId !== held) return;
+  held = null;
+  const i = dirIndex(e.clientX, e.clientY);
+  if (i >= 0) activate(i);
+}, true);
 window.addEventListener('keydown', e => {
   if (!isOpen()) return;
-  if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); return; } // bare hjulet lukkes, møbelet er fortsatt valgt
-  if (e.key === 'Backspace' && stack.length > 1) { e.preventDefault(); centre.click(); return; }
-  const btns = [...root.querySelectorAll('.wheel-item')], i = btns.indexOf(document.activeElement);
+  const n = stack[stack.length - 1].items.length;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); return; }
+  if (e.key === 'Backspace' && stack.length > 1) { e.preventDefault(); back(); return; }
   if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
     e.preventDefault(); e.stopImmediatePropagation();
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
-    btns[(i + d + btns.length) % btns.length]?.focus();
+    setHi(((hi < 0 ? -1 : hi) + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + n) % n);
   }
+  if ((e.key === 'Enter' || e.key === ' ') && hi >= 0) { e.preventDefault(); e.stopImmediatePropagation(); activate(hi); }
 }, true);
 window.addEventListener('resize', close);
 cv.addEventListener('wheel', close, { passive: true });
 
-/* ---------- innholdet ---------- */
-function segItems(segId, icons) { return [...$(segId).querySelectorAll('button')].map(b => ({ icon: icons[b.dataset.m || b.dataset.g || b.dataset.s] || I.snap, label: b.textContent.trim(), active: pressed(b), on: () => b.click() })); }
-
+/* ---------- innholdet: seks valg, alltid på samme plass (med klokka fra toppen) ---------- */
 function mainItems() {
   return [
     { icon: I.furniture, label: tr('rail.furniture'), active: pressed(rail('furniture')), on: () => rail('furniture').click() },
     { icon: I.build, label: tr('rail.build'), active: buildToggle.checked, on: () => { if (buildToggle.checked) { setBuildMode(false); setMoveMode(true); } else { setMoveMode(false); setBuildMode(true); } } },
     { icon: I.view, label: tr('wheel.view'), sub: () => [...$('camChips').querySelectorAll('button')].map(b => ({ icon: I[b.id.replace('cam-', '')] || I.view, label: b.title || b.textContent.trim(), active: pressed(b), on: () => b.click() })) },
-    { icon: I.walls, label: tr('ed.walls'), sub: () => segItems('wallSeg', { opp: I.opp, kuttet: I.kuttet, nede: I.nede }) },
     { icon: I.measure, label: tr('rail.measure'), active: pressed(rail('measure')), on: () => rail('measure').click() },
     { icon: I.sound, label: tr('rail.sound'), active: pressed(rail('sound')), on: () => { rail('sound').click(); if (!buildToggle.checked) setMoveMode(true); } },
     { icon: I.colours, label: tr('rail.colours'), active: pressed(rail('colours')), on: () => rail('colours').click() },
-    { icon: I.more, label: tr('wheel.more'), sub: () => [
-      { icon: I.snap, label: tr('ed.snap'), sub: () => segItems('stepSeg', {}) },
-      { icon: I.gfx, label: tr('gfx.label'), sub: () => segItems('gfxSeg', { fast: I.gfx, pretty: I.gfx }) },
-      { icon: I.sun, label: tr('gfx.shadows'), active: pressed($('shadowBtn')), on: () => $('shadowBtn').click() },
-      { icon: I.help, label: tr('ed.help.label'), on: () => setTimeout(() => $('helpBtn').click(), 0) },
-      { icon: I.classic, label: tr('wheel.classic'), on: () => setUi('classic') },
-    ] },
   ];
 }
-const openMain = (x, y) => open(x, y, mainItems(), tr('wheel.open'), mainItems);
+const openMain = (x, y, holdId) => open(x, y, mainItems(), tr('wheel.open'), holdId);
 
 /* ---------- hvordan hjulet åpnes (møbler har kronen i ui/crown.js, så hjulet er for alt annet) ---------- */
 const wheelUi = () => editorEl.classList.contains('wheel-ui');
 // det som ligger under pekeren: et møbel (utenom byggemodus) eller ingenting
 function hitItem(e) { if (buildToggle.checked) return null; const h = pick(e); return h && h.obj ? h.obj : null; }
-let down = null, rdown = null, longT = 0;
+let down = null, longT = 0, rdown = null, rholdT = 0, rheld = false;
 window.addEventListener('pointerdown', e => {
-  if (!wheelUi() || e.target !== cv) return;
-  if (e.button === 2) { rdown = { x: e.clientX, y: e.clientY }; return; }
+  if (!wheelUi() || e.target !== cv || isOpen()) return;
+  // høyreknappen holdt i ro et øyeblikk på et tomt sted: hjulet for dra og slipp (kameraet står stille så lenge)
+  if (e.button === 2) {
+    rdown = { x: e.clientX, y: e.clientY, id: e.pointerId }; rheld = false; clearTimeout(rholdT);
+    rholdT = setTimeout(() => {
+      if (!rdown || hitItem({ clientX: rdown.x, clientY: rdown.y })) return;
+      rheld = true; controls.enabled = false; openMain(rdown.x, rdown.y, rdown.id);
+    }, 260);
+    return;
+  }
   if (e.button !== 0) return;
   down = { x: e.clientX, y: e.clientY, id: e.pointerId };
   clearTimeout(longT);
   // (fangefasen på window: editor.js stopper trykk på møbler før de når lerretet)
-  if (e.pointerType === 'touch') longT = setTimeout(() => { // hold inne utenfor møblene: hovedhjulet
+  if (e.pointerType === 'touch') longT = setTimeout(() => { // fingeren holdt inne på et tomt sted: hjulet, dra og slipp
     if (!down || hitItem({ clientX: down.x, clientY: down.y })) return;
-    openMain(down.x, down.y);
+    openMain(down.x, down.y, down.id);
   }, 500);
 }, true);
-window.addEventListener('pointermove', e => { if (down && e.pointerId === down.id && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) { clearTimeout(longT); down = null; } });
-window.addEventListener('pointerup', () => { clearTimeout(longT); down = null; });
-window.addEventListener('pointercancel', () => { clearTimeout(longT); down = null; });
+window.addEventListener('pointermove', e => {
+  if (down && e.pointerId === down.id && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) { clearTimeout(longT); down = null; }
+  if (rdown && !rheld && e.pointerId === rdown.id && Math.hypot(e.clientX - rdown.x, e.clientY - rdown.y) > 6) { clearTimeout(rholdT); rdown = null; } // høyre-dra: kameraet
+});
+const endRight = () => { clearTimeout(rholdT); if (rheld) setTimeout(() => { controls.enabled = true; }, 0); };
+window.addEventListener('pointerup', () => { clearTimeout(longT); down = null; endRight(); });
+window.addEventListener('pointercancel', () => { clearTimeout(longT); down = null; endRight(); rdown = null; rheld = false; });
 cv.addEventListener('contextmenu', e => {
   if (!wheelUi()) return;
   e.preventDefault();
-  if (!rdown || Math.hypot(e.clientX - rdown.x, e.clientY - rdown.y) > 6) return; // høyre-dra snur eller flytter kameraet
-  rdown = null;
+  const d = rdown, wasHeld = rheld; rdown = null; rheld = false;
+  if (wasHeld || !d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return; // holdt (allerede åpent) eller høyre-dra
   if (hitItem(e)) return; // møbel: kronen
   openMain(e.clientX, e.clientY);
 });
@@ -173,7 +175,7 @@ cv.addEventListener('contextmenu', e => {
 /* ---------- valget mellom oppsettene ---------- */
 const fab = document.createElement('button'); fab.type = 'button'; fab.className = 'wheel-fab'; fab.innerHTML = svg(I.wheel);
 fab.setAttribute('aria-label', tr('wheel.open')); fab.title = tr('wheel.open');
-fab.onclick = () => { if (fabClose) { fabClose = false; return; } const r = fab.getBoundingClientRect(); openMain(r.left + r.width / 2, r.top - 110); };
+fab.onclick = () => { if (fabClose) { fabClose = false; return; } const r = fab.getBoundingClientRect(); openMain(r.left + r.width / 2, r.top - 130); };
 editorEl.appendChild(fab);
 const uiBtn = $('uiBtn');
 function setUi(mode) {
@@ -196,7 +198,7 @@ function keepSelect() {
 document.addEventListener('settle:mode', keepSelect);
 new MutationObserver(keepSelect).observe(editorEl, { attributes: true, attributeFilter: ['class'] });
 uiBtn.onclick = () => setUi(wheelUi() ? 'classic' : 'wheel');
-// stoff/skjerm-panelet (appearance.js) vises bare etter «Material» i hjulet, og forsvinner når møbelet ikke lenger er valgt
+// stoff/skjerm-panelet (appearance.js) vises bare etter «Fabric and look» i kronen, og forsvinner når møbelet ikke lenger er valgt
 document.addEventListener('settle:mode', () => { if (!sel) editorEl.classList.remove('wheel-look'); });
 window.addEventListener('pointerup', () => setTimeout(() => { if (!sel) editorEl.classList.remove('wheel-look'); }, 0));
 
