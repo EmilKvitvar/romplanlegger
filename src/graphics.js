@@ -133,8 +133,10 @@ function dressMaterials() {
 function apply() {
   const p = pretty();
   stageScene.environment = p ? envMap() : null;
-  stageScene.environmentIntensity = 1 / LIGHT; // RoomEnvironment ble sterkere i r155+ (fysiske lys); dette gir samme nivå som i r128
-  if (hemi) hemi.intensity = p ? HEMI * 0.25 : HEMI;
+  // RoomEnvironment ble sterkere i r155+ (fysiske lys); 1/LIGHT gir samme nivå som i r128. Det usynlige skyggetaket (room.js)
+  // stenger sola ute bortsett fra gjennom vinduer og dører, så miljølyset og himmellyset er skrudd litt opp som fyllys
+  stageScene.environmentIntensity = 1.35 / LIGHT;
+  if (hemi) hemi.intensity = p ? HEMI * 0.55 : HEMI * 1.15;
   sun.intensity = p ? SUN * 1.1 : SUN;
   renderer.toneMappingExposure = p ? EXPO * 0.93 : EXPO;
   const size = p ? 4096 : 1024;

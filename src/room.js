@@ -55,11 +55,17 @@ function buildOpening(o,s,en,t,parent,w,wallH){
   if(o.type==='glassdoor')tag(boxR(en-0.12,en-0.1,1.0,1.2,-0.05,0.05,M.steel,parent));
 }
 // skyggevegger: usynlige kopier av veggene (colorWrite av) som alltid står fullt oppe og kaster skygge. Da slipper ikke
-// sola gjennom en vegg bare fordi den er kuttet eller senket i visningen. Taket kaster ikke skygge, så sola når inn over
-// veggene (med tak ble rommet bare lyst av det flate miljølyset). shadowProxies: listen, så GTAO kan skjule dem.
+// sola gjennom en vegg bare fordi den er kuttet eller senket i visningen. Over hvert innegulv ligger et usynlig skyggetak
+// (roofProxy), så sola bare kommer inn gjennom vinduer og dører, som i en ekte leilighet; litt mer fyllys (graphics.js)
+// hindrer at resten av rommet blir grått. shadowProxies: listen, så GTAO kan skjule dem.
 let shadowProxies=[];
 const SHADOW_ONLY=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
 function shadowBox(x0,x1,y0,y1,z0,z1,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),SHADOW_ONLY);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.castShadow=true;m.receiveShadow=false;m.userData.shadowOnly=true;shadowProxies.push(m);parent.add(m);return m;}
+// skyggetaket over et gulv, på takhøyden: rette gulv som en tynn boks litt inn over veggene, skrå gulv med gulvets form
+function roofProxy(f,y){
+  if(!f.pts)return shadowBox(f.x0-0.1,f.x1+0.1,y,y+0.05,f.z0-0.1,f.z1+0.1,roomGroup);
+  const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(f.pts.map(p=>new THREE.Vector2(p[0],p[1])))),SHADOW_ONLY);
+  m.rotation.x=Math.PI/2;m.position.y=y;m.castShadow=true;m.receiveShadow=false;m.userData.shadowOnly=true;shadowProxies.push(m);roomGroup.add(m);return m;}
 function buildWall(w){
   const ax=w.a[0],az=w.a[1],dx=w.b[0]-ax,dz=w.b[1]-az,L=Math.hypot(dx,dz);if(L<0.05)return;
   const t=w.t||T_WALL,hh=w.h||H,rail=w.kind==='rail';
@@ -104,7 +110,7 @@ function buildGeometry(){
   wallViews=[];pickWalls=[];ceilings=[];shadowProxies=[];pickFloors=[];pickOpens=[];
   const ceil=Math.max(0,...P.walls.filter(w=>!w.kind).map(w=>w.h||H))||H; // taket ligger på høyden til den høyeste veggen
   P.floors.forEach(f=>{const m=floorMesh(f,0.001,false);if(m){m.userData.floorId=f.id;pickFloors.push(m);}
-    if(!(FLOORMATS[f.mat]||{}).outdoor){const c=floorMesh(f,ceil,true);if(c){c.visible=ceilOn;ceilings.push(c);}}});
+    if(!(FLOORMATS[f.mat]||{}).outdoor){const c=floorMesh(f,ceil,true);if(c){c.visible=ceilOn;ceilings.push(c);}roofProxy(f,ceil);}});
   P.walls.forEach(buildWall);
   M.kitchen.color.set(P.colors.front).convertSRGBToLinear();
   const b=bounds(),k=Math.max(1,b.s/6);curBounds=b;
@@ -133,8 +139,10 @@ function applyCutaway(){
     // utenfra: vegger som vender mot kameraet (kameraet står på motsatt side av veggen fra midten av huset) senkes
     if(wallMode==='kuttet'&&outside){const mx=(v.a[0]+v.b[0])/2,mz=(v.a[1]+v.b[1])/2,nx=-(v.b[1]-v.a[1]),nz=v.b[0]-v.a[0];
       const sc=(cx-mx)*nx+(cz-mz)*nz,sm=(B.cx-mx)*nx+(B.cz-mz)*nz;if(sc*sm<0&&Math.abs(sm)>0.05*Math.hypot(nx,nz))cut=true;
-      // også innervegger: vender veggen mot kameraet og det ligger gulv rett bak den, skjuler den et rom (som i The Sims)
-      if(!cut&&Math.abs(sc)>1e-6){const nl=Math.hypot(nx,nz)||1,sg=sc>0?-1:1,off=(v.w.t||T_WALL)/2+0.3;
+      // også innervegger: vender veggen mot kameraet og det ligger gulv rett bak den, skjuler den et rom (som i The Sims).
+      // Bare vegger foran punktet kameraet ser på: bakveggen i rommet blir stående selv om det ligger en gang eller et rom bak den
+      const ahead=((mx-cx)*dx+(mz-cz)*dz)/len<len;
+      if(!cut&&ahead&&Math.abs(sc)>1e-6){const nl=Math.hypot(nx,nz)||1,sg=sc>0?-1:1,off=(v.w.t||T_WALL)/2+0.3;
         for(const f of [0.25,0.5,0.75]){const qx=v.a[0]+(v.b[0]-v.a[0])*f+sg*nx/nl*off,qz=v.a[1]+(v.b[1]-v.a[1])*f+sg*nz/nl*off;
           if(P.floors.some(g=>inFloor(g,qx,qz))){cut=true;break;}}}}
     if(wallMode==='kuttet'&&len>0.3){for(const k of [-2.4,-1.2,0,1.2,2.4]){if(segX(cx,cz,tx+px*k,tz+pz*k,v.a[0],v.a[1],v.b[0],v.b[1])){cut=true;break;}}}

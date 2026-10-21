@@ -25,7 +25,7 @@ const sun=new THREE.DirectionalLight(0xffe4c4,1.15*LIGHT);
 scene.add(sun,sun.target);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.near=0.5;
 sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.025;
-const fill=new THREE.DirectionalLight(0xffe8d0,0.15*LIGHT);fill.position.set(8,4,-1);stageScene.add(fill);
+const fill=new THREE.DirectionalLight(0xffe8d0,0.24*LIGHT); // fyllys: sola når bare inn gjennom vinduer og dører (skyggetaket i room.js)fill.position.set(8,4,-1);stageScene.add(fill);
 /* ================= størrelse, løkke og oppstart ================= */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;
   camera.fov=camera.userData.planFov||(w/h<1?72:58);camera.updateProjectionMatrix();} // planFov: 2D-planen (plan2d.js)
