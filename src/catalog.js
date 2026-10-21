@@ -1,6 +1,7 @@
 import { CUSTOM, buildChaise, buildChaise250, buildCoffee, buildCorner32, buildCustom, buildDining, buildHood, buildKBase, buildKTall, buildKUpper, buildLamp, buildNeck, buildOpenEnd, buildPall, buildPlant, buildRug, buildShelf, buildStraight, buildTV, buildTvBench, ck } from './furniture.js';
 import { buildSpeaker, buildDiningRect, buildOttoman, buildPlantSized, buildPouf, buildRoundRug, buildSideTable, buildSofa, buildStandTV, buildTableLamp } from './furniture-generic.js';
 import { t as tr } from './i18n.js';
+import { buildBathtub, buildCoatHooks, buildCoatStand, buildConsole, buildHallBench, buildMirrorCabinet, buildShoeRack, buildShower, buildTallMirror, buildToilet, buildTowelRail, buildVanity, buildWasher } from './furniture-rooms.js';
 import { buildModel } from './models.js';
 
 const itemColors=(t,o)=>!!(TYPES[t]&&TYPES[t].colors)||(t==='custom'&&!!CUSTOM[ck(o)].colors);
@@ -11,7 +12,8 @@ const C=(k,w,d,h)=>g=>buildCustom(g,{k,w,d,h});
 // stilen til resten (Emil 2026-10-22), så de er legacy: rom som har dem, viser dem fortsatt, men de er ikke i katalogen
 const MD=(id,w,d,h,rot=-Math.PI/2,extra)=>({model:id,legacy:true,build:g=>buildModel(g,Object.assign({id,w,d,h,rot},extra))});
 const sofa=(style,w,d,seats,extra)=>g=>buildSofa(g,Object.assign({style,w:w/100,d:d/100,seats},extra));
-/* group: kategorien i katalogen (sofas, chairs, tables, storage, beds, media, decor, kitchen).
+/* group: kategorien i katalogen (sofas, chairs, tables, storage, beds, media, decor, kitchen, bath, hall).
+   wall: står inntil eller henger på veggen (følger veggen når den flyttes, skjules med den når den kuttes og henger over 30 cm).
    legacy: finnes bare så eldre prosjekter kan lastes (Hanami-modellene var eksempler, og fotomodellene fra MD()), vises ikke i katalogen.
    stack: står oppå det møbelet som er under (TV på fot, bordlampe, liten plante); høyden finnes automatisk.
    model: bygges av en ekte 3D-modell (models.js) i stedet for av bokser.
@@ -99,6 +101,24 @@ const TYPES={
   ktall:{group:'kitchen',size:S(60,60,220),build:g=>buildKTall(g,false)},
   kupper:{group:'kitchen',size:S(60,35),build:g=>buildKUpper(g,0.6)},
   khood:{group:'kitchen',size:S(60,46),build:buildHood},
+  // bad
+  toilet:{group:'bath',size:S(38,65,80),wall:true,build:buildToilet},
+  vanity60:{group:'bath',size:S(60,46),wall:true,build:g=>buildVanity(g,0.6)},
+  vanity80:{group:'bath',size:S(80,46),wall:true,build:g=>buildVanity(g,0.8)},
+  shower:{group:'bath',size:S(90,90,200),build:buildShower},
+  bathtub:{group:'bath',size:S(170,75,55),wall:true,build:buildBathtub},
+  washer:{group:'bath',size:S(60,60,85),wall:true,build:g=>buildWasher(g,false)},
+  dryer:{group:'bath',size:S(60,60,85),stack:true,build:g=>buildWasher(g,true)},
+  towelrail:{group:'bath',size:S(50,6,80),wall:true,build:buildTowelRail},
+  mirrorcab:{group:'bath',size:S(60,15,70),wall:true,build:buildMirrorCabinet},
+  bathmat:{group:'bath',size:S(80,50),build:C('rug',80,50,1)},
+  // gang
+  shoerack:{group:'hall',size:S(80,30,50),wall:true,build:buildShoeRack},
+  coathooks:{group:'hall',size:S(80,15),wall:true,build:buildCoatHooks},
+  hallbench:{group:'hall',size:S(100,35,48),wall:true,build:buildHallBench},
+  tallmirror:{group:'hall',size:S(50,3,170),wall:true,build:buildTallMirror},
+  console:{group:'hall',size:S(100,30,80),wall:true,build:buildConsole},
+  coatstand:{group:'hall',size:O(40),build:buildCoatStand},
   // eldre (vises ikke i katalogen)
   chaise:{group:'hanami',legacy:true,size:S(308,157),sofa:true,home:true,colors:true,vh:true,build:buildChaise},
   corner:{group:'hanami',legacy:true,size:S(295,215),sofa:true,home:true,colors:true,vh:true,build:buildOpenEnd},
@@ -115,8 +135,8 @@ const TYPES={
 // navn (og mål med ord i) kommer fra språkfila: type.<nøkkel> og size.<nøkkel>
 Object.entries(TYPES).forEach(([k,T])=>{T.name=tr('type.'+k);if(k==='pall'||k==='neck')T.size=tr('size.'+k);});
 // rekkefølgen på kategoriene i katalogen
-const GROUPS=['sofas','chairs','tables','storage','beds','media','decor','kitchen'];
-// ting som henger på eller står inntil veggen: TV, kjøkken, overskap, bokhylle og TV-benk
-const isWallItem=(t,o)=>{const T=TYPES[t];return !!T&&((T.tv&&!T.stack)||T.group==='kitchen'||t==='shelf'||t==='tvbench'||(t==='custom'&&!!CUSTOM[ck(o)].wall));};
+const GROUPS=['sofas','chairs','tables','storage','beds','media','decor','kitchen','bath','hall'];
+// ting som henger på eller står inntil veggen: TV, kjøkken, overskap, bokhylle, TV-benk og det som har wall (bad og gang)
+const isWallItem=(t,o)=>{const T=TYPES[t];return !!T&&(T.wall||(T.tv&&!T.stack)||T.group==='kitchen'||t==='shelf'||t==='tvbench'||(t==='custom'&&!!CUSTOM[ck(o)].wall));};
 
 export { itemColors, TYPES, GROUPS, isWallItem };

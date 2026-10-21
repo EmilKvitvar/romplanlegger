@@ -78,6 +78,12 @@ Object.assign(M,{
   custom:new THREE.MeshStandardMaterial({color:0xa9b6b1,roughness:0.8}),
   shade:new THREE.MeshStandardMaterial({color:0xf3ead9,roughness:0.9,emissive:0xffe2b0,emissiveIntensity:0.35,side:THREE.DoubleSide}),
   pendant:new THREE.MeshStandardMaterial({color:0x2a2d2f,roughness:0.5,side:THREE.DoubleSide}),
+  // bad: blankt porselen, og mørkere inni vasken og badekaret så det ser dypt ut
+  porcelain:new THREE.MeshStandardMaterial({color:0xf7f7f5,roughness:0.22}),
+  basin:new THREE.MeshStandardMaterial({color:0xbfc5c6,roughness:0.15}),
+  // speil: et blankt metall ble svart der det ikke er noe å speile (katalogbildene), så det er en lys, kjølig glans i stedet
+  mirror:new THREE.MeshStandardMaterial({map:canvasTex(64,256,(g,w,h)=>{const s=g.createLinearGradient(0,0,w*0.7,h);
+    [[0,'#eef3f5'],[0.42,'#bccad0'],[0.5,'#dde6e9'],[0.58,'#bccad0'],[1,'#a2b3ba']].forEach(([t,c])=>s.addColorStop(t,c));g.fillStyle=s;g.fillRect(0,0,w,h);}),roughness:0.06,metalness:0.3}),
 });
 const BOOKS=[0x7d4e3a,0x3e5a6e,0xc9b48a,0x5c6b4e,0x9a3f36,0xd9d2c3].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.8}));
 // stoffene på produktarket (fargene er anslått fra bildet) og de tre bentypene
