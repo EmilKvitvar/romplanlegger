@@ -126,9 +126,21 @@ function applyCutaway(){
     if(wallMode==='kuttet'&&len>0.3){for(const k of [-2.4,-1.2,0,1.2,2.4]){if(segX(cx,cz,tx+px*k,tz+pz*k,v.a[0],v.a[1],v.b[0],v.b[1])){cut=true;break;}}}
     v.full.visible=!cut;v.stub.visible=cut;});
 }
+// ting som henger på en vegg (vegg-TV, overskap: bunnen over 30 cm) skjules når veggen de henger på er kuttet eller senket,
+// ellers ville de svevd i lufta over den lave veggen. Veggen de henger på: nærmeste vegg innen 35 cm fra midten.
+const _hb=new THREE.Box3();
+function hideHanging(list,isWallItem,contentBox){
+  list.forEach(g=>{
+    if(!isWallItem(g.userData.type,g.userData.opts)){if(g.userData.cutHidden){g.visible=true;g.userData.cutHidden=false;}return;}
+    g.visible=true;contentBox(g,_hb);let hide=false;
+    if(_hb.min.y>0.3){const x=g.position.x,z=g.position.z;let best=null,bd=0.35;
+      wallViews.forEach(v=>{if(!v.stub)return;const dx=v.b[0]-v.a[0],dz=v.b[1]-v.a[1],L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-v.a[0])*dx+(z-v.a[1])*dz)/L2)),d=Math.hypot(x-v.a[0]-t*dx,z-v.a[1]-t*dz);if(d<bd){bd=d;best=v;}});
+      hide=!!(best&&!best.full.visible);}
+    g.visible=!hide;g.userData.cutHidden=hide;});
+}
 function largestFloor(){let best=null;P.floors.forEach(f=>{if((FLOORMATS[f.mat]||{}).outdoor)return;const a=(f.x1-f.x0)*(f.z1-f.z0);if(!best||a>best.a)best={f,a};});return best&&best.f;}
 document.querySelectorAll('#wallSeg button').forEach(b=>b.onclick=()=>{wallMode=b.dataset.m;document.querySelectorAll('#wallSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));applyCutaway();});
 function rebuild(){buildGeometry();changed();}
 function rebuildWallsOnly(){buildGeometry();}
 
-export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, setPlanWalls, largestFloor, rebuild, rebuildWallsOnly, shadowProxies };
+export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, setPlanWalls, hideHanging, largestFloor, rebuild, rebuildWallsOnly, shadowProxies };

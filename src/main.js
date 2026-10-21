@@ -21,9 +21,10 @@ import './ui/chrome.js';
 import { freeView, updateTween, walk } from './camera.js';
 import { bsel, buildMode, computeBuildBox, rotRing, sel, selBox, updateRing } from './editor.js';
 import { contentBox } from './meshes.js';
-import { dimToggle } from './items.js';
+import { dimToggle, items } from './items.js';
 import { P } from './project.js';
-import { applyCutaway, labelGroup } from './room.js';
+import { applyCutaway, hideHanging, labelGroup } from './room.js';
+import { isWallItem } from './catalog.js';
 import { controls } from './scene.js';
 import { editorEl } from './session.js';
 import { migrateOld, projects, readProjects, setProjects, writeProjects } from './storage.js';
@@ -43,7 +44,7 @@ function loop(now){
     const w=walk(dt);if(w&&!walking)freeView();walking=w;
     updateTween(now);
     controls.update();}
-  applyCutaway();
+  applyCutaway();hideHanging(items,isWallItem,contentBox); // vegg-TV og overskap forsvinner med en kuttet vegg
   if(sel)contentBox(sel,selBox);else if(bsel)computeBuildBox();
   if(rotRing.visible)updateRing();
   gfxFrame(dt);
