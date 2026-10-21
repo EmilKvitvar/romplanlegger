@@ -1,5 +1,6 @@
 import { locale, num, t as tr, tn } from '../i18n.js';
 import { TYPES } from '../catalog.js';
+import { floorArea } from '../floorshape.js';
 import { FLOORMATS } from '../materials.js';
 import { blankProject, sampleProject } from '../project.js';
 import { openProject } from '../session.js';
@@ -9,7 +10,7 @@ import { nid } from '../util.js';
 
 /* --- forside: hero og «Your rooms» --- */
 const fmtDate=t=>new Date(t).toLocaleString(locale,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-function projMeta(p){let a=0;(p.floors||[]).forEach(f=>{if(!(FLOORMATS[f.mat]||{}).outdoor)a+=(f.x1-f.x0)*(f.z1-f.z0);});
+function projMeta(p){let a=0;(p.floors||[]).forEach(f=>{if(!(FLOORMATS[f.mat]||{}).outdoor)a+=floorArea(f);});
   const n=(p.items||[]).filter(s=>TYPES[s.t]&&TYPES[s.t].group!=='kitchen').length;
   return (a?num(a)+' m² · ':'')+tn('count.items',n);}
 const PLACEHOLDER='<svg viewBox="0 0 44 44" width="56" height="56" aria-hidden="true"><path d="M6 22 L22 8 L38 22 V36 a4 4 0 0 1 -4 4 H10 a4 4 0 0 1 -4 -4 Z" fill="currentColor" opacity=".35"/></svg>';

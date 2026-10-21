@@ -1,6 +1,7 @@
 import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { TYPES } from './catalog.js';
+import { floorArea } from './floorshape.js';
 import { applyDims, items, settleStacked } from './items.js';
 import { FLOORMATS } from './materials.js';
 import { dimLine, disposeGroup } from './meshes.js';
@@ -35,7 +36,7 @@ function updateReadout(){
     if(key!=='none'&&best.cm>2){dimLine(tvDim,[scr.x,scr.z],[best.x,best.z],best.y,best.cm+' cm');
       const head=new THREE.Mesh(new THREE.SphereGeometry(0.09,24,16),seatMat);head.position.set(best.x,best.y,best.z);head.renderOrder=9;tvDim.add(head);}}
   tvDim.visible=tvVisible();
-  let area=0;P.floors.forEach(f=>{if(!(FLOORMATS[f.mat]||{}).outdoor)area+=(f.x1-f.x0)*(f.z1-f.z0);});
+  let area=0;P.floors.forEach(f=>{if(!(FLOORMATS[f.mat]||{}).outdoor)area+=floorArea(f);});
   document.getElementById('rArea').textContent=area?num(area)+' m²':'–';
   document.getElementById('rAreaNote').textContent=P.floors.length?tn('count.floors',P.floors.length)+' · '+tn('count.walls',P.walls.filter(w=>!w.kind).length):tr('readout.drawRoom');
   const furn=items.filter(g=>TYPES[g.userData.type].group!=='kitchen'),kit=items.length-furn.length;

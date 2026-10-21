@@ -7,6 +7,7 @@ import { held, onGoTo, views } from './camera.js';
 import { TYPES } from './catalog.js';
 import { moveAgainstWalls, startBody } from './collide.js';
 import { setBuildMode, setMoveMode } from './editor.js';
+import { inFloor } from './floorshape.js';
 import { t as tr } from './i18n.js';
 import { items } from './items.js';
 import { contentBox } from './meshes.js';
@@ -100,7 +101,7 @@ function stand() {
 // hvor du starter: der kameraet er, hvis det står lavt inne i et rom; ellers ved kanten av det største rommet og ser over det
 function startPos() {
   const cx = camera.position.x, cz = -camera.position.z;
-  if (camera.position.y < 2.4 && P.floors.some(f => cx > f.x0 + 0.3 && cx < f.x1 - 0.3 && cz > f.z0 + 0.3 && cz < f.z1 - 0.3)) {
+  if (camera.position.y < 2.4 && P.floors.some(f => inFloor(f, cx, cz, 0.3))) {
     const fx = controls.target.x - camera.position.x, fz = controls.target.z - camera.position.z;
     yaw = Math.atan2(-fx, -fz); return [cx, cz];
   }

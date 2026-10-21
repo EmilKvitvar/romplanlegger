@@ -7,6 +7,7 @@ import { onGoTo, setFreeGuard, views } from './camera.js';
 import { buildMode } from './editor.js';
 import { refreshGraphics, setPlanRender } from './graphics.js';
 import { num } from './i18n.js';
+import { floorArea, floorCentre } from './floorshape.js';
 import { FLOORMATS } from './materials.js';
 import { label } from './meshes.js';
 import { dimToggle } from './items.js';
@@ -44,8 +45,8 @@ function rebuildMarks() {
     });
   });
   P.floors.forEach(f => {
-    const a = (f.x1 - f.x0) * (f.z1 - f.z0); if (a < 0.5) return;
-    const l = label(num(a, 1) + ' m²', '#6f675d'); l.position.set((f.x0 + f.x1) / 2, 0.3, (f.z0 + f.z1) / 2); l.scale.multiplyScalar(LABEL * 1.15); areas.add(l);
+    const a = floorArea(f); if (a < 0.5) return;
+    const [cx, cz] = floorCentre(f), l = label(num(a, 1) + ' m²', '#6f675d'); l.position.set(cx, 0.3, cz); l.scale.multiplyScalar(LABEL * 1.15); areas.add(l);
   });
 }
 

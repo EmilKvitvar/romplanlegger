@@ -19,6 +19,7 @@ import { colorRow, makeSwatches } from './ui/swatches.js';
 import { H, clamp, esc, fmtCm, isTyping, nid, same, wallLen } from './util.js';
 import { centreSnap, centreTargets, fits, moveAgainstWalls, pushOutAfterRotate, startWallDrag } from './collide.js';
 import { autoFloors } from './autofloor.js';
+import { floorArea, inFloor } from './floorshape.js';
 import { alignPreview, clearAlignPreview, itemMeasure, touchingWall } from './align.js';
 import { addWall, findFloor, findOpen, findWall, floorEdgesNear, moveEndpoint, movePoints, movePointsOnly, detachRoom, edgeShift, mergeOverlaps, moveRoom, resizeFloor, resizeWall, roomWalls, shiftFloorEdges, wallAxis, wallItemsNear, wallMagnet } from './wallops.js';
 
@@ -39,6 +40,9 @@ function visibleChain(o){for(;o;o=o.parent)if(!o.visible)return false;return tru
 function setNdc(e){const r=renderer.domElement.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);}
 function floorPoint(e){setNdc(e);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(floorPlane,p))return null;return [p.x,-p.z];}
 function pick(e){setNdc(e);
+  // håndtakene (hjørner og vegg-ender) vinner over veggen de sitter i, også når veggen er nærmere kameraet
+  if(buildMode&&tool==='select'){const h=ray.intersectObjects(handleGroup.children,false).find(h=>visibleChain(h.object));
+    if(h){const u=h.object.userData;if(u.corner)return{corner:u.corner,point:h.point};return{handle:u.handle,pt:u.pt,point:h.point};}}
   const targets=[];
   if(moveMode&&rotRing.visible)targets.push(...rotRing.children);
   if(buildMode&&tool==='select')targets.push(...handleGroup.children);
@@ -48,7 +52,7 @@ function pick(e){setNdc(e);
   for(const h of hits){const o0=h.object;if(o0.isSprite||!visibleChain(o0))continue;
     if(o0.userData.rotRing)return{rot:true,point:h.point};
     if(o0.userData.corner)return{corner:o0.userData.corner,point:h.point};
-    if(o0.userData.handle)return{handle:o0.userData.handle,point:h.point};
+    if(o0.userData.handle)return{handle:o0.userData.handle,pt:o0.userData.pt,point:h.point};
     if(o0.userData.openId)return{open:o0.userData.openId,wall:o0.userData.wallId,point:h.point};
     if(o0.userData.wallId)return{wall:o0.userData.wallId,point:h.point};
     if(o0.userData.floorId)return{floor:o0.userData.floorId,point:h.point};
@@ -146,7 +150,9 @@ function refreshBuildSel(){
   disposeGroup(handleGroup);
   if(bsel&&bsel.wall&&!bsel.open){const w=findWall(bsel.wall);if(w&&!w.kind)['a','b'].forEach(k=>{const m=new THREE.Mesh(new THREE.SphereGeometry(0.11,20,14),HANDLE);m.position.set(w[k][0],0.12,w[k][1]);m.renderOrder=12;m.userData.handle=k;handleGroup.add(m);});}
   // valgt rom: et håndtak i hvert hjørne av gulvet
-  if(bsel&&bsel.floor){const f=findFloor(bsel.floor);if(f)[['x0','z0'],['x1','z0'],['x1','z1'],['x0','z1']].forEach(c=>{const m=new THREE.Mesh(new THREE.SphereGeometry(0.13,20,14),HANDLE);m.position.set(f[c[0]],0.14,f[c[1]]);m.renderOrder=12;m.userData.corner=c;handleGroup.add(m);});}
+  // skrått gulv: et håndtak i hvert hjørne, som flytter hjørnet med veggene i det (som enden av en vegg)
+  if(bsel&&bsel.floor){const f=findFloor(bsel.floor);if(f&&f.pts)f.pts.forEach(p=>{const m=new THREE.Mesh(new THREE.SphereGeometry(0.13,20,14),HANDLE);m.position.set(p[0],0.14,p[1]);m.renderOrder=12;m.userData.handle='vtx';m.userData.pt=p.slice();handleGroup.add(m);});}
+  if(bsel&&bsel.floor){const f=findFloor(bsel.floor);if(f&&!f.pts)[['x0','z0'],['x1','z0'],['x1','z1'],['x0','z1']].forEach(c=>{const m=new THREE.Mesh(new THREE.SphereGeometry(0.13,20,14),HANDLE);m.position.set(f[c[0]],0.14,f[c[1]]);m.renderOrder=12;m.userData.corner=c;handleGroup.add(m);});}
   renderBuildPanel();updateSelHelper();
 }
 function updateSelHelper(){
@@ -193,6 +199,10 @@ function renderBuildPanel(){
     colorRow(document.getElementById('bpCol'),PAINT,w.color||P.colors.wall,(k,live)=>{w.color=k;rebuildWallsOnly();if(!live)commit();},true,'sq');
     document.getElementById('bpColReset').onclick=()=>{delete w.color;rebuildWallsOnly();commit();renderBuildPanel();};return;}
   if(bsel.floor){const f=findFloor(bsel.floor);if(!f)return;const w=f.x1-f.x0,d=f.z1-f.z0;
+    if(f.pts){ // skrått gulv: ingen bredde/dybde, hjørnene dras i stedet
+      buildPanel.innerHTML=`<b>${tr('bp.floor')}</b><span class="muted">${num(floorArea(f))} m²</span><button id="bpDel" class="danger">${tr('bp.deleteFloor')}</button><span class="row muted">${tr('bp.floorNoteSlant')}</span><span class="row"><span class="swatches" id="bpFloor"></span></span>`;
+      const mark=makeSwatches(document.getElementById('bpFloor'),FLOORSET,k=>{f.mat=k;mark(k);rebuild();commit();},'sq');mark(f.mat);
+      document.getElementById('bpDel').onclick=()=>{P.floors=P.floors.filter(x=>x!==f);bsel=null;rebuild();commit();};return;}
     buildPanel.innerHTML=`<b>${tr('bp.floor')}</b><span class="muted">${tr('bp.width')}</span><input id="bpFW" type="number" inputmode="numeric" value="${Math.round(w*100)}" aria-label="${tr('bp.widthCm')}"><span class="muted">${tr('bp.depth')}</span><input id="bpFD" type="number" inputmode="numeric" value="${Math.round(d*100)}" aria-label="${tr('bp.depthCm')}"><span class="muted">cm</span><button id="bpApply">${tr('bp.apply')}</button><button id="bpDel" class="danger">${tr('bp.deleteFloor')}</button><span class="muted">${num(w*d)} m²</span><span class="err" id="bpErr"></span><span class="row muted">${tr('bp.floorNote')}</span><span class="row"><span class="swatches" id="bpFloor"></span></span>`;
     const applyF=()=>{const nw=parseFloat(document.getElementById('bpFW').value)/100,nd=parseFloat(document.getElementById('bpFD').value)/100;
       if(!(nw>=0.4&&nd>=0.4&&nw<=40&&nd<=40)){document.getElementById('bpErr').textContent=tr('bp.floorRange');return;}
@@ -309,6 +319,7 @@ stage.addEventListener('pointerdown',e=>{
   const hit=pick(e);if(!hit){if(buildMode&&bsel){selectBuild(null);}return;}
   if(hit.rot){e.stopPropagation();e.preventDefault();stopTween();const p=floorPoint(e);if(!p||!sel)return;
     rdrag={id:e.pointerId,r0:sel.rotation.y,x0:sel.position.x,z0:sel.position.z,a0:Math.atan2(p[1]-sel.position.z,p[0]-sel.position.x),moved:false};ringHot(true);try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}renderer.domElement.style.cursor='grabbing';return;}
+  if(hit.handle&&hit.pt){e.stopPropagation();e.preventDefault();stopTween();hdrag={from:hit.pt.slice(),cur:hit.pt.slice(),id:e.pointerId,moved:false};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}return;}
   if(hit.handle){e.stopPropagation();e.preventDefault();const w=findWall(bsel.wall);hdrag={from:w[hit.handle].slice(),cur:w[hit.handle].slice(),id:e.pointerId,moved:false};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}return;}
   if(hit.open){e.stopPropagation();e.preventDefault();selectBuild({open:hit.open,wall:hit.wall});return;}
   if(hit.wall){e.stopPropagation();e.preventDefault();selectBuild({wall:hit.wall});const w=findWall(hit.wall),p=floorPoint(e);
@@ -349,6 +360,7 @@ window.addEventListener('pointermove',e=>{
     const o=JSON.parse(wdrag.orig),D=[wdrag.n[0]*s,wdrag.n[1]*s];P.walls=o.walls;P.floors=o.floors;
     if(ax>=0){movePointsOnly([wdrag.a0,wdrag.b0],D);shiftFloorEdges(wdrag.edges.map(([i,k,a])=>[P.floors[i],k,a]).filter(x=>x[0]),D);}
     else movePoints([wdrag.a0,wdrag.b0],D);
+    autoFloors(true); // skrå gulv følger veggen mens du drar
     wdrag.items.forEach(([g,x,z])=>{g.position.x=x+D[0];g.position.z=z+D[1];});rebuild();
     const mid=[(wdrag.a0[0]+wdrag.b0[0])/2+wdrag.n[0]*s,(wdrag.a0[1]+wdrag.b0[1])/2+wdrag.n[1]*s];showSnap({p:mid,snapped:!!guide,guides:guide?[guide]:[]},false);
     toastEl.textContent=(s>=0?'+':'')+(STEP&&STEP<0.05||!STEP?num(s*100,STEP?0:1):Math.round(s*100))+' cm';toastEl.hidden=false;return;}
@@ -375,7 +387,7 @@ window.addEventListener('pointermove',e=>{
     const same0=cdrag.moved&&same([nx,nz],cdrag.last,1e-6);cdrag.last=[nx,nz];cdrag.moved=true;const f=findFloor(cdrag.fid);edgeShift(f,xk,nx-F[xk],cdrag.ids);edgeShift(f,zk,nz-F[zk],cdrag.ids);if(!same0)rebuild();
     toastEl.textContent=Math.round((f.x1-f.x0)*100)+' × '+fmtCm(f.z1-f.z0);toastEl.hidden=false;return;}
   if(hdrag&&e.pointerId===hdrag.id){const p=floorPoint(e);if(!p)return;const s=snapPoint(p,hdrag.cur);showSnap(s);if(same(s.p,hdrag.cur,0.001))return;
-    moveEndpoint(hdrag.cur,s.p);hdrag.cur=s.p.slice();hdrag.moved=true;rebuild();return;}
+    moveEndpoint(hdrag.cur,s.p);autoFloors(true);hdrag.cur=s.p.slice();hdrag.moved=true;rebuild();return;}
   if(drag&&e.pointerId===drag.id){setNdc(e);const p=new THREE.Vector3();if(!ray.ray.intersectPlane(dragPlane,p))return;
     // vegger stopper møbelet, og nær en vegg legger det seg inntil (Alt slår av magneten)
     // midten smetter bare til midten av veggstykket møbelet står ved; da står det «Midt på veggen» øverst
@@ -395,7 +407,7 @@ const endPointer=e=>{
   if(rdrag&&e.pointerId===rdrag.id){const m=rdrag.moved;rdrag=null;ringHot(false);toastEl.hidden=true;renderer.domElement.style.cursor='';if(m){commit();setupRing();}return;}
   if(draw&&e.pointerId===draw.id){finishDraw();return;}
   if(wdrag&&e.pointerId===wdrag.pid){const m=wdrag.moved;wdrag=null;showSnap(null);toastEl.hidden=true;if(m){if(floorsAfterWalls())rebuild();commit();refreshBuildSel();}return;}
-  if(hdrag&&e.pointerId===hdrag.id){const m=hdrag.moved;hdrag=null;showSnap(null);if(m){if(floorsAfterWalls())rebuild();commit();}return;}
+  if(hdrag&&e.pointerId===hdrag.id){const m=hdrag.moved;hdrag=null;showSnap(null);if(m){if(floorsAfterWalls())rebuild();commit();refreshBuildSel();}return;}
   if((fdrag&&e.pointerId===fdrag.id)||(cdrag&&e.pointerId===cdrag.id)){const d=fdrag&&e.pointerId===fdrag.id?fdrag:cdrag;fdrag=cdrag=null;toastEl.hidden=true;
     // to vegger oppå hverandre blir én (også kopiene fra detachRoom når rommet ikke ble flyttet)
     const joined=mergeOverlaps(d.ids);if(d.moved){floorsAfterWalls();rebuild();if(d.joins||d.cjoin)toast(tr('toast.wallsJoined'));commit();refreshBuildSel();}else if(joined)rebuild();return;}
@@ -429,13 +441,13 @@ function startPlacing(g){if(placing)finishPlacing();if(!finePointer)return false
   placing={obj:g,walls:startWallDrag(g)};toastEl.textContent=tr('toast.placing');toastEl.hidden=false;return true;}
 function finishPlacing(){placing=null;toastEl.hidden=true;commit();}
 // etter at vegger er endret: lukker de et område uten gulv, får det gulv (autofloor.js)
-function floorsAfterWalls(){const n=autoFloors();if(n)toast(tr('toast.floorAdded'));return n;}
+function floorsAfterWalls(){const r=autoFloors();if(r.made)toast(tr('toast.floorAdded'));return r.made+r.fit;}
 // før et rom flyttes eller endres: ta vare på vegger, gulv og møbler, så hvert steg i draget regnes fra start
 function roomSnapshot(f){
   const ids=detachRoom(f),rw=P.walls.filter(w=>ids.has(w.id)),onEdge=k=>new Set(rw.filter(w=>wallAxis(w.a,w.b)===(k[0]==='z'?1:0)&&Math.abs(w.a[k[0]==='z'?1:0]-f[k])<=(w.t||T_WALL)/2+0.03).map(w=>w.id));
   return {fid:f.id,f0:Object.assign({},f),orig:JSON.stringify({walls:P.walls,floors:P.floors}),moved:false,ids,
     all:items.map(g=>[g,g.position.x,g.position.z]),edge:onEdge,
-    inside:items.filter(g=>!g.userData.locked&&g.position.x>f.x0&&g.position.x<f.x1&&g.position.z>f.z0&&g.position.z<f.z1).map(g=>[g,g.position.x,g.position.z])};}
+    inside:items.filter(g=>!g.userData.locked&&inFloor(f,g.position.x,g.position.z)).map(g=>[g,g.position.x,g.position.z])};}
 function restoreRoom(s){const o=JSON.parse(s.orig);P.walls=o.walls;P.floors=o.floors;s.all.forEach(([g,x,z])=>{g.position.x=x;g.position.z=z;});}
 
 export { startPlacing, moveToggle, buildToggle, moveBar, buildPanel, buildBar, selName, rotBtn, delBtn, lockBtn, hintEl, ray, ndc, dragPlane, floorPlane, selBox, selHelper, handleGroup, prevGroup, moveMode, buildMode, tool, sel, bsel, drag, draw, hdrag, wdrag, rdrag, visibleChain, setNdc, floorPoint, pick, selSwatchesEl, selLegsEl, flipBtn, setOpt, markSel, markSelLeg, select, toggleLock, rotL, angIn, TAU, normA, degOf, updateAngle, setAngle, rotateSel, RINGMAT, rotRing, ringR, setupRing, updateRing, deleteSel, selectBuild, refreshBuildSel, updateSelHelper, computeBuildBox, TOOLHINT, renderBuildPanel, prevLabel, clearPreview, prevWall, prevText, startDraw, updateDraw, finishDraw, placeOpening, refreshModeUI, setMoveMode, setBuildMode, setTool, showStage, touches, gesture, _off, _sph, cancelOneFinger, twoTouch, touchEnd, endPointer, resetBuildState };

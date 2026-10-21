@@ -9,6 +9,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { fabricTex, fabricTexLight, floorNor, floorRough, floorTex, linenNor, parquetNor, parquetRough, parquetTex, rugTex, woolNor } from './materials.js';
+import { inFloor } from './floorshape.js';
 import { items } from './items.js';
 import { contentBox } from './meshes.js';
 import { P, T_WALL } from './project.js';
@@ -78,7 +79,7 @@ function syncBlobs(remeasure) {
 // langs foten av veggene, på siden der det er gulv; ikke over dører og åpninger
 const edgeGroup = new THREE.Group(); aoGroup.add(edgeGroup);
 const PASS = new Set(['door', 'open', 'glassdoor']);
-const onFloor = (x, z) => P.floors.some(f => x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1);
+const onFloor = (x, z) => P.floors.some(f => inFloor(f, x, z));
 let edgeKey = '';
 function syncEdges() {
   const key = JSON.stringify([P.walls, P.floors]); if (key === edgeKey) return; edgeKey = key;

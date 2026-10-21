@@ -1,6 +1,7 @@
 import { C3D } from './brand.js';
 import * as THREE from 'three';
 import { refreshBuildSel } from './editor.js';
+import { floorArea, inFloor } from './floorshape.js';
 import { DOORARC, FLOORMATS, M, wallMatFor } from './materials.js';
 import { boxR, cyl, disposeGroup, label, mesh } from './meshes.js';
 import { P, T_WALL } from './project.js';
@@ -23,7 +24,14 @@ function extendAt(w,p){
 }
 function floorMesh(f,y,ceilingSide){
   const w=f.x1-f.x0,d=f.z1-f.z0;if(w<0.02||d<0.02)return null;
-  const FM=FLOORMATS[f.mat]||FLOORMATS.lys,geo=new THREE.PlaneGeometry(w,d);
+  const FM=FLOORMATS[f.mat]||FLOORMATS.lys;
+  if(f.pts){ // skrått gulv: flaten lages av hjørnene (y i formen blir −z for gulvet og z for taket etter vridningen)
+    const sg=ceilingSide?1:-1,geo=new THREE.ShapeGeometry(new THREE.Shape(f.pts.map(p=>new THREE.Vector2(p[0],sg*p[1]))));
+    const pos=geo.attributes.position,uv=geo.attributes.uv;
+    for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/FM.uv[0],sg*pos.getY(i)/FM.uv[1]);
+    const m=mesh(geo,ceilingSide?M.ceil:FM.mat,roomGroup,false,!ceilingSide);
+    m.rotation.x=ceilingSide?Math.PI/2:-Math.PI/2;m.position.set(0,y,0);return m;}
+  const geo=new THREE.PlaneGeometry(w,d);
   const pos=geo.attributes.position,uv=geo.attributes.uv,cx=(f.x0+f.x1)/2,cz=(f.z0+f.z1)/2;
   for(let i=0;i<pos.count;i++)uv.setXY(i,(cx+pos.getX(i))/FM.uv[0],(cz-pos.getY(i))/FM.uv[1]);
   const m=mesh(geo,ceilingSide?M.ceil:FM.mat,roomGroup,false,!ceilingSide);
@@ -128,7 +136,7 @@ function applyCutaway(){
       // også innervegger: vender veggen mot kameraet og det ligger gulv rett bak den, skjuler den et rom (som i The Sims)
       if(!cut&&Math.abs(sc)>1e-6){const nl=Math.hypot(nx,nz)||1,sg=sc>0?-1:1,off=(v.w.t||T_WALL)/2+0.3;
         for(const f of [0.25,0.5,0.75]){const qx=v.a[0]+(v.b[0]-v.a[0])*f+sg*nx/nl*off,qz=v.a[1]+(v.b[1]-v.a[1])*f+sg*nz/nl*off;
-          if(P.floors.some(g=>qx>g.x0&&qx<g.x1&&qz>g.z0&&qz<g.z1)){cut=true;break;}}}}
+          if(P.floors.some(g=>inFloor(g,qx,qz))){cut=true;break;}}}}
     if(wallMode==='kuttet'&&len>0.3){for(const k of [-2.4,-1.2,0,1.2,2.4]){if(segX(cx,cz,tx+px*k,tz+pz*k,v.a[0],v.a[1],v.b[0],v.b[1])){cut=true;break;}}}
     v.full.visible=!cut;v.stub.visible=cut;});
 }
@@ -144,7 +152,7 @@ function hideHanging(list,isWallItem,contentBox){
       hide=!!(best&&!best.full.visible);}
     g.visible=!hide;g.userData.cutHidden=hide;});
 }
-function largestFloor(){let best=null;P.floors.forEach(f=>{if((FLOORMATS[f.mat]||{}).outdoor)return;const a=(f.x1-f.x0)*(f.z1-f.z0);if(!best||a>best.a)best={f,a};});return best&&best.f;}
+function largestFloor(){let best=null;P.floors.forEach(f=>{if((FLOORMATS[f.mat]||{}).outdoor)return;const a=floorArea(f);if(!best||a>best.a)best={f,a};});return best&&best.f;}
 document.querySelectorAll('#wallSeg button').forEach(b=>b.onclick=()=>{wallMode=b.dataset.m;document.querySelectorAll('#wallSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));applyCutaway();});
 function rebuild(){buildGeometry();changed();}
 function rebuildWallsOnly(){buildGeometry();}

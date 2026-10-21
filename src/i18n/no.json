@@ -112,6 +112,7 @@
   "bp.lengthRange": "Lengden må være mellom 20 og 4000 cm.",
   "bp.floor": "Rom/gulv",
   "bp.deleteFloor": "Slett gulv",
+  "bp.floorNoteSlant": "Dra i et hjørne for å flytte det; veggene i hjørnet følger med.",
   "bp.floorNote": "Bredde flytter høyre kant og dybde øvre kant (sett ovenfra). Veggene på kanten følger med.",
   "bp.floorRange": "Bredde og dybde må være mellom 40 og 4000 cm.",
   "bp.height": "Høyde",

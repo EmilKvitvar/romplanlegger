@@ -112,6 +112,7 @@
   "bp.lengthRange": "The length must be between 20 and 4000 cm.",
   "bp.floor": "Room/floor",
   "bp.deleteFloor": "Delete floor",
+  "bp.floorNoteSlant": "Drag a corner to move it; the walls in that corner follow along.",
   "bp.floorNote": "Width moves the right edge and depth the top edge (seen from above). The walls on that edge follow along.",
   "bp.floorRange": "Width and depth must be between 40 and 4000 cm.",
   "bp.height": "Height",

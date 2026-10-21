@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { isWallItem } from './catalog.js';
 import { items } from './items.js';
+import { moveFloor, onFloorEdge, setFloorPts } from './floorshape.js';
 import { contentBox } from './meshes.js';
 import { P, T_WALL } from './project.js';
 import { H, nid, same, wallLen } from './util.js';
@@ -9,10 +10,12 @@ const findWall=id=>P.walls.find(w=>w.id===id),findFloor=id=>P.floors.find(f=>f.i
 function findOpen(id){for(const w of P.walls)for(const o of (w.open||[]))if(o.id===id)return{w,o};return null;}
 function moveEndpoint(oldP,newP){P.walls.forEach(w=>{if(w.kind)return;['a','b'].forEach(k=>{if(same(w[k],oldP))w[k]=[newP[0],newP[1]];});});moveFloorEdges(oldP,newP);}
 // gulv som har en kant i det gamle hjørnet, følger med
-function moveFloorEdges(o,n){const e=0.01;P.floors.forEach(f=>{const F=Object.assign({},f);
+function moveFloorEdges(o,n){const e=0.01;movePolyVerts(o,n);P.floors.forEach(f=>{if(f.pts)return;const F=Object.assign({},f);
   if(o[1]>=F.z0-e&&o[1]<=F.z1+e){if(Math.abs(F.x0-o[0])<e)f.x0=n[0];if(Math.abs(F.x1-o[0])<e)f.x1=n[0];}
   if(o[0]>=F.x0-e&&o[0]<=F.x1+e){if(Math.abs(F.z0-o[1])<e)f.z0=n[1];if(Math.abs(F.z1-o[1])<e)f.z1=n[1];}
   if(f.x0>f.x1)[f.x0,f.x1]=[f.x1,f.x0];if(f.z0>f.z1)[f.z0,f.z1]=[f.z1,f.z0];});}
+// skrå gulv (med hjørner): hjørnet som ligger i det gamle punktet, flyttes
+function movePolyVerts(o,n){P.floors.forEach(f=>{if(!f.pts||!f.pts.some(q=>same(q,o,0.01)))return;setFloorPts(f,f.pts.map(q=>same(q,o,0.01)?[n[0],n[1]]:q));});}
 // ny lengde: veggene som møter enden, flyttes med i sin helhet (som når du drar en vegg i The Sims)
 function resizeWall(w,oldB,nb){
   const d=[nb[0]-oldB[0],nb[1]-oldB[1]],lines=[];let perp=false;
@@ -32,13 +35,14 @@ function movePoints(pts,d){const moves=uniqPts(pts).map(p=>[p,[p[0]+d[0],p[1]+d[
   P.walls.forEach(w=>{if(w.kind)return;['a','b'].forEach(k=>{const m=moves.find(([o])=>same(w[k],o));if(m)w[k]=m[1].slice();});});
   moves.forEach(([o,n])=>moveFloorEdges(o,n));}
 function movePointsOnly(pts,d){const moves=uniqPts(pts).map(p=>[p,[p[0]+d[0],p[1]+d[1]]]);
-  P.walls.forEach(w=>{if(w.kind)return;['a','b'].forEach(k=>{const m=moves.find(([o])=>same(w[k],o));if(m)w[k]=m[1].slice();});});}
+  P.walls.forEach(w=>{if(w.kind)return;['a','b'].forEach(k=>{const m=moves.find(([o])=>same(w[k],o));if(m)w[k]=m[1].slice();});});
+  moves.forEach(([o,n])=>movePolyVerts(o,n));} // skrå gulv følger hjørnene; rette gulv flyttes kant for kant (shiftFloorEdges)
 // rette vegger: gi aksen veggen står vinkelrett på (0 = x, 1 = z), ellers -1
 function wallAxis(a,b){return Math.abs(a[0]-b[0])<0.01?0:Math.abs(a[1]-b[1])<0.01?1:-1;}
 // gulvkanter som ligger langs en vegg (midt i veggen eller på innsiden av den) følger når veggen flyttes
 function floorEdgesNear(lines){const hit=new Set(),out=[];
   lines.forEach(([a,b,t])=>{const ax=wallAxis(a,b);if(ax<0)return;const c=a[ax],o=1-ax,lo=Math.min(a[o],b[o]),hi=Math.max(a[o],b[o]),tol=(t||T_WALL)/2+0.03;
-    P.floors.forEach(f=>{const keys=ax===0?['x0','x1']:['z0','z1'],olo=ax===0?f.z0:f.x0,ohi=ax===0?f.z1:f.x1;
+    P.floors.forEach(f=>{if(f.pts)return;const keys=ax===0?['x0','x1']:['z0','z1'],olo=ax===0?f.z0:f.x0,ohi=ax===0?f.z1:f.x1;
       if(Math.min(ohi,hi)-Math.max(olo,lo)<0.02)return;
       keys.forEach(k=>{if(Math.abs(f[k]-c)<=tol){const id=f.id+k;if(!hit.has(id)){hit.add(id);out.push([f,k,ax]);}}});});});
   return out;}
@@ -63,6 +67,10 @@ function shiftFloorEdge(f,key,delta){if(Math.abs(delta)<0.001)return;
 }
 // veggene som står langs kantene til et gulv (rette vegger på kanten, som overlapper gulvet)
 function roomWalls(f){const out=[];
+  if(f.pts){ // skrått gulv: veggene (i alle retninger) som ligger langs kantene
+    P.walls.forEach(w=>{if(w.kind)return;const tol=(w.t||T_WALL)/2+0.03,m=[(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2];
+      if([w.a,w.b,m].every(p=>onFloorEdge(f,p[0],p[1],tol)))out.push(w);});
+    return out;}
   P.walls.forEach(w=>{if(w.kind)return;const ax=wallAxis(w.a,w.b);if(ax<0)return;const tol=(w.t||T_WALL)/2+0.03,o=1-ax,c=w.a[ax];
     const keys=ax===0?['x0','x1']:['z0','z1'],lo=ax===0?f.z0:f.x0,hi=ax===0?f.z1:f.x1,wl=Math.min(w.a[o],w.b[o]),wh=Math.max(w.a[o],w.b[o]);
     if(keys.some(k=>Math.abs(f[k]-c)<=tol)&&Math.min(wh,hi)-Math.max(wl,lo)>0.02)out.push(w);});
@@ -70,6 +78,15 @@ function roomWalls(f){const out=[];
 // før et rom flyttes eller endres: vegger det deler med et annet rom får en egen kopi (bare langs dette rommets kant),
 // så naborommet beholder sin vegg. Gir id-ene til rommets egne vegger. Når draget er ferdig, slår mergeOverlaps dem sammen igjen.
 function detachRoom(f){const own=[];
+  if(f.pts){roomWalls(f).forEach(w=>{const tol=(w.t||T_WALL)/2+0.03,m=[(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2];
+    if(!P.floors.some(g=>g!==f&&onFloorEdge(g,m[0],m[1],tol))){own.push(w.id);return;}
+    // delt vegg: kopien går bare langs kanten av dette gulvet
+    const L=wallLen(w)||1,ux=(w.b[0]-w.a[0])/L,uz=(w.b[1]-w.a[1])/L,off=p=>Math.abs((p[0]-w.a[0])*uz-(p[1]-w.a[1])*ux),at=p=>(p[0]-w.a[0])*ux+(p[1]-w.a[1])*uz;
+    let best=null;f.pts.forEach((p,i)=>{const q=f.pts[(i+1)%f.pts.length];if(off(p)>tol||off(q)>tol)return;
+      const t0=Math.max(0,Math.min(at(p),at(q))),t1=Math.min(L,Math.max(at(p),at(q)));if(t1-t0>0.05&&(!best||t1-t0>best[1]-best[0]))best=[t0,t1];});
+    if(!best)return;
+    const c=Object.assign({},w,{id:nid(),a:[w.a[0]+ux*best[0],w.a[1]+uz*best[0]],b:[w.a[0]+ux*best[1],w.a[1]+uz*best[1]],open:[]});P.walls.push(c);own.push(c.id);});
+    return new Set(own);}
   roomWalls(f).forEach(w=>{const l=lineOf(w),tol=(w.t||T_WALL)/2+0.03,keys=l.ax===0?['x0','x1']:['z0','z1'],flo=l.ax===0?f.z0:f.x0,fhi=l.ax===0?f.z1:f.x1;
     const shared=P.floors.some(g=>g!==f&&keys.some(k=>Math.abs(g[k]-l.c)<=tol)&&Math.min(l.hi,l.ax===0?g.z1:g.x1)-Math.max(l.lo,l.ax===0?g.z0:g.x0)>0.05);
     if(!shared){own.push(w.id);return;}
@@ -79,7 +96,7 @@ function detachRoom(f){const own=[];
   return new Set(own);}
 // flytt et helt rom som en egen boks: gulvet og veggene i ids (med dører og vinduer)
 function moveRoom(f,d,ids){P.walls.forEach(w=>{if(!ids.has(w.id))return;w.a=[w.a[0]+d[0],w.a[1]+d[1]];w.b=[w.b[0]+d[0],w.b[1]+d[1]];});
-  f.x0+=d[0];f.x1+=d[0];f.z0+=d[1];f.z1+=d[1];}
+  moveFloor(f,d[0],d[1]);}
 // flytt én kant av et rom (bare veggene i ids): veggene på kanten flyttes, rommets vegger på tvers strekkes, og ting på veggen følger
 function edgeShift(f,key,delta,ids){if(Math.abs(delta)<0.001)return;
   const ax=key[0]==='z'?1:0,E=f[key],d=ax?[0,delta]:[delta,0],lines=[];
