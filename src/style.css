@@ -381,6 +381,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
   .movebar button{padding:7px 11px}
 }
 @media (max-width:1180px) and (min-width:701px){.bars{bottom:96px}}
+/* stor skjerm: møbelkortet og lydpanelet står over Dollhouse/2D/Walk-knappene, ikke oppå dem */
+@media (min-width:1181px){
+  .bars{max-width:calc(50% - 160px)} /* møbelkortet slutter før Dollhouse/2D/Walk (de er ~270 px brede, midt på) */
+  .editor.panel-open .bars{max-width:calc(50% - 343px)} /* med katalogen åpen flytter de seg 183 px til venstre */
+  .bars>.movebar{box-sizing:border-box} /* så 100 % tar med polstringen */
+  .ed-corner .sound-panel{margin-bottom:22px} /* lydpanelet står over dem */
+}
 @media (max-width:700px){
   .ed-rail{padding:4px}
   .rail-btn{width:auto;padding:10px 0}
@@ -390,9 +397,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
   .bars,.pad{bottom:124px}
   .ed-corner,.ed-help{top:112px}
   .editor:has(#buildBar:not([hidden])) .ed-corner{display:none}
-  .ed-tools .dd:first-child .dd-btn>span{display:none}
-  .tool-toggle>span{display:none} /* TV-avstand og sitteplass: bare ikon på telefon */
-  .ed-tools .dd:first-child .dd-btn>svg:first-child{display:block}
+  /* verktøylinja øverst må passe i 375 px: ikon + verdi, ordet og pila skjules (ordet blir igjen for skjermlesere) */
+  .ed-tools{gap:0;max-width:calc(100% - 16px)}
+  .ed-tools .vsep{margin-inline:2px}
+  .ed-tools .dd-btn{gap:6px;padding:7px 9px}
+  .ed-tools .dd-btn>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .ed-tools .dd-btn>svg:last-child:not(:first-child){display:none}
+  /* TV-avstand, sitteplass og skygger: bare ikon på telefon (teksten blir igjen for skjermlesere) */
+  .tool-toggle>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .tool-toggle>svg:first-child{display:block}
+  .tool-toggle{padding:8px 10px}
+  .ed-corner .sound-panel{max-width:calc(100vw - 16px);box-sizing:border-box}
+  .ed-tools .dd-btn>svg:first-child{display:block}
   .home-ico{display:block}
   .home-label{display:none}
   #homeBtn{padding:9px 11px}
