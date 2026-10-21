@@ -151,7 +151,8 @@ function apply() {
 }
 function setMode(m) { mode = m; try { localStorage.setItem(KEY, m); } catch (_) {} apply(); }
 document.querySelectorAll('#gfxSeg button').forEach(b => { b.onclick = () => setMode(b.dataset.g); });
-if (shadowBtn) shadowBtn.onclick = () => { shadows = !shadows; try { localStorage.setItem(SKEY, shadows ? 'on' : 'off'); } catch (_) {} apply(); };
+function setShadows(on) { shadows = on; try { localStorage.setItem(SKEY, on ? 'on' : 'off'); } catch (_) {} apply(); }
+if (shadowBtn) shadowBtn.onclick = () => setShadows(!shadows);
 
 // én gang per bilde: skyggene følger møblene; størrelser, vegger og nye materialer sjekkes et par ganger i sekundet
 let t = 0;
@@ -194,4 +195,4 @@ function gfxFrame(dt) {
 }
 apply();
 
-export { gfxFrame, renderFrame, setPlanRender, apply as refreshGraphics, setMode as setGfxMode };
+export { gfxFrame, renderFrame, setPlanRender, apply as refreshGraphics, setMode as setGfxMode, setShadows };
