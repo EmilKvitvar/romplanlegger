@@ -518,6 +518,28 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
   .wheel-item{width:48px;height:48px}
 }
 
+/* kronen over valgt møbel (ui/crown.js): små knapper i en bue; møbelkortet vises bare etter «Mer» */
+.editor.crown-on:not(.sel-details) #moveBar{display:none!important}
+.editor.crown-on.sel-details #moveBar{display:grid!important}
+.editor.crown-on:not(.wheel-look) .appearance-panel{display:none!important} /* stoffpanelet: bare etter «Fabric and look» i kronen */
+.crown{position:absolute;z-index:5;width:0;height:0;pointer-events:none}
+.crown[hidden]{display:none}
+.crown-btn{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;width:56px;padding:7px 0 6px;border:0;border-radius:15px;background:var(--chrome);color:var(--chrome-ink);font:600 10.5px/1.2 var(--f-body);box-shadow:var(--shadow);pointer-events:auto;cursor:pointer}
+.crown-btn span{max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crown-btn:hover,.crown-btn:focus-visible{background:var(--chrome-3)}
+.crown-btn.on{background:var(--hot);color:var(--hot-ink)}
+.crown-stripe{position:absolute;left:0;transform:translate(-50%,-100%);display:grid;gap:6px;justify-items:center;width:max-content;max-width:min(92vw,420px);padding:8px;border-radius:18px;background:var(--chrome);box-shadow:var(--shadow);pointer-events:auto;box-sizing:border-box} /* width: kronen selv er 0 bred */
+.crown-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.crown-sw{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);cursor:pointer}
+.crown-sw.leg{border-radius:8px}
+.crown-sw.on{box-shadow:0 0 0 2px var(--chrome),0 0 0 4px var(--hot)}
+.crown-look{border:0;border-radius:999px;background:var(--chrome-2);color:var(--chrome-ink);font:600 12px var(--f-body);padding:6px 12px;cursor:pointer}
+.crown.in>*{animation:crown-in .16s ease-out both}
+.crown.in>.crown-stripe{animation:none}
+@keyframes crown-in{from{opacity:0;transform:translate(-50%,-30%) scale(.8)}}
+@media (prefers-reduced-motion:reduce){.crown.in>*{animation:none}}
+@media (max-width:700px){.crown-btn{width:50px;font-size:10px}.crown-btn span{max-width:46px}}
+
 /* lydmodusen (sound.js): sjekklisten med fargede prikker */
 .sound-panel{max-width:380px;justify-self:end;text-align:left} /* nederst til høyre, over zoom */
 .sound-list{display:grid;gap:6px;flex-basis:100%;font-size:13px}

@@ -1,10 +1,11 @@
 // Hjulmenyen (oppsettet «Wheel», valgfritt ved siden av det klassiske): det meste av knappene tas bort, og et hjul rundt
-// pekeren gir det du kan gjøre der. Høyreklikk (eller hold inne på telefon) åpner hovedhjulet; klikk på et møbel åpner
-// møbelhjulet. Den runde knappen nederst åpner hovedhjulet også (for tastatur og for dem som ikke vet om høyreklikket).
+// pekeren gir det du kan gjøre der. Høyreklikk (eller hold inne på telefon) utenfor møblene åpner hovedhjulet; på et møbel
+// åpner det kronen (ui/crown.js). Den runde knappen nederst åpner hovedhjulet også (for tastatur og for dem som ikke vet
+// om høyreklikket).
 // Hjulet trykker på de vanlige knappene i det klassiske oppsettet (de finnes fortsatt, bare skjult), så logikken er den samme.
 // Byggeverktøyene, møbelkatalogen og panelene som hører til bygging og plassering, vises som før når de er i bruk.
 import { t as tr } from '../i18n.js';
-import { buildToggle, moveToggle, pick, sel, select, setBuildMode, setMoveMode } from '../editor.js';
+import { buildToggle, moveToggle, pick, sel, setBuildMode, setMoveMode } from '../editor.js';
 import { renderer } from '../scene.js';
 import { toast } from '../toast.js';
 
@@ -138,65 +139,35 @@ function mainItems() {
     ] },
   ];
 }
-function itemItems() {
-  if (!sel) return [];
-  const o = sel, lock = $('lockBtn');
-  if (o.userData.locked) return [{ icon: I.lock, label: tr('sel.unlock'), active: true, on: () => lock.click() }];
-  const swatchSub = elId => () => [...$(elId).querySelectorAll('button.swatch')].map(b => ({ swatch: getComputedStyle(b).getPropertyValue('--sw'), label: b.title, active: pressed(b), keep: true, on: () => b.click() }));
-  const out = [
-    { icon: I.rotR, label: tr('sel.rotR'), keep: true, on: () => $('rotBtn').click() },
-    { icon: I.rotL, label: tr('sel.rotL'), keep: true, on: () => $('rotL').click() },
-  ];
-  if (!$('selSwatches').hidden) {
-    out.push({ icon: I.colours, label: tr('wheel.colour'), sub: swatchSub('selSwatches') });
-    out.push({ icon: I.legs, label: tr('cat.legs'), sub: swatchSub('selLegs') });
-  }
-  if (!$('selSwatches').hidden || o.userData.tv) out.push({ icon: I.material, label: tr('wheel.material'), on: () => editorEl.classList.add('wheel-look') });
-  if (!$('flipBtn').hidden) out.push({ icon: I.flip, label: tr('sel.flip'), on: () => $('flipBtn').click() });
-  out.push({ icon: I.align, label: tr('align.btn'), on: () => $('alignBtn').click() });
-  out.push({ icon: I.lock, label: tr('sel.lock'), on: () => lock.click() });
-  out.push({ icon: I.trash, label: tr('sel.delete'), on: () => $('delBtn').click() });
-  return out;
-}
 const openMain = (x, y) => open(x, y, mainItems(), tr('wheel.open'), mainItems);
-const openItem = (x, y) => { if (sel) open(x, y, itemItems(), sel.userData.name, itemItems); };
 
-/* ---------- hvordan hjulet åpnes ---------- */
+/* ---------- hvordan hjulet åpnes (møbler har kronen i ui/crown.js, så hjulet er for alt annet) ---------- */
 const wheelUi = () => editorEl.classList.contains('wheel-ui');
 // det som ligger under pekeren: et møbel (utenom byggemodus) eller ingenting
 function hitItem(e) { if (buildToggle.checked) return null; const h = pick(e); return h && h.obj ? h.obj : null; }
-let down = null, rdown = null, longT = 0, longFired = false;
+let down = null, rdown = null, longT = 0;
 window.addEventListener('pointerdown', e => {
   if (!wheelUi() || e.target !== cv) return;
   if (e.button === 2) { rdown = { x: e.clientX, y: e.clientY }; return; }
   if (e.button !== 0) return;
-  down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; longFired = false;
+  down = { x: e.clientX, y: e.clientY, id: e.pointerId };
   clearTimeout(longT);
   // (fangefasen på window: editor.js stopper trykk på møbler før de når lerretet)
-  if (e.pointerType === 'touch') longT = setTimeout(() => { // hold inne: hjulet (møbelhjulet på et møbel)
-    if (!down) return; longFired = true;
-    const g = hitItem({ clientX: down.x, clientY: down.y });
-    if (g) { select(g); openItem(down.x, down.y); } else openMain(down.x, down.y);
+  if (e.pointerType === 'touch') longT = setTimeout(() => { // hold inne utenfor møblene: hovedhjulet
+    if (!down || hitItem({ clientX: down.x, clientY: down.y })) return;
+    openMain(down.x, down.y);
   }, 500);
 }, true);
 window.addEventListener('pointermove', e => { if (down && e.pointerId === down.id && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) { clearTimeout(longT); down = null; } });
-window.addEventListener('pointerup', e => {
-  clearTimeout(longT);
-  if (!down || e.pointerId !== down.id) return;
-  const d = down; down = null;
-  if (longFired || performance.now() - d.t > 450) return;
-  // et kort trykk på et møbel (uten å dra): møbelhjulet ved pekeren, etter at editor.js har valgt møbelet
-  const g = hitItem(e); if (!g) return;
-  setTimeout(() => { if (sel === g) openItem(e.clientX, e.clientY); }, 0);
-});
+window.addEventListener('pointerup', () => { clearTimeout(longT); down = null; });
 window.addEventListener('pointercancel', () => { clearTimeout(longT); down = null; });
 cv.addEventListener('contextmenu', e => {
   if (!wheelUi()) return;
   e.preventDefault();
   if (!rdown || Math.hypot(e.clientX - rdown.x, e.clientY - rdown.y) > 6) return; // høyre-dra snur eller flytter kameraet
   rdown = null;
-  const g = hitItem(e);
-  if (g) { select(g); openItem(e.clientX, e.clientY); } else openMain(e.clientX, e.clientY);
+  if (hitItem(e)) return; // møbel: kronen
+  openMain(e.clientX, e.clientY);
 });
 
 /* ---------- valget mellom oppsettene ---------- */
@@ -232,4 +203,4 @@ window.addEventListener('pointerup', () => setTimeout(() => { if (!sel) editorEl
 let start = 'classic'; try { start = localStorage.getItem(KEY) === 'wheel' ? 'wheel' : 'classic'; } catch (_) {}
 editorEl.classList.toggle('wheel-ui', start === 'wheel'); labelUiBtn(start === 'wheel');
 
-export { openMain, openItem, close as closeWheel };
+export { openMain, close as closeWheel };

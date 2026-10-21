@@ -20,6 +20,7 @@ import './ui/theme.js';
 import './ui/chrome.js';
 import './ui/wheel.js';
 import './ui/gpu-check.js';
+import { crownFrame } from './ui/crown.js';
 import { freeView, updateTween, walk } from './camera.js';
 import { bsel, buildMode, computeBuildBox, rotRing, sel, selBox, updateRing } from './editor.js';
 import { contentBox } from './meshes.js';
@@ -54,6 +55,7 @@ function loop(now){
   labelGroup.visible=buildMode&&dimToggle.checked; // veggmålene i byggemodus følger Measure-knappen
   if(buildMode)labelGroup.children.forEach(l=>{const v=l.userData.view;l.visible=!v||v.full.visible;});
   soundFrame(); // lydmodusen: trekanten og sjekklisten
+  crownFrame(); // kronen over valgt møbel (etter selBox over)
   planFrame(); // 2D-planen: farger, merker og veggmål
   renderFrame(); // Pen: med GTAO (graphics.js)
 }
