@@ -93,10 +93,10 @@ function bounds(){
 }
 function buildGeometry(){
   disposeGroup(roomGroup);disposeGroup(labelGroup);
-  wallViews=[];pickWalls=[];shadowProxies=[];pickFloors=[];pickOpens=[];
+  wallViews=[];pickWalls=[];ceilings=[];shadowProxies=[];pickFloors=[];pickOpens=[];
   const ceil=Math.max(0,...P.walls.filter(w=>!w.kind).map(w=>w.h||H))||H; // taket ligger på høyden til den høyeste veggen
   P.floors.forEach(f=>{const m=floorMesh(f,0.001,false);if(m){m.userData.floorId=f.id;pickFloors.push(m);}
-    if(!(FLOORMATS[f.mat]||{}).outdoor)floorMesh(f,ceil,true);});
+    if(!(FLOORMATS[f.mat]||{}).outdoor){const c=floorMesh(f,ceil,true);if(c){c.visible=ceilOn;ceilings.push(c);}}});
   P.walls.forEach(buildWall);
   M.kitchen.color.set(P.colors.front).convertSRGBToLinear();
   const b=bounds(),k=Math.max(1,b.s/6);curBounds=b;
@@ -111,6 +111,8 @@ function segX(ax,az,bx,bz,cx,cz,dx,dz){const d=(bx-ax)*(dz-cz)-(bz-az)*(dx-cx);i
   const t=((cx-ax)*(dz-cz)-(cz-az)*(dx-cx))/d,u=((cx-ax)*(bz-az)-(cz-az)*(bx-ax))/d;return t>0&&t<1&&u>=0&&u<=1;}
 // i gåmodus står alle veggene oppe (ellers ville veggen foran deg bli senket)
 let wallsUp=false;function setWallsUp(on){wallsUp=on;}
+// taket vises bare i gåmodus (walkmode.js); ellers er det bare i veien
+let ceilings=[],ceilOn=false;function setCeilingOn(on){ceilOn=on;ceilings.forEach(c=>{c.visible=on;});}
 // i 2D-planen (plan2d.js) vises alle vegger som lave stubber, med åpninger og dørbuer som på en plantegning
 let planWalls=false;function setPlanWalls(on){planWalls=on;applyCutaway();}
 function applyCutaway(){
@@ -122,7 +124,11 @@ function applyCutaway(){
   wallViews.forEach(v=>{if(!v.stub)return;let cut=wallMode==='nede';
     // utenfra: vegger som vender mot kameraet (kameraet står på motsatt side av veggen fra midten av huset) senkes
     if(wallMode==='kuttet'&&outside){const mx=(v.a[0]+v.b[0])/2,mz=(v.a[1]+v.b[1])/2,nx=-(v.b[1]-v.a[1]),nz=v.b[0]-v.a[0];
-      const sc=(cx-mx)*nx+(cz-mz)*nz,sm=(B.cx-mx)*nx+(B.cz-mz)*nz;if(sc*sm<0&&Math.abs(sm)>0.05*Math.hypot(nx,nz))cut=true;}
+      const sc=(cx-mx)*nx+(cz-mz)*nz,sm=(B.cx-mx)*nx+(B.cz-mz)*nz;if(sc*sm<0&&Math.abs(sm)>0.05*Math.hypot(nx,nz))cut=true;
+      // også innervegger: vender veggen mot kameraet og det ligger gulv rett bak den, skjuler den et rom (som i The Sims)
+      if(!cut&&Math.abs(sc)>1e-6){const nl=Math.hypot(nx,nz)||1,sg=sc>0?-1:1,off=(v.w.t||T_WALL)/2+0.3;
+        for(const f of [0.25,0.5,0.75]){const qx=v.a[0]+(v.b[0]-v.a[0])*f+sg*nx/nl*off,qz=v.a[1]+(v.b[1]-v.a[1])*f+sg*nz/nl*off;
+          if(P.floors.some(g=>qx>g.x0&&qx<g.x1&&qz>g.z0&&qz<g.z1)){cut=true;break;}}}}
     if(wallMode==='kuttet'&&len>0.3){for(const k of [-2.4,-1.2,0,1.2,2.4]){if(segX(cx,cz,tx+px*k,tz+pz*k,v.a[0],v.a[1],v.b[0],v.b[1])){cut=true;break;}}}
     v.full.visible=!cut;v.stub.visible=cut;});
 }
@@ -143,4 +149,4 @@ document.querySelectorAll('#wallSeg button').forEach(b=>b.onclick=()=>{wallMode=
 function rebuild(){buildGeometry();changed();}
 function rebuildWallsOnly(){buildGeometry();}
 
-export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, setPlanWalls, hideHanging, largestFloor, rebuild, rebuildWallsOnly, shadowProxies };
+export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, setCeilingOn, setPlanWalls, hideHanging, largestFloor, rebuild, rebuildWallsOnly, shadowProxies };

@@ -12,7 +12,7 @@ import { items } from './items.js';
 import { contentBox } from './meshes.js';
 import { P } from './project.js';
 import { seatAndScreen } from './readout.js';
-import { largestFloor, setWallsUp } from './room.js';
+import { largestFloor, setCeilingOn, setWallsUp } from './room.js';
 import { camera, controls, renderer } from './scene.js';
 import { toast } from './toast.js';
 
@@ -116,7 +116,7 @@ function enter() {
   if (!s) { toast(tr('toast.drawRoomFirst')); return; }
   on = true; pitch = -0.08; seated = null; aimSeat = null;
   setMoveMode(false); setBuildMode(false);
-  controls.enabled = false; setWallsUp(true);
+  controls.enabled = false; setWallsUp(true); setCeilingOn(true);
   body = startBody(s[0], s[1], BODY, furnitureObstacles());
   camera.position.set(s[0], EYE, -s[1]); apply();
   editorEl.classList.add('fp');
@@ -130,7 +130,7 @@ function exit() {
   // orbit-kameraet fortsetter der du står, og ser samme vei
   const fx = -Math.sin(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = -Math.cos(yaw) * Math.cos(pitch);
   controls.target.set(camera.position.x + fx * 1.5, camera.position.y + fy * 1.5, camera.position.z + fz * 1.5);
-  controls.enabled = true; controls.update(); setWallsUp(false);
+  controls.enabled = true; controls.update(); setWallsUp(false); setCeilingOn(false);
   editorEl.classList.remove('fp', 'locked');
   hint();
 }
