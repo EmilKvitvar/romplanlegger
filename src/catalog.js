@@ -7,11 +7,12 @@ const itemColors=(t,o)=>!!(TYPES[t]&&TYPES[t].colors)||(t==='custom'&&!!CUSTOM[c
 const S=(w,d,h)=>h?`${w} × ${d} × ${h} cm`:`${w} × ${d} cm`,O=d=>`Ø ${d} cm`;
 // mål i cm til buildCustom (bredde langs z, dybde langs x)
 const C=(k,w,d,h)=>g=>buildCustom(g,{k,w,d,h});
-// ekte 3D-modell (models.js): mål i meter som modellen har; rot snur fronten mot −x
-const MD=(id,w,d,h,rot=-Math.PI/2,extra)=>({model:id,build:g=>buildModel(g,Object.assign({id,w,d,h,rot},extra))});
+// ekte 3D-modell (models.js): mål i meter som modellen har; rot snur fronten mot −x. Fotomodellene (Poly Haven) passet ikke
+// stilen til resten (Emil 2026-10-22), så de er legacy: rom som har dem, viser dem fortsatt, men de er ikke i katalogen
+const MD=(id,w,d,h,rot=-Math.PI/2,extra)=>({model:id,legacy:true,build:g=>buildModel(g,Object.assign({id,w,d,h,rot},extra))});
 const sofa=(style,w,d,seats,extra)=>g=>buildSofa(g,Object.assign({style,w:w/100,d:d/100,seats},extra));
 /* group: kategorien i katalogen (sofas, chairs, tables, storage, beds, media, decor, kitchen).
-   legacy: finnes bare så eldre prosjekter kan lastes (Hanami-modellene var eksempler), vises ikke i katalogen.
+   legacy: finnes bare så eldre prosjekter kan lastes (Hanami-modellene var eksempler, og fotomodellene fra MD()), vises ikke i katalogen.
    stack: står oppå det møbelet som er under (TV på fot, bordlampe, liten plante); høyden finnes automatisk.
    model: bygges av en ekte 3D-modell (models.js) i stedet for av bokser.
    speaker: høyttaler til lydmodusen (sound.js): main, bar eller sub. */

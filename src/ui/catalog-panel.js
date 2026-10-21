@@ -1,7 +1,7 @@
 import './catalog-panel.css';
 import { t as tr } from '../i18n.js';
 import { GROUPS, TYPES } from '../catalog.js';
-import { select, setMoveMode, showStage, startPlacing } from '../editor.js';
+import { select, setBuildMode, setMoveMode, showStage, startPlacing } from '../editor.js';
 import { CUSTOM } from '../furniture.js';
 import { commit } from '../history.js';
 import { addItem } from '../items.js';
@@ -38,7 +38,7 @@ Object.keys(TYPES).forEach(type=>{
   const b=document.createElement('button');b.type='button';b.className='cat-item';b.id='cat-'+type;b.dataset.t=type;b.dataset.name=T.name.toLowerCase();
   b.innerHTML='<span class="pic"></span><span class="txt"><b></b><small></small></span><span class="plus" aria-hidden="true">+</span>';
   b.querySelector('b').textContent=T.name;b.querySelector('small').textContent=T.size;b.setAttribute('aria-label',tr('cat.add',{name:T.name}));b.title=T.name+' · '+T.size;
-  b.onclick=()=>{const item=addItem(type,T.colors?{c:newColor,l:newLeg}:undefined,null,true);setMoveMode(true);select(item);changed();if(!startPlacing(item))commit();showStage();};
+  b.onclick=()=>{const item=addItem(type,T.colors?{c:newColor,l:newLeg}:undefined,null,true);setBuildMode(false);setMoveMode(true);select(item);changed();if(!startPlacing(item))commit();showStage();};
   group.grid.appendChild(b);
 });
 groups.forEach(g=>{g.summary.querySelector('.n').textContent=g.grid.children.length;});
@@ -81,6 +81,6 @@ document.getElementById('customForm').addEventListener('submit',e=>{
   const w=+document.getElementById('cW').value,d=v.round?w:v.noD?v.d:+document.getElementById('cD').value,h=v.noH?v.h:+document.getElementById('cH').value,err=document.getElementById('cErr');
   if(!(w>=5&&w<=600&&d>=2&&d<=600&&h>=1&&h<=250)){err.textContent=tr('custom.range');return;}
   err.textContent='';const opts={k,n,w,d,h};if(v.colors){opts.c=newColor;opts.l=newLeg;}
-  const item=addItem('custom',opts,null,true);setMoveMode(true);select(item);changed();if(!startPlacing(item))commit();showStage();cNameTouched=false;cName.value=v.name;
+  const item=addItem('custom',opts,null,true);setBuildMode(false);setMoveMode(true);select(item);changed();if(!startPlacing(item))commit();showStage();cNameTouched=false;cName.value=v.name;
 });
 export { ensureThumbs };

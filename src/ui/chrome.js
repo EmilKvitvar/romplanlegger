@@ -55,7 +55,12 @@ rail.build.onclick = () => {
   if (buildToggle.checked) setBuildMode(false);
   else { setMoveMode(false); setBuildMode(true); }
 };
-rail.furniture.onclick = () => showPanel(!(state.open && state.tab === 'furniture'), 'furniture');
+// møbler hører til Velg, ikke Bygg: åpner du katalogen mens du bygger, slås Bygg av og Velg på
+rail.furniture.onclick = () => {
+  const open = !(state.open && state.tab === 'furniture');
+  if (open && buildToggle.checked) { setBuildMode(false); setMoveMode(true); }
+  showPanel(open, 'furniture');
+};
 rail.colours.onclick = () => showPanel(!(state.open && state.tab === 'colours'), 'colours');
 rail.measure.onclick = () => { dimToggle.checked = !dimToggle.checked; dimToggle.dispatchEvent(new Event('change')); syncRail(); };
 
