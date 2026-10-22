@@ -9,6 +9,7 @@ import { COLORS, LEGS } from '../materials.js';
 import { changed } from '../readout.js';
 import { makeSwatches } from './swatches.js';
 import { thumbFor } from './thumbs.js';
+import { price } from './shop.js';
 
 let newColor='mork',newLeg='roykt';
 try{const c=localStorage.getItem('stua-farge-v1');if(c&&COLORS[c])newColor=c;const l=localStorage.getItem('stua-ben-v1');if(l&&LEGS[l])newLeg=l;}catch(_){}
@@ -38,12 +39,16 @@ Object.keys(TYPES).forEach(type=>{
   const b=document.createElement('button');b.type='button';b.className='cat-item';b.id='cat-'+type;b.dataset.t=type;b.dataset.name=T.name.toLowerCase();
   b.innerHTML='<span class="pic"></span><span class="txt"><b></b><small></small></span><span class="plus" aria-hidden="true">+</span>';
   b.querySelector('b').textContent=T.name;b.querySelector('small').textContent=T.size;b.setAttribute('aria-label',tr('cat.add',{name:T.name}));b.title=T.name+' · '+T.size;
+  if(T.shop){ // ekte produkt: butikk og pris som en liten knapp som åpner produktet i butikken (uten å legge det til i rommet)
+    const p=document.createElement('span');p.className='price';p.setAttribute('role','link');p.tabIndex=0;p.textContent=T.shop.b+' · '+price(T.shop.p);p.title=tr('shop.seeInShop');
+    const go=e=>{e.stopPropagation();e.preventDefault();window.open(T.shop.url,'_blank','noopener');};
+    p.onclick=go;p.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go(e);};b.querySelector('.txt').appendChild(p);}
   b.onclick=()=>{const item=addItem(type,T.colors?{c:newColor,l:newLeg}:undefined,null,true);setBuildMode(false);setMoveMode(true);select(item);changed();if(!startPlacing(item))commit();showStage();};
   group.grid.appendChild(b);
 });
 groups.forEach(g=>{g.summary.querySelector('.n').textContent=g.grid.children.length;});
 // et bilde på hver kategori: et typisk møbel fra den, tegnet første gang kategorilista er synlig (thumbs.js)
-const COVER={sofas:'sofa3m',chairs:'armm',tables:'coffee',storage:'shelf',beds:'bed160',media:'tv55',decor:'plant',kitchen:'ksink',bath:'bathtub',hall:'hallbench'};
+const COVER={ikea:'ikKivik3',sofas:'sofa3m',chairs:'armm',tables:'coffee',storage:'shelf',beds:'bed160',media:'tv55',decor:'plant',kitchen:'ksink',bath:'bathtub',hall:'hallbench'};
 const covers=new IntersectionObserver(es=>es.forEach(e=>{
   if(!e.isIntersecting)return;covers.unobserve(e.target);
   const g=groups.find(x=>x.summary===e.target),first=g.grid.querySelector('.cat-item'),t=TYPES[COVER[g.key]]?COVER[g.key]:first&&first.dataset.t;

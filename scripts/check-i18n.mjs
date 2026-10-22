@@ -24,7 +24,7 @@ const dyn = {
   'col.': ['white', 'warmWhite', 'lightGrey', 'greige', 'sage', 'dove', 'terracotta', 'darkGreen', 'darkBlue', 'black', 'oak'],
   'wall.': ['tv', 'balkong', 'sovV', 'sovH', 'kjokken', 'nedre'],
   'view.': ['dukke', 'oven', 'inne'],
-  'group.': ['sofas', 'chairs', 'tables', 'storage', 'beds', 'media', 'decor', 'kitchen', 'bath', 'hall'],
+  'group.': ['sofas', 'chairs', 'tables', 'storage', 'beds', 'media', 'decor', 'kitchen', 'bath', 'hall', 'ikea'],
   'tool.hint.': ['select', 'wall', 'room', 'floor'],
   'size.': ['pall', 'neck'],
   'hint.': ['buildSelect', 'buildDraw', 'move', 'view'],
@@ -38,9 +38,10 @@ const dyn = {
 };
 for (const [p, ks] of Object.entries(dyn)) ks.forEach(k => used.add(p + k));
 // TYPES i catalog.js og CUSTOM i furniture.js: navnene hentes som type.<nøkkel> og custom.<nøkkel>
-const keysOf = (file, name) => { const s = read(file), i = s.indexOf(`const ${name}={`), body = s.slice(i, s.indexOf('\n};', i));
-  return [...body.matchAll(/^\s+(\w+):\{/gm)].map(m => m[1]); };
+const keysOf = (file, name) => { const s = read(file), i = s.search(new RegExp(`const ${name} ?= ?\\{`)), body = s.slice(i, s.indexOf('\n};', i));
+  return [...body.matchAll(/^\s+(\w+): ?\{/gm)].map(m => m[1]); };
 keysOf('src/catalog.js', 'TYPES').forEach(k => used.add('type.' + k));
+keysOf('src/ikea.js', 'IKEA').forEach(k => used.add('type.' + k));
 keysOf('src/furniture.js', 'CUSTOM').forEach(k => used.add('custom.' + k));
 for (const k of ['door', 'open', 'window', 'bigwin', 'glassdoor']) { used.add('open.' + k); used.add('open.' + k + '.what'); }
 

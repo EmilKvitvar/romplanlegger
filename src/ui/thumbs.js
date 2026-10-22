@@ -14,6 +14,7 @@ const W = 320, H = 224, FOV = 24;
 const FRONT = { shelf: [0, 1] };
 ['spkfloor', 'spkshelf', 'soundbar', 'subwoofer', 'tv55', 'tv65', 'tvs43', 'tvs55', 'tvs65', 'tvs75', 'tvbench', 'tvbenchl', 'shelflow', 'sideboard', 'dresser', 'bedside', 'wardrobe', 'wardrobe2']
   .forEach(t => { FRONT[t] = [1, 0]; }); // skap, kommoder og TV-er har fronten mot +x
+['ikBilly', 'ikKallax24', 'ikKallax44', 'ikBesta', 'ikLackTv', 'ikTonstad', 'ikHemnes8', 'ikStoremolla', 'ikPax'].forEach(t => { FRONT[t] = [1, 0]; });
 let r = null, scene = null, root = null, cam = null;
 const cache = new Map(), queue = [];
 let busy = false;

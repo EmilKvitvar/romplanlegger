@@ -3,6 +3,7 @@ import { buildSpeaker, buildDiningRect, buildOttoman, buildPlantSized, buildPouf
 import { t as tr } from './i18n.js';
 import { buildBathtub, buildCoatHooks, buildCoatStand, buildConsole, buildHallBench, buildMirrorCabinet, buildShoeRack, buildShower, buildTallMirror, buildToilet, buildTowelRail, buildVanity, buildWasher } from './furniture-rooms.js';
 import { buildModel } from './models.js';
+import { IKEA } from './ikea.js';
 
 const itemColors=(t,o)=>!!(TYPES[t]&&TYPES[t].colors)||(t==='custom'&&!!CUSTOM[ck(o)].colors);
 const S=(w,d,h)=>h?`${w} × ${d} × ${h} cm`:`${w} × ${d} cm`,O=d=>`Ø ${d} cm`;
@@ -12,7 +13,8 @@ const C=(k,w,d,h)=>g=>buildCustom(g,{k,w,d,h});
 // stilen til resten (Emil 2026-10-22), så de er legacy: rom som har dem, viser dem fortsatt, men de er ikke i katalogen
 const MD=(id,w,d,h,rot=-Math.PI/2,extra)=>({model:id,legacy:true,build:g=>buildModel(g,Object.assign({id,w,d,h,rot},extra))});
 const sofa=(style,w,d,seats,extra)=>g=>buildSofa(g,Object.assign({style,w:w/100,d:d/100,seats},extra));
-/* group: kategorien i katalogen (sofas, chairs, tables, storage, beds, media, decor, kitchen, bath, hall).
+/* group: kategorien i katalogen (ikea, sofas, chairs, tables, storage, beds, media, decor, kitchen, bath, hall).
+   shop: ekte produkt (ikea.js): {b: butikk, n: produktnavn, p: pris i kr eller null, url}; ui/shop.js viser Kjøp-knapp og handleliste.
    wall: står inntil eller henger på veggen (følger veggen når den flyttes, skjules med den når den kuttes og henger over 30 cm).
    legacy: finnes bare så eldre prosjekter kan lastes (Hanami-modellene var eksempler, og fotomodellene fra MD()), vises ikke i katalogen.
    stack: står oppå det møbelet som er under (TV på fot, bordlampe, liten plante); høyden finnes automatisk.
@@ -119,6 +121,8 @@ const TYPES={
   tallmirror:{group:'hall',size:S(50,3,170),wall:true,build:buildTallMirror},
   console:{group:'hall',size:S(100,30,80),wall:true,build:buildConsole},
   coatstand:{group:'hall',size:O(40),build:buildCoatStand},
+  // ekte IKEA-møbler med riktige mål, butikk og pris (ikea.js)
+  ...IKEA,
   // eldre (vises ikke i katalogen)
   chaise:{group:'hanami',legacy:true,size:S(308,157),sofa:true,home:true,colors:true,vh:true,build:buildChaise},
   corner:{group:'hanami',legacy:true,size:S(295,215),sofa:true,home:true,colors:true,vh:true,build:buildOpenEnd},
@@ -135,7 +139,7 @@ const TYPES={
 // navn (og mål med ord i) kommer fra språkfila: type.<nøkkel> og size.<nøkkel>
 Object.entries(TYPES).forEach(([k,T])=>{T.name=tr('type.'+k);if(k==='pall'||k==='neck')T.size=tr('size.'+k);});
 // rekkefølgen på kategoriene i katalogen
-const GROUPS=['sofas','chairs','tables','storage','beds','media','decor','kitchen','bath','hall'];
+const GROUPS=['ikea','sofas','chairs','tables','storage','beds','media','decor','kitchen','bath','hall'];
 // ting som henger på eller står inntil veggen: TV, kjøkken, overskap, bokhylle, TV-benk og det som har wall (bad og gang)
 const isWallItem=(t,o)=>{const T=TYPES[t];return !!T&&(T.wall||(T.tv&&!T.stack)||T.group==='kitchen'||t==='shelf'||t==='tvbench'||(t==='custom'&&!!CUSTOM[ck(o)].wall));};
 

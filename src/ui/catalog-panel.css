@@ -26,6 +26,9 @@
 #edPanel .catalog-browser .cat-item .txt{gap:4px;padding:8px 33px 0 10px}
 #edPanel .catalog-browser .cat-item b{font-size:12px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
 #edPanel .catalog-browser .cat-item small{font-size:11px;line-height:1.4;color:var(--chrome-muted)}
+#edPanel .catalog-browser .cat-item .price{display:inline-flex;align-items:center;gap:4px;width:max-content;margin-top:4px;padding:3px 8px;border-radius:999px;background:rgba(242,233,220,.08);color:var(--hot);font:600 11px var(--f-body);cursor:pointer}
+#edPanel .catalog-browser .cat-item .price::after{content:"↗";font-size:10px}
+#edPanel .catalog-browser .cat-item .price:hover,#edPanel .catalog-browser .cat-item .price:focus-visible{background:var(--hot);color:var(--hot-ink)}
 #edPanel .catalog-browser .cat-item .plus{width:23px;height:23px;right:7px;bottom:10px;background:var(--hot);color:var(--hot-ink);font-size:17px}
 #edPanel .catalog-browser.category-active .cat-list{order:2}
 #edPanel .catalog-browser.category-active>.catalog-nav{order:0}
