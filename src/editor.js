@@ -63,7 +63,8 @@ function pick(e){setNdc(e);
 
 /* --- møbelvalg --- */
 const selSwatchesEl=document.getElementById('selSwatches'),selLegsEl=document.getElementById('selLegs'),flipBtn=document.getElementById('flipBtn');
-function setOpt(k,v){if(!sel||sel.userData.locked||!itemColors(sel.userData.type,sel.userData.opts))return;sel.userData.opts=Object.assign({},sel.userData.opts,{[k]:v});paintItem(sel,sel.userData.opts.c,sel.userData.opts.l);commit();}
+function setOpt(k,v){if(!sel||sel.userData.locked||!itemColors(sel.userData.type,sel.userData.opts))return;sel.userData.opts=Object.assign({},sel.userData.opts,{[k]:v},k==='c'?{upholsteryColor:null}:null); // en stoffarge fra paletten slår av egen farge (appearance.js)
+  paintItem(sel,sel.userData.opts.c,sel.userData.opts.l);commit();}
 const markSel=makeSwatches(selSwatchesEl,COLORS,k=>{setOpt('c',k);markSel(k);});
 const markSelLeg=makeSwatches(selLegsEl,LEGS,k=>{setOpt('l',k);markSelLeg(k);},'leg');
 flipBtn.onclick=()=>{if(!sel||sel.userData.locked)return;const m=sel.userData.mir;m.scale.z*=-1;sel.userData.opts=Object.assign({},sel.userData.opts,{f:m.scale.z<0});changed();commit();};

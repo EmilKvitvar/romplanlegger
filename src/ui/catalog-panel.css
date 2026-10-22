@@ -14,6 +14,15 @@
 #edPanel .catalog-browser .cat-item:hover,#edPanel .catalog-browser .cat-item:focus-visible{border-color:var(--hot);background:#3B2E26;box-shadow:0 0 0 1px var(--hot)}
 #edPanel .catalog-browser .cat-item .pic{aspect-ratio:1.2;background:radial-gradient(ellipse at 50% 65%,#514236 0%,#3B3028 55%,#332923 100%);padding:6px;box-sizing:border-box}
 #edPanel .catalog-browser .cat-item .pic img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 5px rgba(0,0,0,.18))}
+/* bildet på kategoriraden, og et pulserende felt der bildene ikke er tegnet ennå */
+#edPanel .catalog-browser .cat-grp>summary{font-size:17px;line-height:1.15}
+#edPanel .catalog-browser .cat-grp>summary .nm{flex:1 1 auto;min-width:0}
+#edPanel .catalog-browser .cat-grp>summary .pic{flex:none;display:grid;place-items:center;width:56px;height:40px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#514236 0%,#3B3028 55%,#332923 100%)}
+#edPanel .catalog-browser .cat-grp>summary .pic img{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(0,0,0,.2))}
+#edPanel .catalog-browser .pic:empty::after{content:"";display:block;width:56%;height:46%;border-radius:8px;background:linear-gradient(90deg,rgba(242,233,220,.05) 25%,rgba(242,233,220,.12) 50%,rgba(242,233,220,.05) 75%);background-size:200% 100%;animation:cat-shimmer 1.3s linear infinite}
+#edPanel .catalog-browser .cat-item .pic:empty{display:grid;place-items:center}
+@keyframes cat-shimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){#edPanel .catalog-browser .pic:empty::after{animation:none}}
 #edPanel .catalog-browser .cat-item .txt{gap:4px;padding:8px 33px 0 10px}
 #edPanel .catalog-browser .cat-item b{font-size:12px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
 #edPanel .catalog-browser .cat-item small{font-size:11px;line-height:1.4;color:var(--chrome-muted)}

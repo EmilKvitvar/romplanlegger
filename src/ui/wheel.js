@@ -6,7 +6,7 @@
 // (ui/crown.js). Vegger, trinn, grafikk og skygger står som knapper øverst som før, og visningene (dukkehus, 2D-plan,
 // gå rundt) flyttes opp til dem. Hjulet trykker på de vanlige (skjulte) knappene, så logikken er den samme.
 import { t as tr } from '../i18n.js';
-import { buildToggle, moveToggle, pick, sel, setBuildMode, setMoveMode } from '../editor.js';
+import { buildToggle, moveToggle, pick, setBuildMode, setMoveMode } from '../editor.js';
 import { controls, renderer } from '../scene.js';
 import { toast } from '../toast.js';
 
@@ -172,7 +172,7 @@ const views = $('camChips'), viewsHome = [views.parentNode, views.nextSibling];
 function placeViews(on) { if (on) $('toolsSep3').after(views); else viewsHome[0].insertBefore(views, viewsHome[1]); }
 function setUi(mode) {
   const on = mode === 'wheel';
-  placeViews(on); editorEl.classList.toggle('wheel-ui', on); editorEl.classList.remove('wheel-look'); close();
+  placeViews(on); editorEl.classList.toggle('wheel-ui', on); close();
   labelUiBtn(on); keepSelect();
   try { localStorage.setItem(KEY, mode); } catch (_) {}
   if (on) toast(matchMedia('(pointer: coarse)').matches ? tr('wheel.hintTouch') : tr('wheel.hint'));
@@ -190,9 +190,6 @@ function keepSelect() {
 document.addEventListener('settle:mode', keepSelect);
 new MutationObserver(keepSelect).observe(editorEl, { attributes: true, attributeFilter: ['class'] });
 uiBtn.onclick = () => setUi(wheelUi() ? 'classic' : 'wheel');
-// stoff/skjerm-panelet (appearance.js) vises bare etter «Fabric and look» i kronen, og forsvinner når møbelet ikke lenger er valgt
-document.addEventListener('settle:mode', () => { if (!sel) editorEl.classList.remove('wheel-look'); });
-window.addEventListener('pointerup', () => setTimeout(() => { if (!sel) editorEl.classList.remove('wheel-look'); }, 0));
 
 let start = 'classic'; try { start = localStorage.getItem(KEY) === 'wheel' ? 'wheel' : 'classic'; } catch (_) {}
 placeViews(start === 'wheel'); editorEl.classList.toggle('wheel-ui', start === 'wheel'); labelUiBtn(start === 'wheel');

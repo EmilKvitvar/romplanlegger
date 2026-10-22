@@ -27,7 +27,7 @@ const heading=document.createElement('h3');nav.append(back,heading);body.prepend
 let active=null;
 const groups=GROUPS.map(key=>{
   const el=document.createElement('details');el.className='cat-grp';el.dataset.key=key;
-  el.innerHTML='<summary><span class="nm"></span><span class="n"></span></summary><div class="cat-items"></div>';
+  el.innerHTML='<summary><span class="pic"></span><span class="nm"></span><span class="n"></span></summary><div class="cat-items"></div>';
   const summary=el.querySelector('summary');summary.querySelector('.nm').textContent=tr('group.'+key);catList.appendChild(el);
   const group={key,el,summary,grid:el.querySelector('.cat-items'),loaded:false};
   summary.addEventListener('click',e=>{e.preventDefault();active=key;searchEl.value='';applyFilter();back.focus();});
@@ -42,6 +42,14 @@ Object.keys(TYPES).forEach(type=>{
   group.grid.appendChild(b);
 });
 groups.forEach(g=>{g.summary.querySelector('.n').textContent=g.grid.children.length;});
+// et bilde på hver kategori: et typisk møbel fra den, tegnet første gang kategorilista er synlig (thumbs.js)
+const COVER={sofas:'sofa3m',chairs:'armm',tables:'coffee',storage:'shelf',beds:'bed160',media:'tv55',decor:'plant',kitchen:'ksink',bath:'bathtub',hall:'hallbench'};
+const covers=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;covers.unobserve(e.target);
+  const g=groups.find(x=>x.summary===e.target),first=g.grid.querySelector('.cat-item'),t=TYPES[COVER[g.key]]?COVER[g.key]:first&&first.dataset.t;
+  if(t)thumbFor(t).then(url=>{if(!url)return;const img=new Image();img.alt='';img.src=url;img.decoding='async';g.summary.querySelector('.pic').appendChild(img);});
+}));
+groups.forEach(g=>covers.observe(g.summary));
 function loadThumbs(g){
   if(g.loaded)return;g.loaded=true;
   g.grid.querySelectorAll('.cat-item').forEach(b=>thumbFor(b.dataset.t).then(url=>{if(!url)return;const img=new Image();img.alt='';img.src=url;img.decoding='async';b.querySelector('.pic').appendChild(img);}));

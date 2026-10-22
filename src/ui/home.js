@@ -1,6 +1,6 @@
 import { locale, num, t as tr, tn } from '../i18n.js';
 import { TYPES } from '../catalog.js';
-import { floorArea } from '../floorshape.js';
+import { floorArea, floorPts } from '../floorshape.js';
 import { FLOORMATS } from '../materials.js';
 import { blankProject, sampleProject } from '../project.js';
 import { openProject } from '../session.js';
@@ -14,6 +14,16 @@ function projMeta(p){let a=0;(p.floors||[]).forEach(f=>{if(!(FLOORMATS[f.mat]||{
   const n=(p.items||[]).filter(s=>TYPES[s.t]&&TYPES[s.t].group!=='kitchen').length;
   return (a?num(a)+' m² · ':'')+tn('count.items',n);}
 const PLACEHOLDER='<svg viewBox="0 0 44 44" width="56" height="56" aria-hidden="true"><path d="M6 22 L22 8 L38 22 V36 a4 4 0 0 1 -4 4 H10 a4 4 0 0 1 -4 -4 Z" fill="currentColor" opacity=".35"/></svg>';
+// uten bilde (rommet er ikke åpnet i denne versjonen ennå): en liten plantegning med gulvene fylt og veggene som streker
+function miniPlan(p){
+  const walls=(p.walls||[]).filter(w=>!w.kind),polys=(p.floors||[]).map(floorPts);if(!walls.length&&!polys.length)return '';
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const pt=([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);};
+  walls.forEach(w=>{pt(w.a);pt(w.b);});polys.forEach(ps=>ps.forEach(pt));
+  const pad=0.5,W=x1-x0+2*pad,H=z1-z0+2*pad,s=100/Math.max(W,H),X=x=>((x-x0+pad)*s).toFixed(1),Z=z=>((z-z0+pad)*s).toFixed(1);
+  const fl=polys.map(ps=>`<polygon points="${ps.map(q=>X(q[0])+','+Z(q[1])).join(' ')}"/>`).join('');
+  const wl=walls.map(w=>`<line x1="${X(w.a[0])}" y1="${Z(w.a[1])}" x2="${X(w.b[0])}" y2="${Z(w.b[1])}"/>`).join('');
+  return `<svg class="plan" viewBox="0 0 ${(W*s).toFixed(1)} ${(H*s).toFixed(1)}" aria-hidden="true"><g fill="currentColor" opacity=".16">${fl}</g><g stroke="currentColor" stroke-width="${(0.16*s).toFixed(2)}" stroke-linecap="square" opacity=".75">${wl}</g></svg>`;
+}
 const listEl=document.getElementById('projList');
 let openMenu=null;
 function closeMenu(){if(openMenu){openMenu.hidden=true;openMenu.previousElementSibling.setAttribute('aria-expanded','false');openMenu=null;}}
@@ -33,7 +43,7 @@ function roomCard(p){
       <button type="button" role="menuitem" data-a="del" class="danger">${tr('home.delete')}</button>
     </div>`;
   const thumb=card.querySelector('.thumb');thumb.setAttribute('aria-label',tr('home.openRoom',{name:p.name}));
-  if(p.thumb){const img=document.createElement('img');img.src=p.thumb;img.alt='';thumb.appendChild(img);}else thumb.innerHTML=PLACEHOLDER;
+  if(p.thumb){const img=document.createElement('img');img.src=p.thumb;img.alt='';thumb.appendChild(img);}else thumb.innerHTML=miniPlan(p)||PLACEHOLDER;
   const h3=card.querySelector('h3');h3.textContent=p.name;
   const meta=card.querySelector('.meta');meta.textContent=projMeta(p);meta.title=tr('home.changed',{date:fmtDate(p.updated)});
   thumb.onclick=card.querySelector('.go').onclick=()=>openProject(p);

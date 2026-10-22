@@ -2,7 +2,7 @@
 // Den åpnes med høyreklikk på et møbel (eller hold inne på berøringsskjerm); venstreklikk er bare for å velge og flytte.
 // Den følger møbelet og kameraet hver frame, skjules mens du drar eller snur, og lukkes av neste vanlige klikk eller trykk
 // utenfor den, Esc, eller når et annet møbel blir valgt. «Farge» åpner en stripe med stoffarger og bein; «Mer» viser det
-// vanlige møbelkortet (vinkel, speilvend …). Knappene trykker på knappene i møbelkortet, så logikken er den samme.
+// vanlige møbelkortet (vinkel, speilvend, stofftype, egen farge …). Knappene trykker på knappene i møbelkortet, så logikken er den samme.
 // Høyreklikk på et møbel slår på Velg om det var av, og velger møbelet.
 import * as THREE from 'three';
 import { t as tr } from '../i18n.js';
@@ -59,9 +59,6 @@ function buildStripe() {
     stripe.appendChild(r);
   };
   row('selSwatches', tr('wheel.colour')); row('selLegs', tr('cat.legs'));
-  // stoff og utseende (appearance.js): panelet er skjult mens kronen er åpen, til du ber om det her
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'crown-look'; b.textContent = tr('wheel.material');
-  b.onclick = () => editorEl.classList.add('wheel-look'); stripe.appendChild(b);
   root.appendChild(stripe);
 }
 
@@ -93,7 +90,7 @@ function crownFrame() {
   if (openFor && (sel !== openFor || buildToggle.checked)) openFor = null;
   const active = !!openFor && !editorEl.classList.contains('fp');
   editorEl.classList.toggle('crown-on', active);
-  if (!active) { if (last) { editorEl.classList.remove('sel-details', 'wheel-look'); if (stripe) { stripe.remove(); stripe = null; } last = null; } root.hidden = true; return; }
+  if (!active) { if (last) { editorEl.classList.remove('sel-details'); if (stripe) { stripe.remove(); stripe = null; } last = null; } root.hidden = true; return; }
   if (sel !== last) { if (stripe) { stripe.remove(); stripe = null; } editorEl.classList.remove('sel-details'); last = sel; key = ''; }
   if (busy) { root.hidden = true; return; }
   const k = sel.uuid + '|' + !!sel.userData.locked + '|' + $('selSwatches').hidden + '|' + !!stripe + '|' + editorEl.classList.contains('sel-details');
@@ -118,7 +115,7 @@ const canOpen = () => !buildToggle.checked && !editorEl.classList.contains('fp')
 let rdown = null, hold = null;
 window.addEventListener('pointerdown', e => {
   // vanlig klikk eller trykk utenfor: lukk (ikke i møbelkortet fra «Mer» eller stoffpanelet, de hører til kronen)
-  if (openFor && e.button !== 2 && !root.contains(e.target) && !e.target.closest?.('#moveBar, .appearance-panel')) openFor = null;
+  if (openFor && e.button !== 2 && !root.contains(e.target) && !e.target.closest?.('#moveBar')) openFor = null;
   if (e.target !== cv) return;
   if (e.button === 2) { rdown = { x: e.clientX, y: e.clientY }; return; }
   if (e.pointerType === 'touch' && canOpen()) { // hold inne et halvt sekund uten å flytte fingeren

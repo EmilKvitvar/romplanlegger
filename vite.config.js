@@ -6,6 +6,7 @@ const sand = '#EFE6D6';
 
 export default defineConfig({
   build: { chunkSizeWarningLimit: 900 }, // three.js r167 er ~700 kB; det er greit
+  define: { __BUILD__: JSON.stringify(String(Date.now())) }, // skiller lagrede katalogbilder (ui/thumbs.js) fra en eldre versjon
   plugins: [
     VitePWA({
       registerType: 'autoUpdate', // ny versjon tas i bruk ved neste åpning, uten å spørre
