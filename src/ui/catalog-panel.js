@@ -48,7 +48,7 @@ Object.keys(TYPES).forEach(type=>{
 });
 groups.forEach(g=>{g.summary.querySelector('.n').textContent=g.grid.children.length;});
 // et bilde på hver kategori: et typisk møbel fra den, tegnet første gang kategorilista er synlig (thumbs.js)
-const COVER={ikea:'ikKivik3',sofas:'sofa3m',chairs:'armm',tables:'coffee',storage:'shelf',beds:'bed160',media:'tv55',decor:'plant',kitchen:'ksink',bath:'bathtub',hall:'hallbench'};
+const COVER={ikea:'ikKivik3',office:'deskgaming',sofas:'sofa3m',chairs:'armm',tables:'coffee',storage:'shelf',beds:'bed160',media:'tv55',decor:'plant',kitchen:'ksink',bath:'bathtub',hall:'hallbench'};
 const covers=new IntersectionObserver(es=>es.forEach(e=>{
   if(!e.isIntersecting)return;covers.unobserve(e.target);
   const g=groups.find(x=>x.summary===e.target),first=g.grid.querySelector('.cat-item'),t=TYPES[COVER[g.key]]?COVER[g.key]:first&&first.dataset.t;

@@ -1,9 +1,11 @@
 import { CUSTOM, buildChaise, buildChaise250, buildCoffee, buildCorner32, buildCustom, buildDining, buildHood, buildKBase, buildKTall, buildKUpper, buildLamp, buildNeck, buildOpenEnd, buildPall, buildPlant, buildRug, buildShelf, buildStraight, buildTV, buildTvBench, ck } from './furniture.js';
 import { buildSpeaker, buildDiningRect, buildOttoman, buildPlantSized, buildPouf, buildRoundRug, buildSideTable, buildSofa, buildStandTV, buildTableLamp } from './furniture-generic.js';
 import { t as tr } from './i18n.js';
+import { M } from './materials.js';
 import { buildBathtub, buildCoatHooks, buildCoatStand, buildConsole, buildHallBench, buildMirrorCabinet, buildShoeRack, buildShower, buildTallMirror, buildToilet, buildTowelRail, buildVanity, buildWasher } from './furniture-rooms.js';
 import { buildModel } from './models.js';
 import { IKEA } from './ikea.js';
+import { buildDeskArm, buildWallArm, buildGameConsole, buildDeskL, buildDesk, buildDeskLamp, buildDualMonitors, buildGamingChair, buildKeyboard, buildLaptop, buildMonitor27, buildOfficeChair, buildPcTower, buildPedestal, buildUltrawide } from './furniture-office.js';
 
 const itemColors=(t,o)=>!!(TYPES[t]&&TYPES[t].colors)||(t==='custom'&&!!CUSTOM[ck(o)].colors);
 const S=(w,d,h)=>h?`${w} × ${d} × ${h} cm`:`${w} × ${d} cm`,O=d=>`Ø ${d} cm`;
@@ -13,7 +15,7 @@ const C=(k,w,d,h)=>g=>buildCustom(g,{k,w,d,h});
 // stilen til resten (Emil 2026-10-22), så de er legacy: rom som har dem, viser dem fortsatt, men de er ikke i katalogen
 const MD=(id,w,d,h,rot=-Math.PI/2,extra)=>({model:id,legacy:true,build:g=>buildModel(g,Object.assign({id,w,d,h,rot},extra))});
 const sofa=(style,w,d,seats,extra)=>g=>buildSofa(g,Object.assign({style,w:w/100,d:d/100,seats},extra));
-/* group: kategorien i katalogen (ikea, sofas, chairs, tables, storage, beds, media, decor, kitchen, bath, hall).
+/* group: kategorien i katalogen (ikea, sofas, chairs, tables, storage, beds, media, office, decor, kitchen, bath, hall).
    shop: ekte produkt (ikea.js): {b: butikk, n: produktnavn, p: pris i kr eller null, url}; ui/shop.js viser Kjøp-knapp og handleliste.
    wall: står inntil eller henger på veggen (følger veggen når den flyttes, skjules med den når den kuttes og henger over 30 cm).
    legacy: finnes bare så eldre prosjekter kan lastes (Hanami-modellene var eksempler, og fotomodellene fra MD()), vises ikke i katalogen.
@@ -103,6 +105,30 @@ const TYPES={
   ktall:{group:'kitchen',size:S(60,60,220),build:g=>buildKTall(g,false)},
   kupper:{group:'kitchen',size:S(60,35),build:g=>buildKUpper(g,0.6)},
   khood:{group:'kitchen',size:S(60,46),build:buildHood},
+  // kontor og gaming (furniture-office.js); skjermer, PC, laptop, tastatur og lampe står oppå pulten (stack)
+  desk120:{group:'office',size:S(120,60,75),wall:true,build:g=>buildDesk(g,{w:1.2,d:0.6})},
+  desk160:{group:'office',size:S(160,80,75),wall:true,build:g=>buildDesk(g,{w:1.6,d:0.8})},
+  deskstand:{group:'office',size:S(140,70,110),wall:true,build:g=>buildDesk(g,{w:1.4,d:0.7,h:1.1,sit:true,top:M.white,leg:M.steel})},
+  deskgaming:{group:'office',size:S(160,80,75),wall:true,build:g=>buildDesk(g,{w:1.6,d:0.8,top:M.black,pad:true,led:true})},
+  deskl:{group:'office',size:S(160,120,75),wall:true,build:g=>buildDeskL(g,{w:1.6,d:0.6,w2:1.2,d2:0.6})},
+  officechair:{group:'office',size:S(65,65,110),build:buildOfficeChair},
+  gamingchair:{group:'office',size:S(70,70,130),colors:true,build:buildGamingChair},
+  monitor27:{group:'office',size:S(61,25,46),stack:true,build:buildMonitor27},
+  ultrawide:{group:'office',size:S(80,25,47),stack:true,build:buildUltrawide},
+  dualmon:{group:'office',size:S(125,25,46),stack:true,build:buildDualMonitors},
+  // skjermarmer: pultfeste står oppå pulten med klemma bak (stack), veggfeste henger på veggen (wall)
+  armdesk27:{group:'office',size:S(61,30,46),stack:true,build:g=>buildDeskArm(g,{w:0.61,h:0.36})},
+  armdeskuw:{group:'office',size:S(80,30,47),stack:true,build:g=>buildDeskArm(g,{w:0.8,h:0.37})},
+  armdesk2:{group:'office',size:S(125,30,46),stack:true,build:g=>buildDeskArm(g,{w:0.61,h:0.36,n:2})},
+  armwall27:{group:'office',size:S(61,20,36),wall:true,build:g=>buildWallArm(g,{w:0.61,h:0.36})},
+  armwalluw:{group:'office',size:S(80,20,37),wall:true,build:g=>buildWallArm(g,{w:0.8,h:0.37})},
+  armwall2:{group:'office',size:S(125,20,36),wall:true,build:g=>buildWallArm(g,{w:0.61,h:0.36,n:2})},
+  pctower:{group:'office',size:S(22,45,45),stack:true,build:buildPcTower},
+  laptop:{group:'office',size:S(32,22),stack:true,build:buildLaptop},
+  keyboard:{group:'office',size:S(70,30),stack:true,build:buildKeyboard},
+  desklamp:{group:'office',size:S(18,40),stack:true,build:buildDeskLamp},
+  pedestal:{group:'office',size:S(42,50,60),build:buildPedestal},
+  gconsole:{group:'office',size:S(26,39,10),stack:true,build:buildGameConsole},
   // bad
   toilet:{group:'bath',size:S(38,65,80),wall:true,build:buildToilet},
   vanity60:{group:'bath',size:S(60,46),wall:true,build:g=>buildVanity(g,0.6)},
@@ -139,7 +165,7 @@ const TYPES={
 // navn (og mål med ord i) kommer fra språkfila: type.<nøkkel> og size.<nøkkel>
 Object.entries(TYPES).forEach(([k,T])=>{T.name=tr('type.'+k);if(k==='pall'||k==='neck')T.size=tr('size.'+k);});
 // rekkefølgen på kategoriene i katalogen
-const GROUPS=['ikea','sofas','chairs','tables','storage','beds','media','decor','kitchen','bath','hall'];
+const GROUPS=['ikea','sofas','chairs','tables','storage','beds','media','office','decor','kitchen','bath','hall'];
 // ting som henger på eller står inntil veggen: TV, kjøkken, overskap, bokhylle, TV-benk og det som har wall (bad og gang)
 const isWallItem=(t,o)=>{const T=TYPES[t];return !!T&&(T.wall||(T.tv&&!T.stack)||T.group==='kitchen'||t==='shelf'||t==='tvbench'||(t==='custom'&&!!CUSTOM[ck(o)].wall));};
 
