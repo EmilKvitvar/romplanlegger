@@ -162,7 +162,7 @@
   "look.screenOff": "Skjerm av",
   "look.reset": "Tilbakestill",
 
-  "toast.placing": "Klikk for å sette det ned · Esc avbryter",
+  "toast.placing": "Klikk for å sette det ned · Høyreklikk eller Esc fjerner det",
   "toast.floorAdded": "Veggene lukker et rom, så det fikk gulv",
   "toast.wallsJoin": "Legger seg inntil veggen · slipp for å slå sammen",
   "toast.wallsJoined": "Veggene ble slått sammen til én",

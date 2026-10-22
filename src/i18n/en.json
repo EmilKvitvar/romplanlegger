@@ -162,7 +162,7 @@
   "look.screenOff": "Screen off",
   "look.reset": "Reset look",
 
-  "toast.placing": "Click to place it · Esc to cancel",
+  "toast.placing": "Click to place it · Right-click or Esc to remove it",
   "toast.floorAdded": "The walls close in a room, so it got a floor",
   "toast.wallsJoin": "Lines up with the wall · release to join",
   "toast.wallsJoined": "The walls were joined into one",

@@ -268,7 +268,11 @@ function setTool(t){tool=t;showSnap(null);buildBar.querySelectorAll('button').fo
 moveToggle.onchange=()=>setMoveMode(moveToggle.checked);
 buildToggle.onchange=()=>setBuildMode(buildToggle.checked);
 buildBar.querySelectorAll('button').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
-renderer.domElement.addEventListener('contextmenu',e=>{if(buildMode)e.preventDefault();});
+// høyreklikk mens et nytt møbel følger musa: fjern det (Emil 2026-10-22); et høyre-dra panorerer kameraet som før
+let placeR=null;
+renderer.domElement.addEventListener('contextmenu',e=>{
+  if(placing){e.preventDefault();if(placeR&&Math.hypot(e.clientX-placeR.x,e.clientY-placeR.y)<6){e.stopImmediatePropagation();cancelPlacing();}placeR=null;return;} // stopImmediatePropagation: ikke hjulet eller kronen (ui/wheel.js, ui/crown.js)
+  if(buildMode)e.preventDefault();});
 /* ---------- telefon: to fingre styrer kameraet ---------- */
 // når et møbel er lagt inn fra katalogen: på telefon lukkes katalog-arket så du ser det (se ui/chrome.js)
 function showStage(){document.dispatchEvent(new Event('settle:showstage'));}
@@ -305,7 +309,7 @@ window.addEventListener('pointerup',touchEnd,true);window.addEventListener('poin
 stage.addEventListener('pointerdown',e=>{
   if(walkingNow())return;
   setNoMagnet(e.altKey);
-  if(placing){if(e.button===0&&e.target===renderer.domElement){e.stopPropagation();e.preventDefault();finishPlacing();}return;} // klikk setter møbelet ned
+  if(placing){if(e.button===0&&e.target===renderer.domElement){e.stopPropagation();e.preventDefault();finishPlacing();}else if(e.button===2)placeR={x:e.clientX,y:e.clientY};return;} // klikk setter møbelet ned, høyreklikk fjerner det (contextmenu over)
   if(e.pointerType==='touch'&&touches.size>1)return; // andre finger: la kamerastyringen ta den
   if(e.button>0||e.target!==renderer.domElement)return;
   if(seatPick){setNdc(e); // trykk der du sitter (et møbel eller gulvet); trykk utenfor snur bare kameraet
@@ -427,7 +431,7 @@ window.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!textField&&(e.code==='KeyZ'||e.code==='KeyY')){e.preventDefault();if(e.code==='KeyY'||e.shiftKey)redo();else undo();if(isTyping(e.target))e.target.blur();return;}
   if(isTyping(e.target))return;
   if(e.code==='Space'&&(sel||moveMode)){e.preventDefault();const a=document.activeElement;if(a&&a!==document.body)a.blur();if(sel)rotateSel(e.shiftKey?-1:1);else toast(tr('toast.selectFirst'));return;}
-  if(e.key==='Escape'&&placing){const o=placing.obj;placing=null;toastEl.hidden=true;select(null);removeItem(o);changed();return;} // avbryt det nye møbelet
+  if(e.key==='Escape'&&placing){cancelPlacing();return;} // avbryt det nye møbelet
   if(e.key==='Escape'){if(seatPick)endSeatPick();else if(align)endAlign(false);else if(draw){draw=null;clearPreview();}else if(bsel)selectBuild(null);else select(null);return;}
   if(e.key==='Delete'||e.key==='Backspace'){
     if(sel&&moveMode){e.preventDefault();deleteSel();return;}
@@ -444,6 +448,7 @@ function throughWalls(st,o,tx,tz){const [x,z]=moveAgainstWalls(st,o.position.x,o
 function startPlacing(g){if(placing)finishPlacing();if(!finePointer)return false;
   placing={obj:g,walls:startWallDrag(g)};toastEl.textContent=tr('toast.placing');toastEl.hidden=false;return true;}
 function finishPlacing(){placing=null;toastEl.hidden=true;commit();}
+function cancelPlacing(){const o=placing.obj;placing=null;toastEl.hidden=true;select(null);removeItem(o);changed();} // Esc eller høyreklikk: det nye møbelet fjernes
 const isPlacing=()=>!!placing; // et nytt møbel følger fortsatt musa (ui/crown.js venter med kronen)
 // etter at vegger er endret: lukker de et område uten gulv, får det gulv (autofloor.js)
 function floorsAfterWalls(){const r=autoFloors();if(r.made)toast(tr('toast.floorAdded'));return r.made+r.fit;}
