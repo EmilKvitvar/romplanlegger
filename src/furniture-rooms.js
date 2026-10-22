@@ -6,6 +6,8 @@ import { boxR, cyl } from './meshes.js';
 // en sylinder som ligger langs x (dører, knotter) eller langs z (stenger)
 const cylX = (r, len, x, y, z, mat, g, seg = 32) => { const m = cyl(r, r, len, x, y, z, mat, g, seg); m.rotation.z = Math.PI / 2; return m; };
 const cylZ = (r, len, x, y, z, mat, g, seg = 16) => { const m = cyl(r, r, len, x, y, z, mat, g, seg); m.rotation.x = Math.PI / 2; return m; };
+// speilflaten foran (lokal −x, i x): mirrors.js legger et ekte speil der med grafikk «Pen» når du er nær nok; ellers vises glansen i M.mirror
+const mirrorArea = (g, x, y0, y1, z0, z1) => { (g.userData.mirrors = g.userData.mirrors || []).push({ x, y0, y1, z0, z1 }); };
 
 /* ---------- bad ---------- */
 function buildToilet(g) { // gulvstående, 38 × 65, 80 høy med sisternen mot veggen
@@ -64,6 +66,7 @@ function buildMirrorCabinet(g) { // speilskap 60 × 15 × 70 med lys oppe
   boxR(-0.075, 0.075, 1.2, 1.9, -0.3, 0.3, M.white, g, 0.008);
   boxR(-0.078, -0.074, 1.22, 1.88, -0.293, -0.002, M.mirror, g);
   boxR(-0.078, -0.074, 1.22, 1.88, 0.002, 0.293, M.mirror, g);
+  mirrorArea(g, -0.078, 1.22, 1.88, -0.293, 0.293); // ett speil over begge dørene
   boxR(-0.075, 0.0, 1.9, 1.915, -0.27, 0.27, M.shade, g);
 }
 
@@ -102,6 +105,7 @@ function buildHallBench(g) { // gangbenk 100 × 35 × 48 med skohylle under og e
 function buildTallMirror(g) { // helfigurspeil 50 × 170 på veggen
   boxR(-0.015, 0.015, 0.2, 1.9, -0.25, 0.25, M.oak, g, 0.006);
   boxR(-0.019, -0.015, 0.23, 1.87, -0.22, 0.22, M.mirror, g);
+  mirrorArea(g, -0.019, 0.23, 1.87, -0.22, 0.22);
 }
 function buildConsole(g) { // smalt bord 100 × 30 × 80 med en skål og bøker
   boxR(-0.15, 0.15, 0.77, 0.8, -0.5, 0.5, M.oak, g, 0.006);

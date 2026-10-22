@@ -12,6 +12,7 @@ import { fabricTex, fabricTexLight, floorNor, floorRough, floorTex, linenNor, pa
 import { inFloor } from './floorshape.js';
 import { items } from './items.js';
 import { contentBox } from './meshes.js';
+import { mirrorFrame, mirrorsOff } from './mirrors.js';
 import { P, T_WALL } from './project.js';
 import { shadowProxies } from './room.js';
 import { camera, renderer, resize, scene, stageScene, sun } from './scene.js';
@@ -163,7 +164,7 @@ const _sz = new THREE.Vector2();
 let plan = false;
 const setPlanRender = v => { plan = v; }; // 2D-planen tegnes uten GTAO
 function renderFrame() {
-  if (!pretty() || plan) { renderer.render(stageScene, camera); return; }
+  if (!pretty() || plan) { mirrorsOff(); renderer.render(stageScene, camera); return; }
   renderer.getSize(_sz); const pr = renderer.getPixelRatio();
   if (!composer) {
     composer = new EffectComposer(renderer);
@@ -184,6 +185,7 @@ function renderFrame() {
     composer._w = 0;
   }
   if (composer._w !== _sz.x || composer._h !== _sz.y || composer._pr !== pr) { composer.setPixelRatio(pr); composer.setSize(_sz.x, _sz.y); composer._w = _sz.x; composer._h = _sz.y; composer._pr = pr; }
+  mirrorFrame(); // ekte speil (mirrors.js) før selve bildet
   composer.render();
 }
 

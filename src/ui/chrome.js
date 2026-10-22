@@ -81,10 +81,10 @@ setTimeout(() => dds.forEach(syncDD), 0); // etter at vegg- og trinnknappene har
 const tools = document.querySelector('.ed-tools'), editorEl = $('editor');
 function syncTools() {
   const plan = editorEl.classList.contains('plan2d'), edit = moveToggle.checked || buildToggle.checked;
-  const A = !plan, B = edit, C = !plan;
+  const A = !plan, B = edit, C = !plan, V = editorEl.classList.contains('wheel-ui'); // V: visningene står her i hjul-oppsettet (wheel.js)
   $('wallsDD').hidden = !A; $('snapDD').hidden = !B; $('gfxDD').hidden = !C; $('shadowBtn').hidden = !C;
-  $('toolsSep1').hidden = !(A && (B || C)); $('toolsSep2').hidden = !(B && C);
-  tools.hidden = !(A || B || C);
+  $('toolsSep1').hidden = !(A && (B || C)); $('toolsSep2').hidden = !(B && C); $('toolsSep3').hidden = !(V && (A || B || C));
+  tools.hidden = !(A || B || C || V);
   dds.forEach(d => { if (d.hidden || tools.hidden) { d.querySelector('.dd-menu').hidden = true; d.querySelector('.dd-btn').setAttribute('aria-expanded', 'false'); } });
 }
 document.addEventListener('settle:mode', syncTools);
