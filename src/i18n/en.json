@@ -569,6 +569,8 @@
   "walk.locked": "Move the mouse to look · WASD to walk · Shift to run · Esc frees the mouse",
   "walk.touch": "Drag to look around · use the arrows to walk · tap a chair or sofa to sit",
   "walk.sit": "Space to sit on {name}",
+  "walk.doorOpen": "Space to open the door",
+  "walk.doorClose": "Space to close the door",
   "walk.stand": "Space or walk to stand up",
   "walk.standTouch": "Tap or walk to stand up",
   "gfx.label": "Graphics",

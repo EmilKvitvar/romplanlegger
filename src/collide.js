@@ -17,14 +17,15 @@ function footprint(g) {
 
 // veggene som hindringer: rette vegger blir rektangler (aabb), skrå vegger rotert rektangel (obb).
 // Veggen forlenges med en halv tykkelse i endene så hjørnene er tette; dører og åpninger blir hull.
-function obstacles() {
+// pass(o): om åpningen o kan gås gjennom (standard: alle dører og åpninger; i gåmodus bare åpne dører, walkmode.js)
+function obstacles(pass = o => PASSABLE.has(o.type)) {
   const out = [];
   P.walls.forEach(w => {
     const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], L = Math.hypot(dx, dz);
     if (L < 0.05) return;
     const t = w.t || T_WALL, ux = dx / L, uz = dz / L, h = t / 2;
     // stykkene av veggen mellom hullene, målt langs veggen fra a
-    const gaps = (w.open || []).filter(o => PASSABLE.has(o.type)).map(o => [o.pos, o.pos + o.w]).sort((p, q) => p[0] - q[0]);
+    const gaps = (w.open || []).filter(pass).map(o => [o.pos, o.pos + o.w]).sort((p, q) => p[0] - q[0]);
     let s = -h; const parts = [];
     gaps.forEach(([g0, g1]) => { if (g0 > s) parts.push([s, g0]); s = Math.max(s, g1); });
     if (L + h > s) parts.push([s, L + h]);
@@ -64,9 +65,9 @@ function startWallDrag(g) {
 
 // en «kropp» med radius r som går rundt i rommet (gåmodus): samme vegger og dører som for møbler,
 // pluss eventuelle ekstra hindringer (møblene). Det du står inne i ved start, hindrer deg ikke (så du kommer ut).
-function startBody(x, z, r, extra = []) {
+function startBody(x, z, r, extra = [], pass) {
   const fp = { x0: -r, x1: r, z0: -r, z1: r }, rr = rectAt(fp, x, z);
-  return { fp, obs: obstacles().concat(extra).filter(o => !overlaps(rr, o)) };
+  return { fp, obs: obstacles(pass).concat(extra).filter(o => !overlaps(rr, o)) };
 }
 
 // etter en rotasjon: skyv møbelet ut av veggene det nå stikker inn i (korteste vei ut).

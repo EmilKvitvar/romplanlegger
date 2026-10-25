@@ -569,6 +569,8 @@
   "walk.locked": "Flytt musa for å se · WASD for å gå · Shift for å løpe · Esc slipper musa",
   "walk.touch": "Dra for å se rundt · bruk pilene for å gå · trykk på en stol eller sofa for å sette deg",
   "walk.sit": "Mellomrom for å sette deg i {name}",
+  "walk.doorOpen": "Mellomrom for å åpne døra",
+  "walk.doorClose": "Mellomrom for å lukke døra",
   "walk.stand": "Mellomrom eller gå for å reise deg",
   "walk.standTouch": "Trykk eller gå for å reise deg",
   "gfx.label": "Grafikk",

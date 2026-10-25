@@ -17,6 +17,13 @@ const grid1=new THREE.GridHelper(40,40,C3D.grid,C3D.grid),grid2=new THREE.GridHe
 const roomGroup=new THREE.Group();scene.add(roomGroup);
 const labelGroup=new THREE.Group();labelGroup.visible=false;scene.add(labelGroup);
 let wallViews=[],pickWalls=[],pickFloors=[],pickOpens=[];
+// dører som står åpne i gåmodus: id → {cur, target} (vinkel på hengselet); hengslene bygges på nytt med veggene
+const doorState=new Map(),doorHinges=new Map();
+const isDoorOpen=id=>{const s=doorState.get(id);return !!s&&s.target!==0;};
+// åpne eller lukk døra; side (+1/−1) er hvilken vei den svinger (vekk fra den som åpner)
+function toggleDoor(id,side){const s=doorState.get(id)||{cur:0,target:0};s.target=s.target?0:side*Math.PI*0.48;doorState.set(id,s);}
+function doorFrame(dt){doorState.forEach((s,id)=>{const d=s.target-s.cur;if(Math.abs(d)<1e-3)s.cur=s.target;else s.cur+=Math.sign(d)*Math.min(Math.abs(d),dt*3.2);const h=doorHinges.get(id);if(h)h.rotation.y=s.cur;});}
+function closeDoors(){doorState.clear();doorHinges.forEach(h=>{h.rotation.y=0;});}
 function extendAt(w,p){
   const ux=(w.b[0]-w.a[0])/(wallLen(w)||1),uz=(w.b[1]-w.a[1])/(wallLen(w)||1);
   return P.walls.some(v=>{if(v===w||v.kind)return false;if(!same(v.a,p)&&!same(v.b,p))return false;
@@ -44,8 +51,11 @@ function buildOpening(o,s,en,t,parent,w,wallH){
     tag(boxR(s,s+0.02,0,y1,-t/2-0.005,t/2+0.005,M.frame,parent));tag(boxR(en-0.02,en,0,y1,-t/2-0.005,t/2+0.005,M.frame,parent));tag(boxR(s,en,y1-0.02,y1,-t/2-0.005,t/2+0.005,M.frame,parent));return;}
   if(o.type==='door'){
     tag(boxR(s,s+0.04,0,y1,-t/2-0.01,t/2+0.01,M.frame,parent));tag(boxR(en-0.04,en,0,y1,-t/2-0.01,t/2+0.01,M.frame,parent));tag(boxR(s,en,y1-0.04,y1,-t/2-0.01,t/2+0.01,M.frame,parent));
-    tag(boxR(s+0.04,en-0.04,0.01,y1-0.04,-0.02,0.02,M.white,parent));
-    tag(cyl(0.012,0.012,0.12,en-0.12,1.02,-0.06,M.steel,parent)).rotation.x=Math.PI/2;tag(cyl(0.012,0.012,0.12,en-0.12,1.02,0.06,M.steel,parent)).rotation.x=Math.PI/2;return;}
+    // dørbladet og håndtakene henger på et hengsel ved s, så døra kan åpnes i gåmodus (toggleDoor, doorFrame)
+    const hinge=new THREE.Group();hinge.position.set(s+0.04,0,0);parent.add(hinge);doorHinges.set(o.id,hinge);
+    const lw=en-s-0.08,st=doorState.get(o.id);hinge.rotation.y=st?st.cur:0;
+    tag(boxR(0,lw,0.01,y1-0.04,-0.02,0.02,M.white,hinge));
+    tag(cyl(0.012,0.012,0.12,lw-0.08,1.02,-0.06,M.steel,hinge)).rotation.x=Math.PI/2;tag(cyl(0.012,0.012,0.12,lw-0.08,1.02,0.06,M.steel,hinge)).rotation.x=Math.PI/2;return;}
   // vindu og balkongdør: karm og glass
   tag(boxR(s,en,y0,y0+f,-zd,zd,M.frame,parent));tag(boxR(s,en,y1-f,y1,-zd,zd,M.frame,parent));
   tag(boxR(s,s+f,y0,y1,-zd,zd,M.frame,parent));tag(boxR(en-f,en,y0,y1,-zd,zd,M.frame,parent));
@@ -107,7 +117,7 @@ function bounds(){
 }
 function buildGeometry(){
   disposeGroup(roomGroup);disposeGroup(labelGroup);
-  wallViews=[];pickWalls=[];ceilings=[];shadowProxies=[];pickFloors=[];pickOpens=[];
+  wallViews=[];pickWalls=[];ceilings=[];shadowProxies=[];pickFloors=[];pickOpens=[];doorHinges.clear();
   const ceil=Math.max(0,...P.walls.filter(w=>!w.kind).map(w=>w.h||H))||H; // taket ligger på høyden til den høyeste veggen
   P.floors.forEach(f=>{const m=floorMesh(f,0.001,false);if(m){m.userData.floorId=f.id;pickFloors.push(m);}
     if(!(FLOORMATS[f.mat]||{}).outdoor){const c=floorMesh(f,ceil,true);if(c){c.visible=ceilOn;ceilings.push(c);}roofProxy(f,ceil);}});
@@ -165,4 +175,4 @@ document.querySelectorAll('#wallSeg button').forEach(b=>b.onclick=()=>{wallMode=
 function rebuild(){buildGeometry();changed();}
 function rebuildWallsOnly(){buildGeometry();}
 
-export { ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, setCeilingOn, setPlanWalls, hideHanging, largestFloor, rebuild, rebuildWallsOnly, shadowProxies };
+export { toggleDoor, doorFrame, closeDoors, isDoorOpen, doorHinges, ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, setCeilingOn, setPlanWalls, hideHanging, largestFloor, rebuild, rebuildWallsOnly, shadowProxies };
