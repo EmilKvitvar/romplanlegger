@@ -18,6 +18,7 @@ const C=(k,w,d,h)=>g=>buildCustom(g,{k,w,d,h});
 const MD=(id,w,d,h,rot=-Math.PI/2,extra)=>({model:id,legacy:true,build:g=>buildModel(g,Object.assign({id,w,d,h,rot},extra))});
 const sofa=(style,w,d,seats,extra)=>g=>buildSofa(g,Object.assign({style,w:w/100,d:d/100,seats},extra));
 /* group: kategorien i katalogen (ikea, trend, sofas, chairs, tables, storage, beds, kids, media, office, hobby, decor, heat, kitchen, bath, hall).
+   partsBox: rammen løse deler (parts.js) må holde seg inne i under «Rediger deler», i byggerens koordinater; uten den: delene + 30 cm.
    shop: ekte produkt (ikea.js): {b: butikk, n: produktnavn, p: pris i kr eller null, url}; ui/shop.js viser Kjøp-knapp og handleliste.
    wall: står inntil eller henger på veggen (følger veggen når den flyttes, skjules med den når den kuttes og henger over 30 cm).
    legacy: finnes bare så eldre prosjekter kan lastes (Hanami-modellene var eksempler, og fotomodellene fra MD()), vises ikke i katalogen.
@@ -134,8 +135,8 @@ const TYPES={
   // TikTok-favoritter (furniture-trend.js)
   cloudsofa:{group:'trend',size:S(300,110,78),sofa:true,colors:true,build:buildCloudSofa},
   skirtsofa:{group:'trend',size:S(210,92,82),sofa:true,colors:true,build:buildSkirtSofa},
-  matsofa:{group:'trend',size:S(200,100,70),sofa:true,colors:true,fabric:'corduroy',wall:true,build:g=>buildMattressSofa(g,false),shop:{b:'OMHU',n:'OMHU Teddy sofa',p:null,url:'https://omhucph.com/search?q=teddy'}},
-  matsofaopen:{group:'trend',size:S(200,200,53),colors:true,fabric:'corduroy',wall:true,build:g=>buildMattressSofa(g,true),shop:{b:'OMHU',n:'OMHU Teddy sofa',p:null,url:'https://omhucph.com/search?q=teddy'}},
+  matsofa:{group:'trend',size:S(200,100,70),sofa:true,colors:true,fabric:'corduroy',partsBox:{x0:-1.6,x1:0.55,z0:-1.1,z1:1.1},wall:true,build:g=>buildMattressSofa(g,false),shop:{b:'OMHU',n:'OMHU Teddy sofa',p:null,url:'https://omhucph.com/search?q=teddy'}},
+  matsofaopen:{group:'trend',size:S(200,200,53),colors:true,fabric:'corduroy',partsBox:{x0:-1.6,x1:0.55,z0:-1.1,z1:1.1},wall:true,build:g=>buildMattressSofa(g,true),shop:{b:'OMHU',n:'OMHU Teddy sofa',p:null,url:'https://omhucph.com/search?q=teddy'}},
   togo:{group:'trend',size:S(130,100,70),sofa:true,colors:true,build:buildTogo},
   pacha:{group:'trend',size:S(80,90,62),colors:true,build:buildPacha},
   mushroom:{group:'trend',size:S(30,30,43),stack:true,build:buildMushroomLamp},
