@@ -5,7 +5,7 @@ import { M } from './materials.js';
 import { buildBathtub, buildCoatHooks, buildCoatStand, buildConsole, buildHallBench, buildMirrorCabinet, buildShoeRack, buildShower, buildTallMirror, buildToilet, buildTowelRail, buildVanity, buildWasher } from './furniture-rooms.js';
 import { buildModel } from './models.js';
 import { IKEA } from './ikea.js';
-import { buildAkari, buildCheckerRug, buildCloudSofa, buildFluted, buildMushroomLamp, buildPacha, buildSkirtSofa, buildTogo, buildTravCoffee, buildTravSide, buildWavyMirror } from './furniture-trend.js';
+import { buildMattressSofa, buildAkari, buildCheckerRug, buildCloudSofa, buildFluted, buildMushroomLamp, buildPacha, buildSkirtSofa, buildTogo, buildTravCoffee, buildTravSide, buildWavyMirror } from './furniture-trend.js';
 import { buildArcLamp, buildBarCart, buildBarStool, buildBeanBag, buildBunkBed, buildCrib, buildEasel, buildFireplace, buildGuitar, buildHeatPump, buildIsland, buildKidBed, buildKidsTable, buildPiano, buildRadiator, buildTeepee, buildToyChest, buildWoodStove } from './furniture-extra.js';
 import { buildDeskArm, buildWallArm, buildGameConsole, buildDeskL, buildDesk, buildDeskLamp, buildDualMonitors, buildGamingChair, buildKeyboard, buildLaptop, buildMonitor27, buildOfficeChair, buildPcTower, buildPedestal, buildUltrawide } from './furniture-office.js';
 
@@ -134,6 +134,8 @@ const TYPES={
   // TikTok-favoritter (furniture-trend.js)
   cloudsofa:{group:'trend',size:S(300,110,78),sofa:true,colors:true,build:buildCloudSofa},
   skirtsofa:{group:'trend',size:S(210,92,82),sofa:true,colors:true,build:buildSkirtSofa},
+  matsofa:{group:'trend',size:S(200,90,88),sofa:true,colors:true,wall:true,build:g=>buildMattressSofa(g,false)},
+  matsofaopen:{group:'trend',size:S(200,180,42),colors:true,wall:true,build:g=>buildMattressSofa(g,true)},
   togo:{group:'trend',size:S(130,100,70),sofa:true,colors:true,build:buildTogo},
   pacha:{group:'trend',size:S(80,90,62),colors:true,build:buildPacha},
   mushroom:{group:'trend',size:S(30,30,43),stack:true,build:buildMushroomLamp},

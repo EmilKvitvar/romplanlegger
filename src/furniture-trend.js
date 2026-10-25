@@ -82,4 +82,19 @@ function buildFluted(g) { // rillet skjenk 160 × 45 × 75 i eik
   [[-0.15, -0.7], [0.15, -0.7], [-0.15, 0.7], [0.15, 0.7]].forEach(([x, z]) => cyl(0.025, 0.02, 0.08, x, 0.04, z, M.black, g, 12));
 }
 
-export { buildCloudSofa, buildSkirtSofa, buildTogo, buildPacha, buildMushroomLamp, buildWavyMirror, buildCheckerRug, buildAkari, buildTravCoffee, buildTravSide, buildFluted };
+// madrass-sofa 200 × 90: to madrasser oppå hverandre med en ryggpute; legg den øverste ned på gulvet foran, så blir det en
+// dobbeltseng 200 × 180 (open). Begge madrassene og puta bruker stoffargen.
+function buildMattressSofa(g, open) {
+  pad(-0.45, 0.45, 0, 0.2, -1.0, 1.0, M.fabricDark, g, 0.06, 0.01); // nederste madrass
+  for (let z = -0.9; z <= 0.91; z += 0.3) boxR(-0.452, -0.448, 0.04, 0.16, z - 0.004, z + 0.004, M.fabric, g); // sømmer på siden
+  if (!open) {
+    pad(-0.45, 0.45, 0.2, 0.4, -1.0, 1.0, M.fabric, g, 0.06, 0.015); // øverste madrass oppå
+    const b = pad(0.15, 0.45, 0.4, 0.88, -0.98, 0.98, M.fabric, g, 0.08, 0.02); b.rotation.z = 0.08; // ryggpute
+    [-0.65, 0.65].forEach(z => pad(-0.2, 0.15, 0.4, 0.62, z - 0.22, z + 0.22, M.fabricDark, g, 0.07, 0.02)); // pynteputer
+  } else {
+    pad(-1.35, -0.45, 0, 0.2, -1.0, 1.0, M.fabric, g, 0.06, 0.015); // øverste madrass lagt ned på gulvet foran
+    pad(0.1, 0.45, 0.2, 0.42, -0.98, 0.98, M.fabric, g, 0.08, 0.02); // ryggputa blir hodepute
+    [-0.5, 0.5].forEach(z => pad(-0.15, 0.12, 0.2, 0.32, z - 0.3, z + 0.3, M.white, g, 0.06, 0.02));
+  }
+}
+export { buildMattressSofa, buildCloudSofa, buildSkirtSofa, buildTogo, buildPacha, buildMushroomLamp, buildWavyMirror, buildCheckerRug, buildAkari, buildTravCoffee, buildTravSide, buildFluted };

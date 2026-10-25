@@ -334,6 +334,8 @@
   "type.ktall": "Tall cabinet 60",
   "type.kupper": "Wall cabinet 60",
   "type.khood": "Cooker hood 60",
+  "type.matsofa": "Mattress sofa",
+  "type.matsofaopen": "Mattress sofa, folded out",
   "type.cloudsofa": "Cloud sofa",
   "type.skirtsofa": "Skirted sofa",
   "type.togo": "Lounge sofa with ruches",
