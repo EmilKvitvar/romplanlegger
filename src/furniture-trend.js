@@ -83,21 +83,27 @@ function buildFluted(g) { // rillet skjenk 160 × 45 × 75 i eik
 }
 
 // madrass-sofa i OMHU Teddy-stil, med målene fra omhucph.com: 200 × 100 × 70 cm, setehøyde 34, sete 130 × 65.
-// To madrasslag på 17 cm (100 dype, 200 lange) med kromrør rundt endene, og oppå dem én stor, tung U-formet pute som er
-// rygg og armlener i ett (35 bred bak og i hver ende, 36 høy), og som kan flyttes (Emil 2026-10-25). Utbrettet (open):
+// To madrasslag på 17 cm (100 dype, 200 lange) med kromrør rundt endene, og oppå dem to store, tunge L-formede puter som
+// sammen er rygg og armlener (35 brede bak og i hver ende, 36 høye, møtes midt bak) og kan flyttes (Emil 2026-10-25). Utbrettet (open):
 // det øverste laget ligger på gulvet foran, og puta ligger på det nederste laget som en hodegavl rundt senga.
 function corduroy(g, x0, x1, y, z0, z1) { for (let z = z0 + 0.04; z < z1 - 0.02; z += 0.05) boxR(x0, x1, y - 0.004, y + 0.002, z - 0.006, z + 0.006, M.fabricDark, g); }
 function chromeSide(g, z, h) { // kromrør som en ramme rundt endene av madrasslagene
   [-0.47, 0.47].forEach(x => cyl(0.012, 0.012, h, x, h / 2, z, M.steel, g, 12));
   [0.012, h].forEach(y => { const b = cyl(0.012, 0.012, 0.94, 0, y, z, M.steel, g, 12); b.rotation.z = Math.PI / 2; });
 }
-// den U-formede puta: (x0..x1) dybde, (z0..z1) bredde, tykkelse t bak og i endene, høyde h fra y; avrundet med en fas på r
-function uCushion(g, x0, x1, z0, z1, t, y, h) {
-  const r = 0.07, s = new THREE.Shape(), a = x0 + r, b = x1 - r, c = z0 + r, d = z1 - r, ti = t - 2 * r; // formen krympes med fasen
-  s.moveTo(a, c); s.lineTo(b, c); s.lineTo(b, d); s.lineTo(a, d); s.lineTo(a, d - ti); s.lineTo(b - ti, d - ti); s.lineTo(b - ti, c + ti); s.lineTo(a, c + ti); s.lineTo(a, c);
+// rygg- og armputa er to tunge L-formede puter som møtes midt bak (hver er halve ryggen og ett armlene).
+// (x0..x1) dybde, (z0..z1) bredden til denne halvdelen, t tykkelse, armen i enden ved zArm (z0 eller z1), høyde h fra y.
+function lCushion(g, x0, x1, z0, z1, t, armAtStart, y, h) {
+  const r = 0.07, a = x0 + r, b = x1 - r, c = z0 + r, d = z1 - r, ti = t - 2 * r, s = new THREE.Shape(); // formen krympes med fasen
+  if (armAtStart) { s.moveTo(a, c); s.lineTo(b, c); s.lineTo(b, d); s.lineTo(b - ti, d); s.lineTo(b - ti, c + ti); s.lineTo(a, c + ti); }
+  else { s.moveTo(b, c); s.lineTo(b, d); s.lineTo(a, d); s.lineTo(a, d - ti); s.lineTo(b - ti, d - ti); s.lineTo(b - ti, c); }
+  s.closePath();
   const geo = new THREE.ExtrudeGeometry(s, { depth: h - 2 * r, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: 5, curveSegments: 8 });
   geo.rotateX(Math.PI / 2); // formen ligger i (x, y) og trekkes ut langs z: snu den så den står og trekkes nedover
   const m = mesh(geo, M.fabric, g); m.position.y = y + h - r; return m;
+}
+function uCushion(g, x0, x1, z0, z1, t, y, h) { // to L-puter med en liten fuge midt bak
+  lCushion(g, x0, x1, z0, -0.005, t, true, y, h); lCushion(g, x0, x1, 0.005, z1, t, false, y, h);
 }
 function buildMattressSofa(g, open) {
   const L = 0.17; // et madrasslag
