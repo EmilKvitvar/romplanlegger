@@ -82,19 +82,26 @@ function buildFluted(g) { // rillet skjenk 160 × 45 × 75 i eik
   [[-0.15, -0.7], [0.15, -0.7], [-0.15, 0.7], [0.15, 0.7]].forEach(([x, z]) => cyl(0.025, 0.02, 0.08, x, 0.04, z, M.black, g, 12));
 }
 
-// madrass-sofa 200 × 90: to madrasser oppå hverandre med en ryggpute; legg den øverste ned på gulvet foran, så blir det en
-// dobbeltseng 200 × 180 (open). Begge madrassene og puta bruker stoffargen.
+// madrass-sofa i OMHU Teddy-stil, med målene fra omhucph.com: 200 × 100 × 70 cm, setehøyde 34, sete 130 × 65.
+// To madrasslag på 17 cm (65 dype, 200 lange), ryggpute bak (35 dyp, 70 høy) og armputer på 35 i hver ende oppå lagene,
+// kromrør rundt endene. Utbrettet (open): det øverste laget ligger på gulvet foran, så sengeflaten blir 200 × 130.
+function corduroy(g, x0, x1, y, z0, z1) { for (let z = z0 + 0.04; z < z1 - 0.02; z += 0.05) boxR(x0, x1, y - 0.004, y + 0.002, z - 0.006, z + 0.006, M.fabricDark, g); }
+function chromeSide(g, z, h) { // kromrør som en ramme rundt endene av madrasslagene
+  [-0.46, 0.11].forEach(x => cyl(0.012, 0.012, h, x, h / 2, z, M.steel, g, 12));
+  [0.012, h].forEach(y => { const b = cyl(0.012, 0.012, 0.57, -0.175, y, z, M.steel, g, 12); b.rotation.z = Math.PI / 2; });
+}
 function buildMattressSofa(g, open) {
-  pad(-0.45, 0.45, 0, 0.2, -1.0, 1.0, M.fabricDark, g, 0.06, 0.01); // nederste madrass
-  for (let z = -0.9; z <= 0.91; z += 0.3) boxR(-0.452, -0.448, 0.04, 0.16, z - 0.004, z + 0.004, M.fabric, g); // sømmer på siden
+  const L = 0.17; // et madrasslag
+  pad(-0.5, 0.15, 0, L, -0.985, 0.985, M.fabricDark, g, 0.05, 0.01); corduroy(g, -0.46, 0.12, L, -0.985, 0.985); // nederste lag
+  pad(0.15, 0.5, 0, 0.7, -0.985, 0.985, M.fabric, g, 0.14, 0); // ryggputa bak lagene, buet på toppen
   if (!open) {
-    pad(-0.45, 0.45, 0.2, 0.4, -1.0, 1.0, M.fabric, g, 0.06, 0.015); // øverste madrass oppå
-    const b = pad(0.15, 0.45, 0.4, 0.88, -0.98, 0.98, M.fabric, g, 0.08, 0.02); b.rotation.z = 0.08; // ryggpute
-    [-0.65, 0.65].forEach(z => pad(-0.2, 0.15, 0.4, 0.62, z - 0.22, z + 0.22, M.fabricDark, g, 0.07, 0.02)); // pynteputer
+    pad(-0.5, 0.15, L, 2 * L, -0.985, 0.985, M.fabric, g, 0.05, 0.015); corduroy(g, -0.46, 0.12, 2 * L, -0.985, 0.985); // øverste lag
+    [-1, 1].forEach(sd => pad(-0.5, 0.15, 2 * L, 0.58, sd > 0 ? 0.635 : -0.985, sd > 0 ? 0.985 : -0.635, M.fabric, g, 0.13, 0.02)); // armputer 35 brede
+    chromeSide(g, -0.988, 2 * L); chromeSide(g, 0.988, 2 * L);
   } else {
-    pad(-1.35, -0.45, 0, 0.2, -1.0, 1.0, M.fabric, g, 0.06, 0.015); // øverste madrass lagt ned på gulvet foran
-    pad(0.1, 0.45, 0.2, 0.42, -0.98, 0.98, M.fabric, g, 0.08, 0.02); // ryggputa blir hodepute
-    [-0.5, 0.5].forEach(z => pad(-0.15, 0.12, 0.2, 0.32, z - 0.3, z + 0.3, M.white, g, 0.06, 0.02));
+    pad(-1.15, -0.5, 0, L, -0.985, 0.985, M.fabric, g, 0.05, 0.015); corduroy(g, -1.11, -0.53, L, -0.985, 0.985); // øverste lag på gulvet foran
+    chromeSide(g, -0.988, L); chromeSide(g, 0.988, L);
+    [-0.5, 0.5].forEach(z => pad(-0.05, 0.13, L, L + 0.13, z - 0.35, z + 0.35, M.fabric, g, 0.07, 0.02)); // armputene blir hodeputer
   }
 }
 export { buildMattressSofa, buildCloudSofa, buildSkirtSofa, buildTogo, buildPacha, buildMushroomLamp, buildWavyMirror, buildCheckerRug, buildAkari, buildTravCoffee, buildTravSide, buildFluted };
