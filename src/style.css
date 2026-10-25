@@ -66,6 +66,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .rooms-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 .rooms-head h2{font-size:clamp(32px,3.6vw,46px)}
 .rooms-head .link{font-size:15px}
+/* «Get inspired»: eksempelrom (ui/home.js, showcase.js) */
+.inspire{padding-top:clamp(28px,4vw,44px)}
+.inspire .rooms-head{flex-direction:column;align-items:flex-start;gap:6px}
+.inspire-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px}
+.inspire-card{display:grid;gap:6px;justify-items:start;align-content:start;text-align:left;padding:0 0 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);cursor:pointer;overflow:hidden;transition:transform .15s,border-color .15s}
+.inspire-card:hover,.inspire-card:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
+.inspire-card .pic{display:block;width:100%;aspect-ratio:8/5;background:var(--soft);overflow:hidden}
+.inspire-card .pic img{display:block;width:100%;height:100%;object-fit:cover}
+.inspire-card b{font:400 21px var(--f-display);padding:6px 16px 0}
+.inspire-card small{color:var(--muted);font-size:14px;padding:0 16px;line-height:1.4}
+@media (prefers-reduced-motion:reduce){.inspire-card{transition:none}.inspire-card:hover{transform:none}}
+@media (max-width:700px){.inspire-grid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.inspire-grid::-webkit-scrollbar{display:none}.inspire-card{scroll-snap-align:start}} /* på mobil: en sveipbar rad */
 .room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:22px}
 .room-card{position:relative;display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:24px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
 .room-card .thumb{display:grid;place-items:center;aspect-ratio:8/5;width:100%;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--soft);color:var(--olive);cursor:pointer}

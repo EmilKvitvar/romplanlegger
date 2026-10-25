@@ -3,6 +3,7 @@ import { TYPES } from '../catalog.js';
 import { floorArea, floorPts } from '../floorshape.js';
 import { FLOORMATS } from '../materials.js';
 import { blankProject, sampleProject } from '../project.js';
+import { SHOWCASE, showcaseProject } from '../showcase.js';
 import { openProject } from '../session.js';
 import { projects, setProjects, writeProjects } from '../storage.js';
 import { showCode } from './share.js';
@@ -70,6 +71,16 @@ function renderHome(){
   add.onclick=()=>addProject(blankProject());
   listEl.appendChild(add);
 }
+// «Get inspired»: ferdige eksempelrom (showcase.js) som åpnes som en kopi i «Your rooms»; bildene ligger i public/showcase
+const inspireEl=document.getElementById('inspireList');
+SHOWCASE.forEach(id=>{
+  const b=document.createElement('button');b.type='button';b.className='inspire-card';
+  b.innerHTML='<span class="pic"><img alt="" loading="lazy" decoding="async" width="800" height="500"></span><b></b><small></small>';
+  b.querySelector('img').src=(import.meta.env.BASE_URL||'/')+'showcase/'+id+'.webp';
+  b.querySelector('b').textContent=tr('show.'+id);b.querySelector('small').textContent=tr('show.'+id+'.desc');
+  b.setAttribute('aria-label',tr('home.openRoom',{name:tr('show.'+id)}));
+  b.onclick=()=>addProject(showcaseProject(id));inspireEl.appendChild(b);
+});
 document.getElementById('newBlank').onclick=()=>addProject(blankProject());
 document.getElementById('newSample').onclick=()=>addProject(sampleProject());
 document.getElementById('heroSofa').onclick=()=>addProject(sampleProject(),'sofa');

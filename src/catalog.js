@@ -5,6 +5,7 @@ import { M } from './materials.js';
 import { buildBathtub, buildCoatHooks, buildCoatStand, buildConsole, buildHallBench, buildMirrorCabinet, buildShoeRack, buildShower, buildTallMirror, buildToilet, buildTowelRail, buildVanity, buildWasher } from './furniture-rooms.js';
 import { buildModel } from './models.js';
 import { IKEA } from './ikea.js';
+import { buildArcLamp, buildBarCart, buildBarStool, buildBeanBag, buildBunkBed, buildCrib, buildEasel, buildFireplace, buildGuitar, buildHeatPump, buildIsland, buildKidBed, buildKidsTable, buildPiano, buildRadiator, buildTeepee, buildToyChest, buildWoodStove } from './furniture-extra.js';
 import { buildDeskArm, buildWallArm, buildGameConsole, buildDeskL, buildDesk, buildDeskLamp, buildDualMonitors, buildGamingChair, buildKeyboard, buildLaptop, buildMonitor27, buildOfficeChair, buildPcTower, buildPedestal, buildUltrawide } from './furniture-office.js';
 
 const itemColors=(t,o)=>!!(TYPES[t]&&TYPES[t].colors)||(t==='custom'&&!!CUSTOM[ck(o)].colors);
@@ -15,7 +16,7 @@ const C=(k,w,d,h)=>g=>buildCustom(g,{k,w,d,h});
 // stilen til resten (Emil 2026-10-22), så de er legacy: rom som har dem, viser dem fortsatt, men de er ikke i katalogen
 const MD=(id,w,d,h,rot=-Math.PI/2,extra)=>({model:id,legacy:true,build:g=>buildModel(g,Object.assign({id,w,d,h,rot},extra))});
 const sofa=(style,w,d,seats,extra)=>g=>buildSofa(g,Object.assign({style,w:w/100,d:d/100,seats},extra));
-/* group: kategorien i katalogen (ikea, sofas, chairs, tables, storage, beds, media, office, decor, kitchen, bath, hall).
+/* group: kategorien i katalogen (ikea, sofas, chairs, tables, storage, beds, kids, media, office, hobby, decor, heat, kitchen, bath, hall).
    shop: ekte produkt (ikea.js): {b: butikk, n: produktnavn, p: pris i kr eller null, url}; ui/shop.js viser Kjøp-knapp og handleliste.
    wall: står inntil eller henger på veggen (følger veggen når den flyttes, skjules med den når den kuttes og henger over 30 cm).
    legacy: finnes bare så eldre prosjekter kan lastes (Hanami-modellene var eksempler, og fotomodellene fra MD()), vises ikke i katalogen.
@@ -129,6 +130,25 @@ const TYPES={
   desklamp:{group:'office',size:S(18,40),stack:true,build:buildDeskLamp},
   pedestal:{group:'office',size:S(42,50,60),build:buildPedestal},
   gconsole:{group:'office',size:S(26,39,10),stack:true,build:buildGameConsole},
+  // barnerom, peis og varme, hobby (furniture-extra.js)
+  kidbed:{group:'kids',size:S(97,206,85),colors:true,wall:true,build:buildKidBed},
+  bunkbed:{group:'kids',size:S(97,206,160),colors:true,wall:true,build:buildBunkBed},
+  crib:{group:'kids',size:S(65,125,90),wall:true,build:buildCrib},
+  toychest:{group:'kids',size:S(70,40,45),build:buildToyChest},
+  kidstable:{group:'kids',size:S(130,60,55),build:buildKidsTable},
+  teepee:{group:'kids',size:S(120,120,170),build:buildTeepee},
+  woodstove:{group:'heat',size:S(48,45,100),build:buildWoodStove},
+  fireplace:{group:'heat',size:S(156,60,115),wall:true,build:buildFireplace},
+  heatpump:{group:'heat',size:S(80,22,30),wall:true,build:buildHeatPump},
+  radiator:{group:'heat',size:S(100,10,60),wall:true,build:buildRadiator},
+  piano:{group:'hobby',size:S(150,110,125),wall:true,build:buildPiano},
+  guitar:{group:'hobby',size:S(40,30,130),build:buildGuitar},
+  barcart:{group:'hobby',size:S(70,40,90),build:buildBarCart},
+  easel:{group:'hobby',size:S(70,60,175),build:buildEasel},
+  island:{group:'kitchen',size:S(184,102,92),build:buildIsland},
+  barstool:{group:'kitchen',size:O(36),build:buildBarStool},
+  beanbag:{group:'chairs',size:O(90),colors:true,build:buildBeanBag},
+  arclamp:{group:'decor',size:S(30,165,200),build:buildArcLamp},
   // bad
   toilet:{group:'bath',size:S(38,65,80),wall:true,build:buildToilet},
   vanity60:{group:'bath',size:S(60,46),wall:true,build:g=>buildVanity(g,0.6)},
@@ -165,7 +185,7 @@ const TYPES={
 // navn (og mål med ord i) kommer fra språkfila: type.<nøkkel> og size.<nøkkel>
 Object.entries(TYPES).forEach(([k,T])=>{T.name=tr('type.'+k);if(k==='pall'||k==='neck')T.size=tr('size.'+k);});
 // rekkefølgen på kategoriene i katalogen
-const GROUPS=['ikea','sofas','chairs','tables','storage','beds','media','office','decor','kitchen','bath','hall'];
+const GROUPS=['ikea','sofas','chairs','tables','storage','beds','kids','media','office','hobby','decor','heat','kitchen','bath','hall'];
 // ting som henger på eller står inntil veggen: TV, kjøkken, overskap, bokhylle, TV-benk og det som har wall (bad og gang)
 const isWallItem=(t,o)=>{const T=TYPES[t];return !!T&&(T.wall||(T.tv&&!T.stack)||T.group==='kitchen'||t==='shelf'||t==='tvbench'||(t==='custom'&&!!CUSTOM[ck(o)].wall));};
 

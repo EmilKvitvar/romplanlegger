@@ -24,7 +24,7 @@ const dyn = {
   'col.': ['white', 'warmWhite', 'lightGrey', 'greige', 'sage', 'dove', 'terracotta', 'darkGreen', 'darkBlue', 'black', 'oak'],
   'wall.': ['tv', 'balkong', 'sovV', 'sovH', 'kjokken', 'nedre'],
   'view.': ['dukke', 'oven', 'inne'],
-  'group.': ['sofas', 'chairs', 'tables', 'storage', 'beds', 'media', 'decor', 'kitchen', 'bath', 'hall', 'ikea', 'office'],
+  'group.': ['sofas', 'chairs', 'tables', 'storage', 'beds', 'media', 'decor', 'kitchen', 'bath', 'hall', 'ikea', 'office', 'kids', 'heat', 'hobby'],
   'tool.hint.': ['select', 'wall', 'room', 'floor'],
   'size.': ['pall', 'neck'],
   'hint.': ['buildSelect', 'buildDraw', 'move', 'view'],
@@ -34,6 +34,7 @@ const dyn = {
   'rc.': ['title'],
   'cat.': ['furniture'],
   'walk.': ['click', 'locked', 'touch', 'stand', 'standTouch'],
+  'show.': ['gaming', 'kids', 'cabin', 'bath', 'studio', 'gaming.desc', 'kids.desc', 'cabin.desc', 'bath.desc', 'studio.desc'],
   'look.': ['woven', 'linen', 'boucle', 'check', 'velvet', 'leather'],
 };
 for (const [p, ks] of Object.entries(dyn)) ks.forEach(k => used.add(p + k));
