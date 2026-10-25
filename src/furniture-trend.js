@@ -86,7 +86,7 @@ function buildFluted(g) { // rillet skjenk 160 × 45 × 75 i eik
 // To madrasslag på 17 cm (100 dype, 200 lange) med kromrør rundt endene, og oppå dem to store, tunge L-formede puter som
 // sammen er rygg og armlener (35 brede bak og i hver ende, 36 høye, møtes midt bak) og kan flyttes (Emil 2026-10-25). Utbrettet (open):
 // det øverste laget ligger på gulvet foran, og puta ligger på det nederste laget som en hodegavl rundt senga.
-function corduroy(g, x0, x1, y, z0, z1) { for (let z = z0 + 0.04; z < z1 - 0.02; z += 0.05) boxR(x0, x1, y - 0.004, y + 0.002, z - 0.006, z + 0.006, M.fabricDark, g); }
+// Stoffet er kordfløyel (fabric: 'corduroy' i catalog.js, tegnet i appearance.js).
 function chromeSide(g, z, h) { // kromrør som en ramme rundt endene av madrasslagene
   [-0.47, 0.47].forEach(x => cyl(0.012, 0.012, h, x, h / 2, z, M.steel, g, 12));
   [0.012, h].forEach(y => { const b = cyl(0.012, 0.012, 0.94, 0, y, z, M.steel, g, 12); b.rotation.z = Math.PI / 2; });
@@ -107,13 +107,13 @@ function uCushion(g, x0, x1, z0, z1, t, y, h) { // to L-puter med en liten fuge 
 }
 function buildMattressSofa(g, open) {
   const L = 0.17; // et madrasslag
-  pad(-0.5, 0.5, 0, L, -0.985, 0.985, M.fabricDark, g, 0.05, 0.01); corduroy(g, -0.46, 0.46, L, -0.985, 0.985); // nederste lag
+  pad(-0.5, 0.5, 0, L, -0.985, 0.985, M.fabricDark, g, 0.05, 0.01); // nederste lag
   if (!open) {
-    pad(-0.5, 0.5, L, 2 * L, -0.985, 0.985, M.fabric, g, 0.05, 0.015); corduroy(g, -0.46, 0.46, 2 * L, -0.985, 0.985); // øverste lag
+    pad(-0.5, 0.5, L, 2 * L, -0.985, 0.985, M.fabric, g, 0.05, 0.015); // øverste lag
     uCushion(g, -0.5, 0.5, -0.985, 0.985, 0.35, 2 * L, 0.7 - 2 * L); // rygg og armer i ett
     chromeSide(g, -0.988, 2 * L); chromeSide(g, 0.988, 2 * L);
   } else {
-    pad(-1.5, -0.5, 0, L, -0.985, 0.985, M.fabric, g, 0.05, 0.015); corduroy(g, -1.46, -0.54, L, -0.985, 0.985); // øverste lag på gulvet foran
+    pad(-1.5, -0.5, 0, L, -0.985, 0.985, M.fabric, g, 0.05, 0.015); // øverste lag på gulvet foran
     uCushion(g, -0.5, 0.5, -0.985, 0.985, 0.35, L, 0.36); // puta ligger rundt senga
     chromeSide(g, -0.988, L); chromeSide(g, 0.988, L);
   }

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { items } from './items.js';
 import { markSel, sel } from './editor.js';
 import { t as tr } from './i18n.js';
-import { itemColors } from './catalog.js';
+import { TYPES, itemColors } from './catalog.js';
 import { COLORS, M, paintItem } from './materials.js';
 import { commit } from './history.js';
 
@@ -16,7 +16,11 @@ const fabrics = {
   check: { photo: 'wool_boucle', tile: 0.33, roughness: 1, nor: 1, sheen: 0.35, contrast: 0.9 },
   velvet: { photo: 'velour_velvet', tile: 0.28, roughness: 0.85, nor: 0.6, sheen: 0.9, contrast: 0.5 },
   leather: { photo: 'leather_white', tile: 0.3, roughness: 0.7, nor: 1, sheen: 0, contrast: 0.5, clearcoat: 0.25, roughMap: true },
+  // kordfløyel: tegnet her (ingen foto), brede riller på ca. 7 mm (32 riller over 0,22 m) med dype fuger og myk glans
+  corduroy: { cord: 32, tile: 0.22, roughness: 0.9, nor: 1.6, sheen: 0.6, contrast: 1 },
 };
+// stoffet et møbel har når du ikke har valgt noe (fabric i TYPES, f.eks. kordfløyel på Teddy-sofaen); ellers vevd
+const defaultFabric = g => (g && (TYPES[g.userData.type] || {}).fabric) || 'woven';
 const TEX = (import.meta.env.BASE_URL || '/') + 'textures/', loader = new THREE.TextureLoader();
 const textures = new Map(), materials = new Map(), applied = new WeakMap();
 let row, fabricsEl, screenEl, fabricBtns, screenBtns, tintInput, panelKey = '';
@@ -29,9 +33,22 @@ function texture(draw, srgb = false) {
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+// kordfløyel: rillene som et høydekart (cos-formet rygg, smal fuge), fargekart fra høyden og normalkart fra stigningen
+function cordTexture(spec, rep) {
+  const n = 256, hgt = new Float32Array(n), w = n / spec.cord;
+  for (let x = 0; x < n; x++) { const p = (x % w) / w; hgt[x] = Math.pow(Math.max(0, Math.sin(p * Math.PI)), 0.6); }
+  const draw = fn => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), d = g.createImageData(n, n);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = (y * n + x) * 4, v = fn(x, y); d.data[k] = v[0]; d.data[k + 1] = v[1]; d.data[k + 2] = v[2]; d.data[k + 3] = 255; }
+    g.putImageData(d, 0, 0); return rep(new THREE.CanvasTexture(c)); };
+  const fuzz = (x, y) => ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1; // litt lo
+  const colour = draw((x, y) => { const v = 150 + hgt[x] * 95 + (fuzz(x, y) - 0.5) * 14; return [v, v, v]; }); colour.colorSpace = THREE.SRGBColorSpace;
+  const normal = draw(x => { const dx = (hgt[(x + 1) % n] - hgt[(x + n - 1) % n]) * 3; const l = Math.hypot(dx, 1); return [128 - dx / l * 127, 128, 128 + 127 / l]; });
+  return { colour, normal, rough: null };
+}
 function fabricTexture(type) {
   if (textures.has(type)) return textures.get(type);
   const spec = fabrics[type], rep = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / spec.tile, 1 / spec.tile); t.anisotropy = 8; return t; };
+  if (spec.cord) { const r = cordTexture(spec, rep); textures.set(type, r); return r; }
   // fargekartet: lysstyrken fra fotoet rundt et lyst snitt, uten fotoets egen farge (contrast demper mønsteret)
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const colour = rep(new THREE.CanvasTexture(c)); colour.colorSpace = THREE.SRGBColorSpace;
@@ -63,8 +80,8 @@ function metricUV(geo) {
   }
   uv.needsUpdate = true; geo.userData.metricUV = true;
 }
-function upholstery(o, role) {
-  const type = fabrics[o.fabricType] ? o.fabricType : 'woven';
+function upholstery(o, role, def = 'woven') {
+  const type = fabrics[o.fabricType] ? o.fabricType : def;
   const colourKey = COLORS[o.c] ? o.c : 'mork';
   const tint = /^#[0-9a-f]{6}$/i.test(o.upholsteryColor || '') ? o.upholsteryColor : '';
   const key = [type, colourKey, tint, role].join('|');
@@ -106,7 +123,7 @@ function apply(g) {
   if (canDress(g)) {
     paintItem(g, o.c, o.l);
     g.traverse(m => {
-      if (m.isMesh && (m.userData.fab === 'main' || m.userData.fab === 'dark')) { metricUV(m.geometry); m.material = upholstery(o, m.userData.fab); }
+      if (m.isMesh && (m.userData.fab === 'main' || m.userData.fab === 'dark')) { metricUV(m.geometry); m.material = upholstery(o, m.userData.fab, defaultFabric(g)); }
     });
   }
   if (g.userData.tv) {
@@ -141,7 +158,7 @@ function makeControls() {
   tintInput.addEventListener('change', () => commit());
   document.getElementById('selSwatches').appendChild(tintInput);
   const reset = document.getElementById('lookReset'); reset.textContent = tr('look.reset');
-  reset.onclick = () => edit(canDress(sel) ? { c: 'mork', l: 'roykt', fabricType: 'woven', upholsteryColor: null } : { screenOn: true });
+  reset.onclick = () => edit(canDress(sel) ? { c: 'mork', l: 'roykt', fabricType: null, upholsteryColor: null } : { screenOn: true }); // null: møbelets eget stoff
 }
 export function appearanceFrame() {
   items.forEach(g => { if (canDress(g) || g.userData.tv) apply(g); });
@@ -151,7 +168,7 @@ export function appearanceFrame() {
   if (!eligible) { panelKey = ''; return; }
   const o = sel.userData.opts || {}, key = sel.userData.id + '|' + JSON.stringify(o);
   if (key === panelKey) return; panelKey = key;
-  const dress = canDress(sel), type = fabrics[o.fabricType] ? o.fabricType : 'woven', tint = /^#[0-9a-f]{6}$/i.test(o.upholsteryColor || '') ? o.upholsteryColor : '';
+  const dress = canDress(sel), type = fabrics[o.fabricType] ? o.fabricType : defaultFabric(sel), tint = /^#[0-9a-f]{6}$/i.test(o.upholsteryColor || '') ? o.upholsteryColor : '';
   fabricsEl.hidden = !dress; screenEl.hidden = !sel.userData.tv;
   Object.entries(fabricBtns).forEach(([k, b]) => pressed(b, k === type));
   pressed(screenBtns.on, o.screenOn !== false); pressed(screenBtns.off, o.screenOn === false);
