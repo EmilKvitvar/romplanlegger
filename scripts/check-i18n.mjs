@@ -23,7 +23,7 @@ const dyn = {
   'floor.': ['lys', 'hvit', 'eik', 'valnott', 'gra', 'parkett', 'flis', 'betong'],
   'col.': ['white', 'warmWhite', 'lightGrey', 'greige', 'sage', 'dove', 'terracotta', 'darkGreen', 'darkBlue', 'black', 'oak'],
   'wall.': ['tv', 'balkong', 'sovV', 'sovH', 'kjokken', 'nedre'],
-  'view.': ['dukke', 'oven', 'inne'],
+  'view.': ['dukke', 'oven', 'tegning', 'inne'],
   'group.': ['sofas', 'chairs', 'tables', 'storage', 'beds', 'media', 'decor', 'kitchen', 'bath', 'hall', 'ikea', 'office', 'kids', 'heat', 'hobby', 'trend'],
   'tool.hint.': ['select', 'wall', 'room', 'floor'],
   'size.': ['pall', 'neck'],

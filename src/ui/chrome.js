@@ -139,6 +139,7 @@ $('projName').onclick = () => {
 const ICON = {
   dukke: '<path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 20v-6h6v6"/>',
   oven: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/>',
+  tegning: '<path d="M4 4h16v16H4z"/><path d="M4 12h7v8M11 4v4M15 12h5"/>',
   inne: '<circle cx="12" cy="5" r="2"/><path d="M12 8v6l-3 6M12 14l3 6M8 11h8"/>',
 };
 views.forEach(v => {

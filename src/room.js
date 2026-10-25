@@ -76,6 +76,9 @@ function roofProxy(f,y){
   if(!f.pts)return shadowBox(f.x0-0.1,f.x1+0.1,y,y+0.05,f.z0-0.1,f.z1+0.1,roomGroup);
   const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(f.pts.map(p=>new THREE.Vector2(p[0],p[1])))),SHADOW_ONLY);
   m.rotation.x=Math.PI/2;m.position.y=y;m.castShadow=true;m.receiveShadow=false;m.userData.shadowOnly=true;shadowProxies.push(m);roomGroup.add(m);return m;}
+// plantegningen (planview.js): veggene kuttes i CUT høyde med en mørk topp, vinduer får glass og hvit karm på toppen
+// og dører står åpne, som på en 3D-plantegning i en boligannonse
+const CUT=1.2,CAP=new THREE.MeshBasicMaterial({color:0x262422,toneMapped:false}); // flat mørk, uavhengig av lyset
 function buildWall(w){
   const ax=w.a[0],az=w.a[1],dx=w.b[0]-ax,dz=w.b[1]-az,L=Math.hypot(dx,dz);if(L<0.05)return;
   const t=w.t||T_WALL,hh=w.h||H,rail=w.kind==='rail';
@@ -104,6 +107,21 @@ function buildWall(w){
         const leaf=boxR(s0,s0+0.03,0,0.02,-t/2-rr,-t/2,M.white,stub);leaf.userData.openId=o.id;leaf.userData.wallId=w.id;pickOpens.push(leaf);}
       sx=s1;});
     if(L+e1-sx>0.005){const sm=boxR(sx,L+e1,0,0.2,-t/2,t/2,mat,stub);sm.userData.wallId=w.id;pickWalls.push(sm);}
+    const cut=new THREE.Group();cut.visible=false;g.add(cut);view.cut=cut;
+    const cs=(x0,x1,y1,cap=true)=>{if(x1-x0<0.005)return;const y=Math.min(y1,CUT);if(y<0.005)return;
+      const m=boxR(x0,x1,0,y,-t/2,t/2,mat,cut);m.userData.wallId=w.id;pickWalls.push(m);
+      if(cap)boxR(x0-0.001,x1+0.001,y,y+0.01,-t/2-0.001,t/2+0.001,CAP,cut);};
+    let cx=-e0;
+    (w.open||[]).slice().sort((p,q)=>p.pos-q.pos).forEach(o=>{
+      const s=clamp(o.pos,0,L),en=clamp(o.pos+o.w,0,L);if(en-s<0.05)return;
+      cs(cx,s,hh);cx=Math.max(cx,en);
+      if(o.sill>=CUT){cs(s,en,hh);return;}
+      cs(s,en,o.sill,false);const top=Math.min(CUT,o.sill+o.h);
+      if(o.type==='door'){const rr=en-s,leaf=boxR(s,s+0.04,0,top,-t/2-rr+0.04,-t/2,M.white,cut);leaf.userData.openId=o.id;leaf.userData.wallId=w.id;pickOpens.push(leaf);return;}
+      if(o.type==='open')return;
+      const gl=boxR(s,en,o.sill,top,-0.006,0.006,M.glass,cut);gl.castShadow=false;
+      const fr=boxR(s,en,top-0.03,top,-t/2,t/2,M.frame,cut);fr.userData.openId=o.id;fr.userData.wallId=w.id;pickOpens.push(fr);});
+    cs(cx,L+e1,hh);
     const l=label(Math.round(L*100)+' cm',C3D.wallLabel);l.position.set(ax+dx/2,hh+0.25,az+dz/2);l.userData.view=view;labelGroup.add(l);
   }
   wallViews.push(view);
@@ -139,7 +157,10 @@ let wallsUp=false;function setWallsUp(on){wallsUp=on;}
 let ceilings=[],ceilOn=false;function setCeilingOn(on){ceilOn=on;ceilings.forEach(c=>{c.visible=on;});}
 // i 2D-planen (plan2d.js) vises alle vegger som lave stubber, med åpninger og dørbuer som på en plantegning
 let planWalls=false;function setPlanWalls(on){planWalls=on;applyCutaway();}
+let planCut=false;function setPlanCut(on){planCut=on;applyCutaway();}
 function applyCutaway(){
+  wallViews.forEach(v=>{if(v.cut)v.cut.visible=planCut&&!planWalls;});
+  if(planCut&&!planWalls){wallViews.forEach(v=>{if(v.cut){v.full.visible=false;v.stub.visible=false;}});return;}
   if(planWalls){wallViews.forEach(v=>{if(v.stub){v.full.visible=false;v.stub.visible=true;}});return;}
   if(wallsUp){wallViews.forEach(v=>{if(v.stub){v.full.visible=true;v.stub.visible=false;}});return;}
   const cx=camera.position.x,cz=-camera.position.z,tx=controls.target.x,tz=-controls.target.z;
@@ -175,4 +196,4 @@ document.querySelectorAll('#wallSeg button').forEach(b=>b.onclick=()=>{wallMode=
 function rebuild(){buildGeometry();changed();}
 function rebuildWallsOnly(){buildGeometry();}
 
-export { toggleDoor, doorFrame, closeDoors, isDoorOpen, doorHinges, ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, setCeilingOn, setPlanWalls, hideHanging, largestFloor, rebuild, rebuildWallsOnly, shadowProxies };
+export { toggleDoor, doorFrame, closeDoors, isDoorOpen, doorHinges, ground, grid1, grid2, roomGroup, labelGroup, wallViews, pickWalls, pickFloors, pickOpens, extendAt, floorMesh, buildOpening, buildWall, bounds, buildGeometry, wallMode, curBounds, segX, applyCutaway, setWallsUp, setCeilingOn, setPlanWalls, setPlanCut, hideHanging, largestFloor, rebuild, rebuildWallsOnly, shadowProxies };

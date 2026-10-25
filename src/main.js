@@ -35,6 +35,7 @@ import { renderHome } from './ui/home.js';
 import { walkFrame } from './walkmode.js';
 import { gfxFrame, renderFrame } from './graphics.js';
 import { planFrame } from './plan2d.js';
+import { planViewFrame } from './planview.js';
 import { soundFrame } from './sound.js';
 import { appearanceFrame } from './appearance.js';
 import { shopFrame } from './ui/shop.js';
@@ -61,6 +62,7 @@ function loop(now){
   soundFrame(); // lydmodusen: trekanten og sjekklisten
   crownFrame(); // kronen over valgt møbel (etter selBox over)
   planFrame(); // 2D-planen: farger, merker og veggmål
+  planViewFrame(); // plantegningen: kuttede vegger og mykt lys
   renderFrame(); // Pen: med GTAO (graphics.js)
 }
 applyBrand();
