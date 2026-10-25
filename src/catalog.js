@@ -135,7 +135,7 @@ const TYPES={
   cloudsofa:{group:'trend',size:S(300,110,78),sofa:true,colors:true,build:buildCloudSofa},
   skirtsofa:{group:'trend',size:S(210,92,82),sofa:true,colors:true,build:buildSkirtSofa},
   matsofa:{group:'trend',size:S(200,100,70),sofa:true,colors:true,wall:true,build:g=>buildMattressSofa(g,false),shop:{b:'OMHU',n:'OMHU Teddy sofa',p:null,url:'https://omhucph.com/search?q=teddy'}},
-  matsofaopen:{group:'trend',size:S(200,165,70),colors:true,wall:true,build:g=>buildMattressSofa(g,true),shop:{b:'OMHU',n:'OMHU Teddy sofa',p:null,url:'https://omhucph.com/search?q=teddy'}},
+  matsofaopen:{group:'trend',size:S(200,200,53),colors:true,wall:true,build:g=>buildMattressSofa(g,true),shop:{b:'OMHU',n:'OMHU Teddy sofa',p:null,url:'https://omhucph.com/search?q=teddy'}},
   togo:{group:'trend',size:S(130,100,70),sofa:true,colors:true,build:buildTogo},
   pacha:{group:'trend',size:S(80,90,62),colors:true,build:buildPacha},
   mushroom:{group:'trend',size:S(30,30,43),stack:true,build:buildMushroomLamp},
