@@ -38,6 +38,7 @@ import { planFrame } from './plan2d.js';
 import { soundFrame } from './sound.js';
 import { appearanceFrame } from './appearance.js';
 import { shopFrame } from './ui/shop.js';
+import { partsFrame } from './ui/parts-edit.js';
 
 let lastT=performance.now(),walking=false;
 function loop(now){
@@ -54,6 +55,7 @@ function loop(now){
   gfxFrame(dt);
   appearanceFrame();
   shopFrame(); // Kjøp-knapp i møbelkortet og handleliste-knappen
+  partsFrame(); // «Rediger deler» for møbler med løse deler
   labelGroup.visible=buildMode&&dimToggle.checked; // veggmålene i byggemodus følger Measure-knappen
   if(buildMode)labelGroup.children.forEach(l=>{const v=l.userData.view;l.visible=!v||v.full.visible;});
   soundFrame(); // lydmodusen: trekanten og sjekklisten

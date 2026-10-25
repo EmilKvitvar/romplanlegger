@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { M, canvasTex } from './materials.js';
 import { boxR, cyl, mesh } from './meshes.js';
+import { part } from './parts.js';
 
 // travertin: varm beige stein med fine årer på langs
 const TRAV = new THREE.MeshStandardMaterial({ roughness: 0.75, map: canvasTex(256, 256, (g, w, h) => {
@@ -102,19 +103,19 @@ function lCushion(g, x0, x1, z0, z1, t, armAtStart, y, h) {
   geo.rotateX(Math.PI / 2); // formen ligger i (x, y) og trekkes ut langs z: snu den så den står og trekkes nedover
   const m = mesh(geo, M.fabric, g); m.position.y = y + h - r; return m;
 }
-function uCushion(g, x0, x1, z0, z1, t, y, h) { // to L-puter med en liten fuge midt bak
-  lCushion(g, x0, x1, z0, -0.005, t, true, y, h); lCushion(g, x0, x1, 0.005, z1, t, false, y, h);
-}
 function buildMattressSofa(g, open) {
   const L = 0.17; // et madrasslag
-  pad(-0.5, 0.5, 0, L, -0.985, 0.985, M.fabricDark, g, 0.05, 0.01); // nederste lag
+  // delene kan flyttes hver for seg med «Rediger deler» (parts.js): de to madrasslagene og de to L-putene
+  part(g, 'bottom', p => pad(-0.5, 0.5, 0, L, -0.985, 0.985, M.fabricDark, p, 0.05, 0.01));
   if (!open) {
-    pad(-0.5, 0.5, L, 2 * L, -0.985, 0.985, M.fabric, g, 0.05, 0.015); // øverste lag
-    uCushion(g, -0.5, 0.5, -0.985, 0.985, 0.35, 2 * L, 0.7 - 2 * L); // rygg og armer i ett
+    part(g, 'top', p => pad(-0.5, 0.5, L, 2 * L, -0.985, 0.985, M.fabric, p, 0.05, 0.015));
+    part(g, 'cushionL', p => lCushion(p, -0.5, 0.5, -0.985, -0.005, 0.35, true, 2 * L, 0.7 - 2 * L));
+    part(g, 'cushionR', p => lCushion(p, -0.5, 0.5, 0.005, 0.985, 0.35, false, 2 * L, 0.7 - 2 * L));
     chromeSide(g, -0.988, 2 * L); chromeSide(g, 0.988, 2 * L);
   } else {
-    pad(-1.5, -0.5, 0, L, -0.985, 0.985, M.fabric, g, 0.05, 0.015); // øverste lag på gulvet foran
-    uCushion(g, -0.5, 0.5, -0.985, 0.985, 0.35, L, 0.36); // puta ligger rundt senga
+    part(g, 'top', p => pad(-1.5, -0.5, 0, L, -0.985, 0.985, M.fabric, p, 0.05, 0.015)); // øverste lag på gulvet foran
+    part(g, 'cushionL', p => lCushion(p, -0.5, 0.5, -0.985, -0.005, 0.35, true, L, 0.36));
+    part(g, 'cushionR', p => lCushion(p, -0.5, 0.5, 0.005, 0.985, 0.35, false, L, 0.36));
     chromeSide(g, -0.988, L); chromeSide(g, 0.988, L);
   }
 }

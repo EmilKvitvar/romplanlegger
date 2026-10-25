@@ -6,6 +6,7 @@ import { _box, contentBox } from './meshes.js';
 import { bounds } from './room.js';
 import { controls, scene } from './scene.js';
 import { clamp } from './util.js';
+import { applyParts } from './parts.js';
 
 const dimToggle=document.getElementById('dimToggle');
 const items=[];let uid=0;
@@ -14,6 +15,7 @@ function makeItem(t,o){
   const T=TYPES[t],outer=new THREE.Group(),mir=new THREE.Group(),inner=new THREE.Group();outer.add(mir);mir.add(inner);
   T.build(inner,o||{});
   contentBox(outer,_box);const c=_box.getCenter(new THREE.Vector3());inner.position.set(-c.x,0,-c.z);
+  applyParts(inner,o); // løse deler som er flyttet (parts.js); etter midtstillingen, så møbelet ikke hopper når en del flyttes
   if(itemColors(t,o)){o=Object.assign({},o||{});o.c=COLORS[o.c]?o.c:'mork';o.l=LEGS[o.l]?o.l:'roykt';paintItem(outer,o.c,o.l);}
   if(T.vh&&o&&o.f)mir.scale.z=-1;
   outer.userData={movable:true,type:t,name:(o&&o.n)||T.name,sofa:!!T.sofa||(t==='custom'&&!!CUSTOM[ck(o)].sofa),tv:!!T.tv||(t==='custom'&&!!CUSTOM[ck(o)].tv),speaker:T.speaker||null,mir,opts:o||null,home:{x:c.x,z:c.z},id:++uid};

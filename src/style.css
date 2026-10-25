@@ -314,6 +314,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .selcard.empty .row:not(.head){display:none}
 .selcard.empty .head b{font-weight:500;font-size:14px;color:var(--chrome-muted)}
 .movebar button.align{display:inline-flex;align-items:center;gap:6px}
+.movebar button#partsBtn[aria-pressed="true"]{background:var(--hot);color:var(--hot-ink)} /* «Rediger deler» er på (ui/parts-edit.js) */
+.editor.parts-edit canvas{cursor:grab}
 /* kjøp og lenke (ui/shop.js): Kjøp-knappen er en lenke i aksentfargen, lenkefeltet åpnes med «Lenke» */
 .selcard .row.shop{max-width:100%}
 .selcard .buy{display:inline-flex;align-items:center;gap:6px;background:var(--hot);color:var(--hot-ink);font:600 13px var(--f-body);padding:8px 13px;border-radius:999px;text-decoration:none}
