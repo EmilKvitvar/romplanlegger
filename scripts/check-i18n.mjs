@@ -34,7 +34,7 @@ const dyn = {
   'rc.': ['title'],
   'cat.': ['furniture'],
   'walk.': ['click', 'locked', 'touch', 'stand', 'standTouch'],
-  'show.': ['gaming', 'kids', 'cabin', 'bath', 'studio', 'gaming.desc', 'kids.desc', 'cabin.desc', 'bath.desc', 'studio.desc'],
+  'show.': ['gaming', 'kids', 'cabin', 'bath', 'studio', 'house', 'house.desc', 'gaming.desc', 'kids.desc', 'cabin.desc', 'bath.desc', 'studio.desc'],
   'look.': ['woven', 'linen', 'boucle', 'check', 'velvet', 'leather'],
 };
 for (const [p, ks] of Object.entries(dyn)) ks.forEach(k => used.add(p + k));

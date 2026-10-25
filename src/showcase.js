@@ -1,6 +1,6 @@
 // Eksempelrom til «Get inspired» på forsiden (Emil 2026-10-25): ferdig møblerte rom som viser hva Settle kan, fra gamingrom
 // til hytte. Hvert rom åpnes som en kopi i «Your rooms». Bildene i public/showcase/<id>.webp er tatt av appen selv
-// (dukkehus-vinkelen, se CLAUDE.md for hvordan de lages på nytt).
+// (dukkehus-vinkelen, se CLAUDE.md for hvordan de lages på nytt). «house» er et helt hus med seks rom.
 // Rotasjon (r) for ting med ryggen mot en vegg: østveggen (x = X) 0, vestveggen π, nordveggen (z = 0) π/2, sørveggen (z = Z) −π/2.
 // Skap, hyller og TV-er med fronten mot +x (FRONT i ui/thumbs.js) snus motsatt: øst π, vest 0, nord −π/2, sør π/2.
 import { t as tr } from './i18n.js';
@@ -83,7 +83,49 @@ const ROOMS = {
     };
   },
 };
-const SHOWCASE = Object.keys(ROOMS);
+// et helt hus (11 × 8 m): soverom og bad mot nord, stue med åpent kjøkken mot sør, gang i midten med inngangsdør,
+// og barnerom og kontor/gamingrom mot øst. Innerveggene har dører og en bred åpning fra gangen til stua.
+ROOMS.house = () => {
+  const X = 11, Z = 8, w = (a, b, open = [], extra) => Object.assign({ id: nid(), a, b, t: T_WALL, h: 2.5, open }, extra || {});
+  const walls = [
+    w([-h, -h], [X + h, -h], [op('window', 1.0 + h, 1.2, 1.2, 0.9), op('window', 4.4 + h, 0.8, 0.6, 1.4), op('door', 6.25 + h, 0.9, 2.1, 0)]),
+    w([X + h, -h], [X + h, Z + h], [op('window', 1.4 + h, 1.2, 1.2, 0.9), op('window', 5.4 + h, 1.2, 1.2, 0.9)]),
+    w([X + h, Z + h], [-h, Z + h], [op('window', 1.2 + h, 1.2, 1.2, 0.9), op('bigwin', 6.6 + h, 2.4, 1.75, 0.45), op('glassdoor', 9.2 + h, 0.9, 2.2, 0)]),
+    w([-h, Z + h], [-h, -h], [op('window', 6.2 + h, 1.2, 1.2, 0.9)]),
+    w([0, 3.5], [6, 3.5], [op('door', 2.5, 0.85, 2.1, 0)]), // soverom ↔ stue
+    w([3.5, 0], [3.5, 3.5]), // soverom ↔ bad
+    w([6, 0], [6, 8], [op('door', 1.0, 0.8, 2.1, 0), op('open', 4.6, 1.4, 2.1, 0)]), // bad og stue ↔ gang
+    w([7.4, 0], [7.4, 8], [op('door', 2.6, 0.85, 2.1, 0), op('door', 5.0, 0.85, 2.1, 0)]), // gang ↔ barnerom og kontor
+    w([7.4, 4], [X, 4]),
+  ];
+  const F = (x0, z0, x1, z1, mat) => ({ id: nid(), x0, z0, x1, z1, mat });
+  const floors = [F(0, 0, 3.5, 3.5, 'eik'), F(3.5, 0, 6, 3.5, 'flis'), F(0, 3.5, 6, 8, 'eik'), F(6, 0, 7.4, 8, 'gra'), F(7.4, 0, X, 4, 'lys'), F(7.4, 4, X, 8, 'valnott')];
+  const t = 0.075; // halv innervegg
+  const kit = [['kfridge', 3.95], ['kb60', 4.55], ['ksink', 5.25], ['kb60', 5.95], ['kstove', 6.55], ['kb60', 7.15]].map(([k, z]) => I(k, 0.3, z, PI));
+  return {
+    walls, floors, colors: { wall: '#ece3d4', front: '#9fab97' },
+    items: kit.concat([4.55, 5.95, 7.15].map(z => I('kupper', 0.175, z, PI)), [
+      // soverom
+      I('rugm', 2.0, 1.7, 0), I('bed160', 3.5 - t - 1.0, 1.7, 0, { c: 'krem', l: 'lyseik' }), I('bedside', 3.5 - t - 0.2, 0.55, PI), I('bedside', 3.5 - t - 0.2, 2.85, PI),
+      I('wardrobe', 0.3, 2.75, 0), I('plants', 3.5 - t - 0.2, 0.55),
+      // bad
+      I('shower', 3.5 + t + 0.45, 0.45, PI), I('toilet', 5.1, 0.33, PI / 2), I('vanity80', 4.75, 3.5 - t - 0.23, -PI / 2), I('mirrorcab', 4.75, 3.5 - t - 0.075, -PI / 2),
+      I('washer', 3.5 + t + 0.3, 2.3, PI), I('dryer', 3.5 + t + 0.3, 2.3, PI), I('towelrail', 6 - t - 0.03, 2.6, 0), I('bathmat', 4.75, 2.75, -PI / 2),
+      // stue og kjøkken
+      I('khood', 0.23, 6.55, PI), I('island', 1.9, 5.55, PI), ...[4.95, 5.55, 6.15].map(z => I('barstool', 2.65, z)),
+      I('rugm', 4.6, 6.6, PI / 2), I('sofa3m', 3.9, 6.6, PI, { c: 'lysgra', l: 'lyseik' }), I('coffee', 4.9, 6.6), I('tvbench', 6 - t - 0.22, 6.6, PI), I('tv55', 6 - t - 0.03, 6.6, PI),
+      I('arclamp', 3.1, 7.7, -PI / 2), I('plantl', 5.6, 7.6), I('woodstove', 5.55, 4.0, 0),
+      // gang
+      I('coatstand', 6.95, 0.5), I('shoerack', 7.4 - t - 0.15, 1.4, 0), I('hallbench', 6 + t + 0.18, 2.6, PI), I('tallmirror', 6 + t + 0.015, 3.5, PI), I('plantp', 6.7, 7.6),
+      // barnerom
+      I('bunkbed', X - 1.05, 0.52, 0, { c: 'oker', l: 'lyseik' }), I('rugr', 9.3, 2.5), I('kidstable', 9.3, 2.5, PI / 2), I('teepee', 8.15, 3.2, 0.6), I('toychest', 10.3, 4 - t - 0.22, -PI / 2),
+      // kontor og gaming
+      I('deskgaming', X - 0.4, 5.9, 0), I('armdesk2', X - 0.25, 5.9, 0), I('keyboard', X - 0.6, 5.9, 0), I('pctower', X - 0.3, 6.55, 0),
+      I('gamingchair', 9.85, 5.9, PI, { c: 'rust', l: 'sort' }), I('ikKallax24', 8.7, Z - 0.2, PI / 2), I('beanbag', 8.2, 7.2, 0, { c: 'oliven', l: 'sort' }),
+    ]),
+  };
+};
+const SHOWCASE = ['house', 'studio', 'cabin', 'gaming', 'kids', 'bath']; // rekkefølgen på forsiden: det største først
 function showcaseProject(id) {
   const r = ROOMS[id]();
   return { id: nid(), name: tr('show.' + id), updated: Date.now(), walls: r.walls, floors: r.floors, items: r.items, colors: r.colors };

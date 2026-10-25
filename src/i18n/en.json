@@ -39,6 +39,8 @@
   "show.bath.desc": "A shower corner, a vanity with a mirror cabinet and a washer tower.",
   "show.studio": "Studio flat",
   "show.studio.desc": "Kitchen with an island, a sofa and TV, a bed and a desk in one room.",
+  "show.house": "Family house",
+  "show.house.desc": "A whole house: bedroom, bathroom, open kitchen and living room, hall, kids room and office.",
 
   "proj.template": "The flat",
   "proj.blank": "New project",

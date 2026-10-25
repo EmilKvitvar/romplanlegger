@@ -39,6 +39,8 @@
   "show.bath.desc": "Dusjhjørne, servant med speilskap og vaskesøyle.",
   "show.studio": "Hybel",
   "show.studio.desc": "Kjøkken med øy, sofa og TV, seng og arbeidsplass i ett rom.",
+  "show.house": "Familiehus",
+  "show.house.desc": "Et helt hus: soverom, bad, åpen stue og kjøkken, gang, barnerom og kontor.",
 
   "proj.template": "Leiligheten",
   "proj.blank": "Nytt prosjekt",
