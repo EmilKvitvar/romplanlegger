@@ -29,7 +29,7 @@ const ROOMS = {
       items: [
         I('ikLohals', 2.3, 1.4, 0), I('deskgaming', X - 0.4, 1.4, 0), I('armdesk2', X - 0.25, 1.4, 0), I('keyboard', X - 0.6, 1.4, 0), I('pctower', X - 0.3, 2.05, 0),
         I('gamingchair', 2.45, 1.4, PI, { c: 'rust', l: 'sort' }), I('bed90', 1.05, 0.5, PI, { c: 'mork', l: 'sort' }), I('heatpump', 2.6, 0.11, PI / 2),
-        I('beanbag', 0.7, 2.75, 0, { c: 'oliven', l: 'sort' }), I('ikKallax24', 1.6, Z - 0.2, PI / 2), I('plantl', 0.35, Z - 0.35), I('desklamp', X - 0.3, 0.8, 0),
+        I('beanbag', 0.7, 2.75, 0, { c: 'oliven', l: 'sort' }), I('ikKallax24', 1.6, Z - 0.2, PI / 2), I('plantl', 0.55, Z - 0.55), I('desklamp', X - 0.3, 0.8, 0),
       ],
     };
   },
@@ -39,7 +39,7 @@ const ROOMS = {
       walls: room(X, Z, { e: [op('window', 1.0, 1.0, 1.2, 0.9)], s: [op('door', 2.3, 0.8, 2.1, 0)], cn: '#b8c1ad' }),
       floors: floor(X, Z, 'lys'), colors: { wall: '#ece3d4', front: '#f4f4f2' },
       items: [
-        I('bunkbed', X - 1.05, 0.52, 0, { c: 'oker', l: 'lyseik' }), I('teepee', 0.75, 0.75, 0.6), I('rugr', 1.75, 1.95), I('kidstable', 1.75, 1.95, PI / 2),
+        I('bunkbed', X - 1.05, 0.52, 0, { c: 'oker', l: 'lyseik' }), I('teepee', 0.85, 0.85, 0.6), I('rugr', 1.75, 1.95), I('kidstable', 1.75, 1.95, PI / 2),
         I('toychest', 2.75, Z - 0.22, -PI / 2), I('shelflow', 0.2, 2.2, 0), I('plants', 0.2, 2.5), I('radiator', X - 0.05, 2.0, 0),
       ],
     };
@@ -51,8 +51,8 @@ const ROOMS = {
       floors: floor(X, Z, 'valnott'), colors: { wall: '#cbbfad', front: '#f4f4f2' },
       items: [
         I('woodstove', X - 0.45, 0.55, 0), I('rugm', 2.5, 2.3, PI / 2), I('cornerc', 1.15, 2.2, PI, { c: 'brun', l: 'roykt' }), I('coffeer', 2.55, 2.2, 0),
-        I('armc', 3.7, 3.5, PI * 0.8, { c: 'oker', l: 'roykt' }), I('arclamp', 0.25, 3.6, PI), I('piano', 2.6, 0.56, PI / 2), I('guitar', 4.0, 0.3, PI / 2),
-        I('dining6', 4.7, 3.3, PI / 2), I('heatpump', 2.0, Z - 0.11, -PI / 2), I('ikBilly', 0.5, Z - 0.18, PI / 2), I('plantl', X - 0.4, Z - 0.35),
+        I('armc', 3.7, 3.5, PI * 0.8, { c: 'oker', l: 'roykt' }), I('arclamp', 1.0, 3.6, PI), I('piano', 2.6, 0.56, PI / 2), I('guitar', 4.0, 0.3, PI / 2),
+        I('dining6', 4.7, 3.3, PI / 2), I('heatpump', 2.0, Z - 0.11, -PI / 2), I('ikBilly', 0.5, Z - 0.18, PI / 2), I('plantl', X - 0.55, Z - 0.55),
       ],
     };
   },
@@ -78,7 +78,7 @@ const ROOMS = {
         I('khood', 2.9, 0.23, PI / 2), I('island', 2.2, 1.75, PI / 2), ...[1.6, 2.2, 2.8].map(x => I('barstool', x, 2.45)),
         I('tvbench', X - 0.22, 2.7, PI), I('tv55', X - 0.03, 2.7, PI), I('rugm', 5.0, 2.7, PI / 2), I('sofa3m', 4.0, 2.7, PI, { c: 'lysgra', l: 'lyseik' }), I('coffee', 5.0, 2.7),
         I('bed140', 1.05, Z - 0.75, PI, { c: 'krem', l: 'lyseik' }), I('bedside', 0.22, Z - 1.7, 0), I('desk120', 3.1, Z - 0.3, -PI / 2), I('monitor27', 3.1, Z - 0.42, -PI / 2),
-        I('officechair', 3.1, Z - 0.95, PI / 2), I('coatstand', 6.0, 0.55), I('plantl', X - 0.35, Z - 0.35), I('arclamp', 3.4, 3.4, -PI / 2),
+        I('officechair', 3.1, Z - 0.95, PI / 2), I('coatstand', 6.0, 0.55), I('plantl', X - 0.55, Z - 0.55), I('arclamp', 3.4, 3.4, -PI / 2),
       ]),
     };
   },
@@ -113,8 +113,8 @@ ROOMS.house = () => {
       I('washer', 3.5 + t + 0.3, 2.3, PI), I('dryer', 3.5 + t + 0.3, 2.3, PI), I('towelrail', 6 - t - 0.03, 2.6, 0), I('bathmat', 4.75, 2.75, -PI / 2),
       // stue og kjøkken
       I('khood', 0.23, 6.55, PI), I('island', 1.9, 5.55, PI), ...[4.95, 5.55, 6.15].map(z => I('barstool', 2.65, z)),
-      I('rugm', 4.6, 6.6, PI / 2), I('sofa3m', 3.9, 6.6, PI, { c: 'lysgra', l: 'lyseik' }), I('coffee', 4.9, 6.6), I('tvbench', 6 - t - 0.22, 6.6, PI), I('tv55', 6 - t - 0.03, 6.6, PI),
-      I('arclamp', 3.1, 7.7, -PI / 2), I('plantl', 5.6, 7.6), I('woodstove', 5.55, 4.0, 0),
+      I('rugm', 4.6, 6.4, PI / 2), I('sofa3m', 3.9, 6.6, PI, { c: 'lysgra', l: 'lyseik' }), I('coffee', 4.9, 6.6), I('tvbench', 6 - t - 0.22, 6.6, PI), I('tv55', 6 - t - 0.03, 6.6, PI),
+      I('arclamp', 3.1, 6.95, -PI / 2), I('plantl', 5.45, 7.35), I('woodstove', 5.55, 4.0, 0),
       // gang
       I('coatstand', 6.95, 0.5), I('shoerack', 7.4 - t - 0.15, 1.4, 0), I('hallbench', 6 + t + 0.18, 2.6, PI), I('tallmirror', 6 + t + 0.015, 3.5, PI), I('plantp', 6.7, 7.6),
       // barnerom
