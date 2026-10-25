@@ -33,7 +33,7 @@ const dyn = {
   'theme.': ['toLight', 'toDark'],
   'rc.': ['title'],
   'cat.': ['furniture'],
-  'walk.': ['click', 'locked', 'touch', 'stand', 'standTouch'],
+  'walk.': ['click', 'locked', 'touch', 'stand', 'standTouch', 'carry', 'sitPick', 'pick'],
   'show.': ['gaming', 'kids', 'cabin', 'bath', 'studio', 'house', 'house.desc', 'gaming.desc', 'kids.desc', 'cabin.desc', 'bath.desc', 'studio.desc'],
   'look.': ['woven', 'linen', 'boucle', 'check', 'velvet', 'leather', 'corduroy'],
 };

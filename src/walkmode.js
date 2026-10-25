@@ -2,18 +2,22 @@
 // Q/E eller ← → på pad-en for å snu, Shift for å løpe. Vegger og møbler stopper deg; dører og åpninger kan du gå gjennom.
 // Se på en sofa, stol, puff eller seng og trykk Mellomrom (eller trykk på den på telefon) for å sette deg. Se på en dør og trykk
 // Mellomrom (eller trykk på den) for å åpne eller lukke den; lukkede dører stopper deg. Alle dører lukkes når du går ut av gåmodus.
+// Bære møbler (Emil 2026-10-25): se på et møbel som står på gulvet og trykk G for å ta det opp. Det følger punktet du ser på
+// langs gulvet og glir langs vegger og andre møbler; musehjulet eller R snur det 15°, klikk eller G setter det ned (ett angre-steg),
+// høyreklikk eller Esc legger det tilbake. Ting som står oppå (en lampe på bordet) blir med. Ikke ting på veggen eller låste møbler.
 // Startes med «Walk»-vinkelen og avsluttes når du velger en annen vinkel eller slår på Select/Build.
 import * as THREE from 'three';
 import { held, onGoTo, views } from './camera.js';
-import { TYPES } from './catalog.js';
-import { moveAgainstWalls, startBody } from './collide.js';
+import { TYPES, isWallItem } from './catalog.js';
+import { fits, moveAgainstWalls, startBody, startWallDrag } from './collide.js';
+import { commit } from './history.js';
 import { setBuildMode, setMoveMode } from './editor.js';
 import { inFloor } from './floorshape.js';
 import { t as tr } from './i18n.js';
 import { items } from './items.js';
 import { contentBox } from './meshes.js';
 import { P } from './project.js';
-import { seatAndScreen } from './readout.js';
+import { changed, seatAndScreen } from './readout.js';
 import { closeDoors, doorFrame, doorHinges, isDoorOpen, largestFloor, pickOpens, setCeilingOn, setWallsUp, toggleDoor } from './room.js';
 import { camera, controls, renderer } from './scene.js';
 import { toast } from './toast.js';
@@ -21,13 +25,16 @@ import { toast } from './toast.js';
 const EYE = 1.6, BODY = 0.2, WALK = 1.4, RUN = 2.6, TURN = 1.8, LOOK = 0.0022, TOUCH_LOOK = 0.005, REACH = 3.2;
 const editorEl = document.getElementById('editor'), hintEl = document.getElementById('walkHint'), cv = renderer.domElement;
 const coarse = window.matchMedia('(pointer: coarse)').matches;
-let on = false, yaw = 0, pitch = 0, body = null, run = false, drag = null, seated = null, aimSeat = null, aimDoor = null;
+let on = false, yaw = 0, pitch = 0, body = null, run = false, drag = null, seated = null, aimSeat = null, aimDoor = null, aimItem = null, carry = null;
 
 const locked = () => document.pointerLockElement === cv;
 function hint() {
   if (!on) { hintEl.hidden = true; return; }
   hintEl.textContent = seated ? tr(coarse ? 'walk.standTouch' : 'walk.stand')
+    : carry ? tr('walk.carry', { name: carry.g.userData.name })
+    : aimSeat && !coarse && canCarry(aimSeat.g) ? tr('walk.sitPick', { name: aimSeat.g.userData.name })
     : aimSeat && !coarse ? tr('walk.sit', { name: aimSeat.g.userData.name })
+    : aimItem && !coarse ? tr('walk.pick', { name: aimItem.userData.name })
     : aimDoor && !coarse ? (isDoorOpen(aimDoor) ? tr('walk.doorClose') : tr('walk.doorOpen'))
     : tr(coarse ? 'walk.touch' : locked() ? 'walk.locked' : 'walk.click');
   hintEl.hidden = false;
@@ -38,9 +45,10 @@ function apply() { camera.rotation.set(pitch, yaw, 0, 'YXZ'); }
 /* ---------- møblene som hindringer: rektangel rundt møbelet slik det står (følger rotasjonen) ----------
    Tepper (lavere enn 6 cm) går du over, og ting som henger over hodet (bunn over 1,75 m) går du under. */
 const _bx = new THREE.Box3();
-function furnitureObstacles() {
+function furnitureObstacles(skip) {
   const out = [];
   items.forEach(g => {
+    if (skip && skip.includes(g)) return;
     const r0 = g.rotation.y; g.rotation.y = 0;
     contentBox(g, _bx); g.rotation.y = r0; g.updateMatrixWorld(true);
     if (_bx.max.y < 0.06 || _bx.min.y > 1.75) return;
@@ -116,6 +124,64 @@ function stand() {
   hint();
 }
 
+/* ---------- bære møbler ---------- */
+const ROT = Math.PI / 12, CARRY_MAX = 3;
+const floorBox = g => { const r0 = g.rotation.y; g.rotation.y = 0; contentBox(g, _bx); g.rotation.y = r0; g.updateMatrixWorld(true); return _bx; };
+// møbler som står på gulvet og ikke henger på veggen
+const canCarry = g => !g.userData.locked && !isWallItem(g.userData.type, g.userData.opts) && floorBox(g).min.y < 0.05;
+function itemAt(ndcX, ndcY) {
+  _v2.set(ndcX, ndcY); ray.setFromCamera(_v2, camera); ray.far = REACH;
+  const hit = ray.intersectObjects(items, true).find(h => !h.object.isSprite && h.object.visible);
+  if (!hit) return null;
+  let g = hit.object; while (g && !g.userData.movable) g = g.parent;
+  return g && canCarry(g) ? g : null;
+}
+function pickUp(g) {
+  // det som står oppå (bunnen over 5 cm og midten innenfor møbelet) blir med
+  const st = startWallDrag(g), x = g.position.x, z = g.position.z;
+  const riders = items.filter(o => o !== g && floorBox(o).min.y > 0.05 && o.position.x > x + st.fp.x0 && o.position.x < x + st.fp.x1 && o.position.z > z + st.fp.z0 && o.position.z < z + st.fp.z1)
+    .map(o => ({ o, x: o.position.x, z: o.position.z, r: o.rotation.y }));
+  // de andre møblene hindrer også (ikke de det står inne i fra før); et teppe kan legges inn under møblene
+  const rr = { x0: x + st.fp.x0, x1: x + st.fp.x1, z0: z + st.fp.z0, z1: z + st.fp.z1 };
+  if (floorBox(g).max.y >= 0.06) st.obs = st.obs.concat(furnitureObstacles([g, ...riders.map(r => r.o)]).filter(o => o.obb || !(rr.x1 > o.x0 && rr.x0 < o.x1 && rr.z1 > o.z0 && rr.z0 < o.z1)));
+  carry = { g, st, riders, x0: x, z0: z, r0: g.rotation.y };
+  hint();
+}
+// hold det som står oppå på samme sted i forhold til møbelet
+function moveRiders() {
+  const { g, riders, x0, z0, r0 } = carry, d = g.rotation.y - r0, c = Math.cos(d), s = Math.sin(d);
+  riders.forEach(r => { const dx = r.x - x0, dz = r.z - z0;
+    r.o.position.x = g.position.x + dx * c + dz * s; r.o.position.z = g.position.z - dx * s + dz * c; r.o.rotation.y = r.r + d; });
+}
+function turnCarry(dir) {
+  const { g, st } = carry, r = g.rotation.y, fp = st.fp;
+  g.rotation.y = r + dir * ROT; g.updateMatrixWorld(true); st.fp = startWallDrag(g).fp;
+  if (!fits(st, g.position.x, g.position.z)) { g.rotation.y = r; g.updateMatrixWorld(true); st.fp = fp; } // får ikke plass: ikke snu
+  moveRiders();
+}
+function putDown() {
+  carry = null; changed(); commit();
+  const x = camera.position.x, z = -camera.position.z; body = startBody(x, z, BODY, furnitureObstacles(), passOpen);
+  hint();
+}
+function cancelCarry() {
+  const { g, x0, z0, r0 } = carry;
+  g.position.x = x0; g.position.z = z0; g.rotation.y = r0; moveRiders(); carry = null; changed(); hint();
+}
+const _pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _hit = new THREE.Vector3();
+// møbelet følger punktet på gulvet du ser på, men aldri nærmere enn at det går klar av deg, og ikke lenger unna enn CARRY_MAX
+function carryFrame() {
+  const { g, st } = carry, fp = st.fp;
+  _v2.set(0, 0); ray.setFromCamera(_v2, camera);
+  const px = camera.position.x, pz = -camera.position.z, rad = Math.hypot(Math.max(-fp.x0, fp.x1), Math.max(-fp.z0, fp.z1));
+  let tx, tz;
+  if (ray.ray.intersectPlane(_pl, _hit)) { tx = _hit.x; tz = -_hit.z; } else { tx = px - Math.sin(yaw) * CARRY_MAX; tz = pz + Math.cos(yaw) * CARRY_MAX; }
+  let dx = tx - px, dz = tz - pz; const d = Math.hypot(dx, dz) || 1, want = Math.min(CARRY_MAX + rad, Math.max(rad + BODY + 0.25, d));
+  dx *= want / d; dz *= want / d; tx = px + dx; tz = pz + dz;
+  const [nx, nz] = moveAgainstWalls(st, g.position.x, g.position.z, tx, tz, false);
+  g.position.x = nx; g.position.z = nz; moveRiders();
+}
+
 // hvor du starter: der kameraet er, hvis det står lavt inne i et rom; ellers ved kanten av det største rommet og ser over det
 function startPos() {
   const cx = camera.position.x, cz = -camera.position.z;
@@ -133,7 +199,7 @@ function enter() {
   if (on) return;
   const s = startPos();
   if (!s) { toast(tr('toast.drawRoomFirst')); return; }
-  on = true; pitch = -0.08; seated = null; aimSeat = null; aimDoor = null; closeDoors();
+  on = true; pitch = -0.08; seated = null; aimSeat = null; aimDoor = null; aimItem = null; carry = null; closeDoors();
   setMoveMode(false); setBuildMode(false);
   controls.enabled = false; setWallsUp(true); setCeilingOn(true);
   body = startBody(s[0], s[1], BODY, furnitureObstacles(), passOpen);
@@ -144,7 +210,8 @@ function enter() {
 }
 function exit() {
   if (!on) return;
-  on = false; drag = null; seated = null; aimSeat = null; aimDoor = null; closeDoors();
+  if (carry) putDown(); // går du ut mens du bærer, settes møbelet ned der det er
+  on = false; drag = null; seated = null; aimSeat = null; aimDoor = null; aimItem = null; closeDoors();
   if (locked()) document.exitPointerLock();
   // orbit-kameraet fortsetter der du står, og ser samme vei
   const fx = -Math.sin(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = -Math.cos(yaw) * Math.cos(pitch);
@@ -185,12 +252,13 @@ function walkFrame(dt) {
     camera.position.set(nx, EYE, -nz);
   }
   apply(); doorFrame(dt);
+  if (carry) { camera.updateMatrixWorld(); carryFrame(); }
   // hva ser du på? (sjekkes noen ganger i sekundet, for hinten «Mellomrom for å sette deg / åpne døra»)
   aimT += dt;
   if (aimT > 0.15 && !coarse) {
     aimT = 0; camera.updateMatrixWorld();
-    const a = seated ? null : seatAt(0, 0), d = seated || a ? null : doorAt(0, 0), dk = d && d + isDoorOpen(d);
-    if (!!a !== !!aimSeat || (a && aimSeat && a.g !== aimSeat.g) || dk !== aimDoorKey) { aimSeat = a; aimDoor = d; aimDoorKey = dk; hint(); } else { aimSeat = a; aimDoor = d; }
+    const busy = seated || carry, a = busy ? null : seatAt(0, 0), it = busy || a ? null : itemAt(0, 0), d = busy || a || it ? null : doorAt(0, 0), dk = d && d + isDoorOpen(d);
+    if (!!a !== !!aimSeat || (a && aimSeat && a.g !== aimSeat.g) || it !== aimItem || dk !== aimDoorKey) { aimSeat = a; aimItem = it; aimDoor = d; aimDoorKey = dk; hint(); } else { aimSeat = a; aimItem = it; aimDoor = d; }
   }
   return true;
 }
@@ -202,7 +270,7 @@ cv.addEventListener('pointerdown', e => {
     try { const p = cv.requestPointerLock({ unadjustedMovement: true }); if (p && p.catch) p.catch(() => cv.requestPointerLock()); } catch (_) { cv.requestPointerLock(); }
     return;
   }
-  if (locked()) return;
+  if (locked()) { if (carry) { if (e.button === 0) putDown(); else if (e.button === 2) cancelCarry(); } return; }
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
 });
@@ -234,10 +302,20 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Shift') run = true;
   if (on && e.code === 'Space' && !e.repeat) { // Mellomrom: sett deg i det du ser på, eller reis deg
     e.preventDefault();
+    if (carry) return;
     if (seated) stand(); else { camera.updateMatrixWorld(); const t = seatAt(0, 0); if (t) sit(t); else { const d = doorAt(0, 0); if (d) useDoor(d); } }
   }
+  if (!on || seated || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'KeyG') { // G: ta opp det du ser på, eller sett ned det du bærer
+    e.preventDefault();
+    if (carry) putDown(); else { camera.updateMatrixWorld(); const t = seatAt(0, 0), g = t && canCarry(t.g) ? t.g : itemAt(0, 0); if (g) pickUp(g); }
+  }
+  if (carry && e.code === 'KeyR') { e.preventDefault(); turnCarry(e.shiftKey ? -1 : 1); }
+  if (carry && e.key === 'Escape') cancelCarry();
 });
 window.addEventListener('keyup', e => { if (e.key === 'Shift') run = false; });
+cv.addEventListener('wheel', e => { if (!on || !carry) return; e.preventDefault(); turnCarry(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+cv.addEventListener('contextmenu', e => { if (on) e.preventDefault(); });
 window.addEventListener('blur', () => { run = false; });
 
 const isWalking = () => on;
